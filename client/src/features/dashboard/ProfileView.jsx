@@ -34,7 +34,7 @@ export function ProfileView({
     ? userProfile.experienceLevel.charAt(0).toUpperCase() + userProfile.experienceLevel.slice(1)
     : 'Intermediate';
   const skills = userProfile?.skills && userProfile.skills.length > 0 ? userProfile.skills : ['React', 'Node.js'];
-  const bio = userProfile?.bio || null;
+  const bio = userProfile?.bio && userProfile.bio.trim().length > 0 ? userProfile.bio.trim() : null;
 
   // Compute completeness score
   const checks = [
@@ -219,43 +219,45 @@ export function ProfileView({
             ))}
           </div>
 
-          {/* Prompt card at bottom */}
-          <div
-            style={{
-              marginTop: '1.5rem',
-              width: '100%',
-              padding: '0.85rem 1rem',
-              backgroundColor: '#EFF6FF',
-              border: '1px solid #BFDBFE',
-              borderRadius: '2px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '0.5rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: '#1F4FE0', fontSize: '1rem', fontWeight: '800' }}>ⓘ</span>
-              <span style={{ fontSize: '0.74rem', color: '#1E40AF', fontWeight: '700' }}>
-                Complete your bio to improve your matches.
-              </span>
-            </div>
-            <button
-              onClick={onOpenEditProfile}
-              type="button"
+          {/* Prompt card at bottom (only displayed if bio is not yet filled) */}
+          {!bio && (
+            <div
               style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#1F4FE0',
-                fontWeight: '800',
-                fontSize: '0.74rem',
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
+                marginTop: '1.5rem',
+                width: '100%',
+                padding: '0.85rem 1rem',
+                backgroundColor: '#EFF6FF',
+                border: '1px solid #BFDBFE',
+                borderRadius: '2px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.5rem',
               }}
             >
-              Add bio →
-            </button>
-          </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ color: '#1F4FE0', fontSize: '1rem', fontWeight: '800' }}>ⓘ</span>
+                <span style={{ fontSize: '0.74rem', color: '#1E40AF', fontWeight: '700' }}>
+                  Complete your bio to improve your matches.
+                </span>
+              </div>
+              <button
+                onClick={onOpenEditProfile}
+                type="button"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#1F4FE0',
+                  fontWeight: '800',
+                  fontSize: '0.74rem',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Add bio →
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Right Column: Matching Profile & How it helps */}
