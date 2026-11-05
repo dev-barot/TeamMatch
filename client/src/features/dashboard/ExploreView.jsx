@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
-import { IconSearch } from '../../components/ui/Icons.jsx';
+import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
 import { projectApi } from '../../api/projectApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 
@@ -560,9 +560,13 @@ export function ExploreView({
               })()}
 
               {/* Meta */}
-              <div style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.75rem', marginBottom: '1rem' }}>
-                <span>📅 {p.duration || p.timeline || 'Semester'}</span>
-                <span>📍 {p.location || 'Campus / Remote'}</span>
+              <div style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', marginBottom: '1rem', alignItems: 'center' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <IconCalendar size={13} color="#64748B" /> {p.duration || p.timeline || 'Semester'}
+                </span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <IconLocation size={13} color="#64748B" /> {p.location || 'Campus / Remote'}
+                </span>
               </div>
             </div>
 

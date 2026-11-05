@@ -1,5 +1,15 @@
 import React from 'react';
 import { CircularGauge, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
+import {
+  IconDiamond,
+  IconClock,
+  IconGlobe,
+  IconUsers,
+  IconChart,
+  IconCode,
+  IconFileText,
+  IconCalendar,
+} from '../../components/ui/Icons.jsx';
 
 export function ProfileView({
   currentUser,
@@ -281,7 +291,7 @@ export function ProfileView({
               {/* Specialty */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>❖</span> Specialty
+                  <IconDiamond size={15} color="#1F4FE0" /> Specialty
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {specialty}
@@ -291,7 +301,7 @@ export function ProfileView({
               {/* Availability */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>⏱</span> Availability
+                  <IconClock size={15} color="#1F4FE0" /> Availability
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {availability}
@@ -301,7 +311,7 @@ export function ProfileView({
               {/* Timezone */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>🌐</span> Timezone
+                  <IconGlobe size={15} color="#1F4FE0" /> Timezone
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {timezone}
@@ -311,7 +321,7 @@ export function ProfileView({
               {/* Working style */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>👥</span> Working style
+                  <IconUsers size={15} color="#1F4FE0" /> Working style
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {workingStyle}
@@ -321,7 +331,7 @@ export function ProfileView({
               {/* Experience */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>📊</span> Experience
+                  <IconChart size={15} color="#1F4FE0" /> Experience
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {experience}
@@ -331,7 +341,7 @@ export function ProfileView({
               {/* Skills */}
               <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>&lt;/&gt;</span> Skills
+                  <IconCode size={15} color="#1F4FE0" /> Skills
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {skills.map((s) => (
@@ -356,7 +366,7 @@ export function ProfileView({
               {/* Bio */}
               <div style={{ display: 'flex', alignItems: 'flex-start', padding: '0.85rem 0' }}>
                 <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <span style={{ color: '#1F4FE0' }}>📄</span> Bio
+                  <IconFileText size={15} color="#1F4FE0" /> Bio
                 </div>
                 <div style={{ fontStyle: bio ? 'normal' : 'italic', color: bio ? '#0F1B33' : '#64748B', fontSize: '0.9rem', lineHeight: 1.5 }}>
                   {bio || 'No bio yet.'}
@@ -397,8 +407,8 @@ export function ProfileView({
                   borderRadius: '2px',
                 }}
               >
-                <div style={{ color: '#1F4FE0', fontSize: '1.4rem', marginBottom: '0.65rem' }}>
-                  ❖
+                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
+                  <IconDiamond size={22} color="#1F4FE0" />
                 </div>
                 <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
                   Skill compatibility
@@ -417,8 +427,8 @@ export function ProfileView({
                   borderRadius: '2px',
                 }}
               >
-                <div style={{ color: '#1F4FE0', fontSize: '1.4rem', marginBottom: '0.65rem' }}>
-                  📅
+                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
+                  <IconCalendar size={22} color="#1F4FE0" />
                 </div>
                 <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
                   Availability alignment
@@ -437,8 +447,8 @@ export function ProfileView({
                   borderRadius: '2px',
                 }}
               >
-                <div style={{ color: '#1F4FE0', fontSize: '1.4rem', marginBottom: '0.65rem' }}>
-                  👥
+                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
+                  <IconUsers size={22} color="#1F4FE0" />
                 </div>
                 <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
                   Working-style fit

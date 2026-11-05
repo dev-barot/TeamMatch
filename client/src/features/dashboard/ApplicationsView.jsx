@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { IsometricBuilding, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
-import { IconSearch } from '../../components/ui/Icons.jsx';
+import { IconSearch, IconSpark, IconCode, IconUsers } from '../../components/ui/Icons.jsx';
 import { applicationApi } from '../../api/applicationApi.js';
 
 export function ApplicationsView() {
@@ -434,11 +434,9 @@ export function ApplicationsView() {
                   }}
                 >
                   {app.iconType === 'robot' ? (
-                    <span style={{ fontSize: '1.4rem' }}>🤖</span>
+                    <IconSpark size={20} color="#1F4FE0" />
                   ) : (
-                    <span style={{ color: '#1F4FE0', fontFamily: 'var(--font-mono)', fontWeight: '900', fontSize: '1.1rem' }}>
-                      &lt;/&gt;
-                    </span>
+                    <IconCode size={18} color="#1F4FE0" />
                   )}
                 </div>
 
@@ -522,7 +520,7 @@ export function ApplicationsView() {
                         borderRadius: '999px',
                       }}
                     >
-                      <span>👥</span> Invited
+                      <IconUsers size={13} color="#7C3AED" style={{ marginRight: '4px' }} /> Invited
                     </span>
                     <button
                       onClick={() => handleDecision(app.id, 'accept')}

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { IsometricBuilding, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
+import { IconPaperclip } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
 
 export function MessagesView({ currentUser: _currentUser }) {
@@ -398,7 +399,7 @@ export function MessagesView({ currentUser: _currentUser }) {
               }}
               title="Attach file"
             >
-              📎
+              <IconPaperclip size={17} color="#0F1B33" />
             </button>
 
             <input
