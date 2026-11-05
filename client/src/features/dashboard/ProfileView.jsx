@@ -99,7 +99,7 @@ export function ProfileView({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(280px, 340px) minmax(0, 1fr)',
+          gridTemplateColumns: 'minmax(320px, 390px) minmax(0, 1fr)',
           gap: '1.5rem',
         }}
       >
@@ -113,88 +113,122 @@ export function ProfileView({
             position: 'relative',
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
           }}
         >
           <CardCornerBrackets corners={['topLeft', 'bottomRight']} color="#F59E0B" size={14} thickness={2.5} />
 
-          {/* Completeness Gauge */}
-          <div style={{ marginBottom: '1.5rem' }}>
-            <CircularGauge percentage={percentage || 83} size={90} strokeWidth={9} showAmberAccent={false} />
-          </div>
-
-          {/* Avatar with blue and amber offset framing */}
-          <div style={{ position: 'relative', margin: '0.25rem 0 1.25rem' }}>
-            {/* Top-left Blue Bracket */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '-7px',
-                left: '-7px',
-                width: '18px',
-                height: '18px',
-                borderTop: '2.5px solid #1F4FE0',
-                borderLeft: '2.5px solid #1F4FE0',
-              }}
-            />
-            {/* Bottom-right Amber Bracket */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '-7px',
-                right: '-7px',
-                width: '18px',
-                height: '18px',
-                borderBottom: '2.5px solid #F59E0B',
-                borderRight: '2.5px solid #F59E0B',
-              }}
-            />
-
-            <div
-              style={{
-                width: '68px',
-                height: '68px',
-                backgroundColor: '#EFF6FF',
-                border: '1.5px solid #BFDBFE',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: '900',
-                fontSize: '1.45rem',
-                color: '#0F1B33',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {initials}
-            </div>
-          </div>
-
-          {/* Name & Email */}
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.25rem 0' }}>
-            {name}
-          </h2>
-          <span style={{ fontSize: '0.82rem', color: '#64748B', fontWeight: '600', marginBottom: '0.75rem' }}>
-            {email}
-          </span>
-
-          {/* Verification Badge */}
+          {/* Top Row: User Identity (Left) & Completeness Gauge (Right) side-by-side */}
           <div
             style={{
-              padding: '4px 12px',
-              border: '1.5px solid #0F1B33',
-              borderRadius: '2px',
-              backgroundColor: '#FFFFFF',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.78rem',
-              fontWeight: '800',
-              color: '#0F1B33',
-              marginBottom: '1.5rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              width: '100%',
+              gap: '1rem',
+              marginBottom: '1.35rem',
             }}
           >
-            <span style={{ color: '#F59E0B' }}>◆</span> Verified
+            {/* Left: Avatar with brackets, Name, Email, Verified Badge */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flex: 1, minWidth: 0 }}>
+              {/* Avatar with blue and amber offset framing */}
+              <div style={{ position: 'relative', margin: '7px 0 12px 7px' }}>
+                {/* Top-left Blue Bracket */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '-7px',
+                    left: '-7px',
+                    width: '18px',
+                    height: '18px',
+                    borderTop: '2.5px solid #1F4FE0',
+                    borderLeft: '2.5px solid #1F4FE0',
+                  }}
+                />
+                {/* Bottom-right Amber Bracket */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '-7px',
+                    right: '-7px',
+                    width: '18px',
+                    height: '18px',
+                    borderBottom: '2.5px solid #F59E0B',
+                    borderRight: '2.5px solid #F59E0B',
+                  }}
+                />
+
+                <div
+                  style={{
+                    width: '64px',
+                    height: '64px',
+                    backgroundColor: '#EFF6FF',
+                    border: '1.5px solid #BFDBFE',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: '900',
+                    fontSize: '1.4rem',
+                    color: '#0F1B33',
+                    letterSpacing: '-0.02em',
+                  }}
+                >
+                  {initials}
+                </div>
+              </div>
+
+              {/* Name & Email */}
+              <h2 style={{ fontSize: '1.25rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.2rem 0' }}>
+                {name}
+              </h2>
+              <span style={{ fontSize: '0.82rem', color: '#64748B', fontWeight: '600', marginBottom: '0.75rem', wordBreak: 'break-all' }}>
+                {email}
+              </span>
+
+              {/* Verification Badge */}
+              <div
+                style={{
+                  padding: '4px 12px',
+                  border: '1.5px solid #0F1B33',
+                  borderRadius: '2px',
+                  backgroundColor: '#FFFFFF',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '0.78rem',
+                  fontWeight: '800',
+                  color: '#0F1B33',
+                }}
+              >
+                <span style={{ color: '#F59E0B' }}>◆</span> Verified
+              </div>
+            </div>
+
+            {/* Right: Circular Completeness Gauge side-by-side */}
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                paddingTop: '0.25rem',
+              }}
+            >
+              <CircularGauge percentage={percentage || 83} size={84} strokeWidth={8} showAmberAccent={false} />
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: '800',
+                  color: '#64748B',
+                  marginTop: '6px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                Completed
+              </span>
+            </div>
           </div>
 
           <div style={{ width: '100%', height: '1px', backgroundColor: '#EEF2F6', marginBottom: '1.25rem' }} />
