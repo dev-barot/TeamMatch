@@ -50,50 +50,6 @@ export function ProfileView({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-            <span style={{ color: '#F59E0B', fontSize: '0.85rem' }}>◆</span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: '700', letterSpacing: '0.08em', color: '#1F4FE0' }}>
-              06 / PROFILE
-            </span>
-          </div>
-          <h1 style={{ fontSize: '2rem', fontWeight: '900', color: '#0F1B33', letterSpacing: '-0.02em', margin: 0 }}>
-            {name}
-          </h1>
-        </div>
-
-        <button
-          onClick={onOpenEditProfile}
-          type="button"
-          style={{
-            position: 'relative',
-            backgroundColor: '#1F4FE0',
-            color: '#FFFFFF',
-            border: 'none',
-            padding: '0.7rem 1.6rem',
-            fontFamily: 'var(--font-sans)',
-            fontWeight: '700',
-            fontSize: '0.92rem',
-            clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%)',
-            boxShadow: '3px 3px 0px #0F1B33',
-            cursor: 'pointer',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translate(-1px, -1px)';
-            e.currentTarget.style.boxShadow = '4px 4px 0px #0F1B33';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'none';
-            e.currentTarget.style.boxShadow = '3px 3px 0px #0F1B33';
-          }}
-        >
-          Edit profile
-        </button>
-      </div>
-
       {/* 2-Column Layout */}
       <div
         style={{
@@ -313,11 +269,42 @@ export function ProfileView({
               boxShadow: '2px 2px 0px #0F1B33',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.5rem' }}>
-              <span style={{ display: 'inline-block', width: '3px', height: '18px', backgroundColor: '#1F4FE0' }} />
-              <h2 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0F1B33', margin: 0 }}>
-                Matching profile
-              </h2>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ display: 'inline-block', width: '3px', height: '18px', backgroundColor: '#1F4FE0' }} />
+                <h2 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0F1B33', margin: 0 }}>
+                  Matching profile
+                </h2>
+              </div>
+
+              <button
+                onClick={onOpenEditProfile}
+                type="button"
+                style={{
+                  position: 'relative',
+                  backgroundColor: '#1F4FE0',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  padding: '0.55rem 1.35rem',
+                  fontFamily: 'var(--font-sans)',
+                  fontWeight: '700',
+                  fontSize: '0.88rem',
+                  clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%)',
+                  boxShadow: '2px 2px 0px #0F1B33',
+                  cursor: 'pointer',
+                  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translate(-1px, -1px)';
+                  e.currentTarget.style.boxShadow = '3px 3px 0px #0F1B33';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'none';
+                  e.currentTarget.style.boxShadow = '2px 2px 0px #0F1B33';
+                }}
+              >
+                Edit profile
+              </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column' }}>
