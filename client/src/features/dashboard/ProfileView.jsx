@@ -311,9 +311,12 @@ export function ProfileView({
 
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               {/* Specialty */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconDiamond size={15} color="#1F4FE0" /> Specialty
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconDiamond size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Specialty</span>
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {specialty}
@@ -321,9 +324,12 @@ export function ProfileView({
               </div>
 
               {/* Availability */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconClock size={15} color="#1F4FE0" /> Availability
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconClock size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Availability</span>
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {availability}
@@ -331,9 +337,12 @@ export function ProfileView({
               </div>
 
               {/* Timezone */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconGlobe size={15} color="#1F4FE0" /> Timezone
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconGlobe size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Timezone</span>
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {timezone}
@@ -341,9 +350,12 @@ export function ProfileView({
               </div>
 
               {/* Working style */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconUsers size={15} color="#1F4FE0" /> Working style
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconUsers size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Working style</span>
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {workingStyle}
@@ -351,9 +363,12 @@ export function ProfileView({
               </div>
 
               {/* Experience */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconChart size={15} color="#1F4FE0" /> Experience
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconChart size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Experience</span>
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {experience}
@@ -361,9 +376,12 @@ export function ProfileView({
               </div>
 
               {/* Skills */}
-              <div style={{ display: 'flex', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconCode size={15} color="#1F4FE0" /> Skills
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconCode size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Skills</span>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {skills.map((s) => (
@@ -386,11 +404,14 @@ export function ProfileView({
               </div>
 
               {/* Bio */}
-              <div style={{ display: 'flex', alignItems: 'flex-start', padding: '0.85rem 0' }}>
-                <div style={{ width: '160px', display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <IconFileText size={15} color="#1F4FE0" /> Bio
+              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'flex-start', padding: '0.9rem 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700', paddingTop: '2px' }}>
+                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <IconFileText size={15} color="#1F4FE0" />
+                  </div>
+                  <span>Bio</span>
                 </div>
-                <div style={{ fontStyle: bio ? 'normal' : 'italic', color: bio ? '#0F1B33' : '#64748B', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                <div style={{ fontStyle: bio ? 'normal' : 'italic', color: bio ? '#0F1B33' : '#64748B', fontSize: '0.9rem', lineHeight: 1.5, wordBreak: 'break-word' }}>
                   {bio || 'No bio yet.'}
                 </div>
               </div>
