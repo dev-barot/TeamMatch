@@ -12,7 +12,7 @@ export class SignUp {
     this.clock = clock;
   }
 
-  async execute({ name, email, password, specialty, skills, accountType = ACCOUNT_TYPES.STUDENT }) {
+  async execute({ name, email, password, specialty, skills, timezone, accountType = ACCOUNT_TYPES.STUDENT }) {
     const existing = await this.studentRepo.findByEmail(email);
     if (existing) {
       throw new AccountAlreadyExistsError(email);
@@ -42,6 +42,7 @@ export class SignUp {
     const profile = new Profile({
       specialty,
       skills,
+      timezone: timezone || 'UTC',
     });
 
     const studentId = crypto.randomUUID();

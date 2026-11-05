@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { studentApi } from '../../api/studentApi.js';
 import { IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
+import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
+import { TIMEZONES } from '../../constants/skillsAndZones.js';
 
 export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
   const [profile, setProfile] = useState({
@@ -187,74 +189,13 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
               </select>
             </div>
 
-            {/* Skills Chip Manager */}
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
-                Skills (Used by Explainable AI Matcher)
-              </label>
-              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.6rem' }}>
-                <input
-                  type="text"
-                  placeholder="e.g. React, Node.js, Docker, PyTorch..."
-                  value={skillInput}
-                  onChange={(e) => setSkillInput(e.target.value)}
-                  style={{
-                    flex: 1,
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#0f172a',
-                    fontSize: '0.92rem',
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handleAddSkill}
-                  className="btn-primary"
-                  style={{
-                    padding: '0.75rem 1.25rem',
-                    fontSize: '0.88rem',
-                  }}
-                >
-                  Add
-                </button>
-              </div>
-
-              {/* Skills Chips */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                {profile.skills.length === 0 && (
-                  <span style={{ fontSize: '0.82rem', color: '#64748b' }}>No skills added yet.</span>
-                )}
-                {profile.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    style={{
-                      background: '#eff6ff',
-                      border: '1px solid #bfdbfe',
-                      color: '#1d4ed8',
-                      padding: '4px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      fontSize: '0.8rem',
-                      fontWeight: '600',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                    }}
-                  >
-                    {skill}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveSkill(skill)}
-                      aria-label={`Remove skill ${skill}`}
-                      style={{ color: '#2563eb', fontSize: '1rem', lineHeight: 1, cursor: 'pointer', padding: '0 2px' }}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
+            {/* Skills Dropdown Selector */}
+            <SkillSelector
+              skills={profile.skills}
+              onChange={(newSkills) => setProfile({ ...profile, skills: newSkills })}
+              label="Skills (Used by Explainable AI Matcher)"
+              helpText="Select skills from the dropdown"
+            />
 
             {/* Availability & Timezone Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
@@ -284,9 +225,7 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
                 <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
                   Timezone (IANA)
                 </label>
-                <input
-                  type="text"
-                  placeholder="e.g. UTC, America/New_York"
+                <select
                   value={profile.timezone}
                   onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
                   style={{
@@ -297,8 +236,15 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
                     border: '1px solid #cbd5e1',
                     color: '#0f172a',
                     fontSize: '0.92rem',
+                    cursor: 'pointer',
                   }}
-                />
+                >
+                  {TIMEZONES.map((tz) => (
+                    <option key={tz.value} value={tz.value}>
+                      {tz.label}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 

@@ -9,6 +9,7 @@ export const SignUpDto = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
   specialty: z.enum(Specialty.VALUES).optional().default(Specialty.OTHER),
   skills: z.array(z.string()).optional().default([]),
+  timezone: z.string().optional().default('UTC'),
 });
 
 export const LogInDto = z.object({

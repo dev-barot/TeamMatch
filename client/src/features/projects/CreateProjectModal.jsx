@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { projectApi } from '../../api/projectApi.js';
 import { IconClose } from '../../components/ui/Icons.jsx';
+import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
 
 const SPECIALTIES = ['Frontend', 'Backend', 'ML', 'DevOps', 'UI/UX', 'Other'];
 const COMMITMENT_LEVELS = [
@@ -386,69 +387,13 @@ export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
 
           {/* Required Skills */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
-              Required Tech Stack
-            </label>
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              <input
-                type="text"
-                disabled={!isVerified}
-                value={skillInput}
-                onChange={(e) => setSkillInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddSkill(); } }}
-                placeholder="Type skill & press Add (e.g. React, PostgreSQL)"
-                style={{
-                  flex: 1,
-                  padding: '0.65rem 0.75rem',
-                  borderRadius: 'var(--radius-sm)',
-                  background: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  color: '#0f172a',
-                  fontSize: '0.9rem',
-                }}
-              />
-              <button
-                type="button"
-                onClick={handleAddSkill}
-                disabled={!isVerified}
-                className="btn-primary"
-                style={{
-                  padding: '0.65rem 1.25rem',
-                  fontSize: '0.85rem',
-                }}
-              >
-                Add
-              </button>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-              {skills.map(s => (
-                <span
-                  key={s}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    background: '#eff6ff',
-                    border: '1px solid #bfdbfe',
-                    color: '#1d4ed8',
-                    padding: '3px 10px',
-                    borderRadius: 'var(--radius-full)',
-                    fontSize: '0.8rem',
-                    fontWeight: '600',
-                  }}
-                >
-                  {s}
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSkill(s)}
-                    aria-label={`Remove skill ${s}`}
-                    style={{ background: 'none', border: 'none', color: '#2563eb', cursor: 'pointer', padding: '0 2px', display: 'inline-flex', alignItems: 'center' }}
-                  >
-                    <IconClose size={12} color="#1d4ed8" />
-                  </button>
-                </span>
-              ))}
-            </div>
+            <SkillSelector
+              skills={skills}
+              onChange={(newSkills) => setSkills(newSkills)}
+              disabled={!isVerified}
+              label="Required Tech Stack"
+              helpText="Select required technologies for your project team"
+            />
           </div>
 
           {/* Optional Course Tag */}
