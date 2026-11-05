@@ -8,7 +8,6 @@ import {
   IconChart,
   IconCode,
   IconFileText,
-  IconCalendar,
 } from '../../components/ui/Icons.jsx';
 
 export function ProfileView({
@@ -405,91 +404,6 @@ export function ProfileView({
                 <div style={{ fontStyle: bio ? 'normal' : 'italic', color: bio ? '#0F1B33' : '#64748B', fontSize: '0.9rem', lineHeight: 1.5 }}>
                   {bio || 'No bio yet.'}
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* How your profile helps matching */}
-          <div
-            style={{
-              background: '#FFFFFF',
-              border: '1.5px solid #0F1B33',
-              padding: '1.75rem',
-              boxShadow: '2px 2px 0px #0F1B33',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.25rem' }}>
-              <span style={{ display: 'inline-block', width: '3px', height: '18px', backgroundColor: '#1F4FE0' }} />
-              <h2 style={{ fontSize: '1.15rem', fontWeight: '800', color: '#0F1B33', margin: 0 }}>
-                How your profile helps matching
-              </h2>
-            </div>
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                gap: '1.25rem',
-              }}
-            >
-              {/* Card 1 */}
-              <div
-                style={{
-                  padding: '1.15rem',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '2px',
-                }}
-              >
-                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
-                  <IconDiamond size={22} color="#1F4FE0" />
-                </div>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
-                  Skill compatibility
-                </h3>
-                <p style={{ fontSize: '0.78rem', color: '#5A6B87', margin: 0, lineHeight: 1.45 }}>
-                  Matches you with projects that need your skills (e.g., {skills.slice(0, 2).join(', ')}).
-                </p>
-              </div>
-
-              {/* Card 2 */}
-              <div
-                style={{
-                  padding: '1.15rem',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '2px',
-                }}
-              >
-                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
-                  <IconCalendar size={22} color="#1F4FE0" />
-                </div>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
-                  Availability alignment
-                </h3>
-                <p style={{ fontSize: '0.78rem', color: '#5A6B87', margin: 0, lineHeight: 1.45 }}>
-                  Find teammates and projects that fit your weekly availability ({availability}).
-                </p>
-              </div>
-
-              {/* Card 3 */}
-              <div
-                style={{
-                  padding: '1.15rem',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: '2px',
-                }}
-              >
-                <div style={{ marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
-                  <IconUsers size={22} color="#1F4FE0" />
-                </div>
-                <h3 style={{ fontSize: '0.92rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.4rem 0' }}>
-                  Working-style fit
-                </h3>
-                <p style={{ fontSize: '0.78rem', color: '#5A6B87', margin: 0, lineHeight: 1.45 }}>
-                  Connect with people who prefer a similar way of working (e.g., {workingStyle}).
-                </p>
               </div>
             </div>
           </div>
