@@ -79,13 +79,14 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
     try {
       // Calls PATCH /students/:id/profile
       const updated = await studentApi.updateProfile(currentUser.id, profile);
-      setStatusMessage('Profile updated successfully.');
       if (onProfileUpdated) {
         onProfileUpdated(updated);
       }
+      if (onClose) {
+        onClose();
+      }
     } catch (err) {
       setErrorMessage(err.message || 'Failed to update profile.');
-    } finally {
       setSaving(false);
     }
   };
