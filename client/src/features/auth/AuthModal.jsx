@@ -38,7 +38,7 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
           .map((s) => s.trim())
           .filter(Boolean);
 
-        const res = await authApi.signup({
+        await authApi.signup({
           name: formData.name,
           email: formData.email,
           password: formData.password,
@@ -46,7 +46,7 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
           skills: skillsList,
         });
 
-        setMessage(res.message || 'Account created! Enter the 4-digit PIN sent to your email.');
+        setMessage(null);
         setMode('verify');
       } else if (mode === 'login') {
         const res = await authApi.login(formData.email, formData.password);
@@ -265,9 +265,6 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
               </p>
               <p style={{ fontWeight: '700', color: '#0f172a', fontSize: '1rem', marginTop: '4px' }}>
                 {formData.email}
-              </p>
-              <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '6px' }}>
-                Enter the code below for instant auto-approval. No waiting for admin verification!
               </p>
             </div>
 

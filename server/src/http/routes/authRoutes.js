@@ -36,7 +36,7 @@ export function createAuthRouter({
     try {
       const student = await signUpUseCase.execute(parse.data);
       res.status(201).json({
-        message: 'Account created. A 4-digit verification PIN has been sent to your email (R5).',
+        message: 'Account created successfully.',
         student,
       });
     } catch (err) {

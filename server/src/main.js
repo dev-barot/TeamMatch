@@ -157,7 +157,7 @@ const io = new SocketIOServer(server, {
 socketGateway.io = io;
 socketGateway._setupAuthAndHandlers();
 
-server.listen(port, () => {
+server.listen(port, '0.0.0.0', () => {
   console.log(`TeamMatch server running on port ${port} (env: ${process.env.NODE_ENV || 'development'})`);
   // Live repository clean - ready for manual testing
   console.log('Realtime messaging & notifications Socket.IO gateway initialized.');

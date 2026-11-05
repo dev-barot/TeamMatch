@@ -708,7 +708,7 @@ export function DashboardShell({
                     <IconWarning size={18} color="#B45309" /> Email Verification Required
                   </div>
                   <p style={{ color: '#92400E', fontSize: '0.86rem', margin: 0, lineHeight: 1.45 }}>
-                    We sent a 4-digit PIN to <strong>{currentUser.email}</strong>. Enter it below for instant auto-approval to post projects and apply to teams.
+                    We sent a 4-digit PIN to <strong>{currentUser.email}</strong>. Enter it below to activate your account.
                   </p>
                   {dashboardVerifyError && (
                     <p style={{ color: '#B91C1C', fontSize: '0.82rem', fontWeight: '700', marginTop: '6px', marginBottom: 0, display: 'flex', alignItems: 'center', gap: '5px' }}>
