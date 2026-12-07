@@ -8,7 +8,7 @@ Students post Projects with the Positions they need; other Students apply or get
 ## Run locally (≤ 5 commands)
 ```bash
 git clone https://github.com/dev-barot/TeamMatch.git && cd TeamMatch
-cp server/.env.example server/.env      # fill MONGODB_URI, JWT_SECRET
+cp server/.env.example server/.env      # fill MONGODB_URI, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET
 npm install --workspaces
 npm run seed -w server                   # optional demo data
 npm run dev                              # server :4000, client :5173
@@ -16,4 +16,4 @@ npm run dev                              # server :4000, client :5173
 Tests: `npm test`. Docs check: `npm run check:docs`.
 
 ## Docs
-[UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md) · [DESIGN.md](DESIGN.md) · [TESTING.md](TESTING.md) · [docs/00-EXECUTION-PLAN.md](docs/00-EXECUTION-PLAN.md)
+[UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md) · [DESIGN.md](DESIGN.md) · [TESTING.md](TESTING.md) · [00-EXECUTION-PLAN.md](00-EXECUTION-PLAN.md)
