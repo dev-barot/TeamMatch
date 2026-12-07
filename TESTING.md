@@ -34,3 +34,14 @@ Deactivate blocks login: `moderation.test.js:153` — `Account.assertCanLogin()`
 - **Honest gaps:** Live WebSocket transmission is tested via `SocketGateway` handshake and room isolation, while use cases test against the `RealtimePublisher` port to maintain 100% deterministic test suite execution without flaky socket timeouts. Analytics (M7 step 8) deferred to M9 (needs live deployment).
 
 > A low count costs less than tests that assert nothing. Break the code on purpose and confirm each cited test fails.
+
+
+## Running Tests
+```bash
+# Run all workspace tests (server + client)
+npm test
+
+# Run only server or client tests
+npm test -w server
+npm test -w client
+```
