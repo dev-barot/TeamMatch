@@ -10,7 +10,6 @@ export class Profile {
     skills = [],
     specialty = Specialty.OTHER,
     weeklyAvailability = 10,
-    timezone = 'UTC',
     workingStyle = WorkingStyle.COLLABORATIVE,
     experienceLevel = 'intermediate',
     bio = '',
@@ -18,7 +17,6 @@ export class Profile {
     this.skills = Skill.normalizeList(skills);
     this.specialty = this._validateSpecialty(specialty);
     this.weeklyAvailability = this._validateAvailability(weeklyAvailability);
-    this.timezone = this._validateTimezone(timezone);
     this.workingStyle = this._validateWorkingStyle(workingStyle);
     this.experienceLevel = this._validateExperienceLevel(experienceLevel);
     this.bio = this._validateBio(bio);
@@ -40,18 +38,6 @@ export class Profile {
       throw new InvalidProfileDataError('Weekly availability must be a positive number.');
     }
     return parsed;
-  }
-
-  _validateTimezone(tz) {
-    if (!tz || typeof tz !== 'string') {
-      return 'UTC';
-    }
-    try {
-      Intl.DateTimeFormat(undefined, { timeZone: tz });
-      return tz;
-    } catch {
-      throw new InvalidProfileDataError(`Invalid IANA timezone: "${tz}".`);
-    }
   }
 
   _validateSpecialty(s) {
@@ -80,7 +66,6 @@ export class Profile {
       skills: this.skills,
       specialty: this.specialty,
       weeklyAvailability: this.weeklyAvailability,
-      timezone: this.timezone,
       workingStyle: this.workingStyle,
       experienceLevel: this.experienceLevel,
       bio: this.bio,

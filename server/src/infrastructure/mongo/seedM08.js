@@ -12,14 +12,14 @@ import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.j
 import { Origin } from '../../domain/applications/Origin.js';
 
 const STUDENT_TEMPLATES = [
-  { name: 'Ava Patel', specialty: Specialty.BACKEND, skills: ['Node.js', 'PostgreSQL', 'Docker', 'TypeScript'], availability: 15, timezone: 'UTC', workingStyle: WorkingStyle.COLLABORATIVE },
-  { name: 'Leo Martin', specialty: Specialty.FRONTEND, skills: ['React', 'CSS', 'Figma', 'TypeScript'], availability: 12, timezone: 'America/New_York', workingStyle: WorkingStyle.DETAIL_ORIENTED },
-  { name: 'Maya Chen', specialty: Specialty.ML, skills: ['Python', 'PyTorch', 'SQL', 'TensorFlow'], availability: 18, timezone: 'Asia/Singapore', workingStyle: WorkingStyle.FAST_PACED },
-  { name: 'Noah Rivera', specialty: Specialty.DEVOPS, skills: ['Docker', 'Kubernetes', 'Linux', 'CI/CD'], availability: 16, timezone: 'UTC', workingStyle: WorkingStyle.INDEPENDENT },
-  { name: 'Iris Johnson', specialty: Specialty.UI_UX, skills: ['Figma', 'User Research', 'Design Systems', 'Illustration'], availability: 10, timezone: 'Europe/London', workingStyle: WorkingStyle.DETAIL_ORIENTED },
-  { name: 'Samir Ali', specialty: Specialty.BACKEND, skills: ['Java', 'Spring Boot', 'Redis', 'Kafka'], availability: 14, timezone: 'Europe/Berlin', workingStyle: WorkingStyle.COLLABORATIVE },
-  { name: 'Zoe Park', specialty: Specialty.FRONTEND, skills: ['React', 'Next.js', 'GraphQL', 'Accessibility'], availability: 13, timezone: 'America/Los_Angeles', workingStyle: WorkingStyle.COLLABORATIVE },
-  { name: 'Kai Nakamura', specialty: Specialty.ML, skills: ['Python', 'MLflow', 'Scikit-learn', 'Pandas'], availability: 17, timezone: 'Asia/Tokyo', workingStyle: WorkingStyle.FAST_PACED },
+  { name: 'Ava Patel', specialty: Specialty.BACKEND, skills: ['Node.js', 'PostgreSQL', 'Docker', 'TypeScript'], availability: 15, workingStyle: WorkingStyle.COLLABORATIVE },
+  { name: 'Leo Martin', specialty: Specialty.FRONTEND, skills: ['React', 'CSS', 'Figma', 'TypeScript'], availability: 12, workingStyle: WorkingStyle.DETAIL_ORIENTED },
+  { name: 'Maya Chen', specialty: Specialty.ML, skills: ['Python', 'PyTorch', 'SQL', 'TensorFlow'], availability: 18, workingStyle: WorkingStyle.FAST_PACED },
+  { name: 'Noah Rivera', specialty: Specialty.DEVOPS, skills: ['Docker', 'Kubernetes', 'Linux', 'CI/CD'], availability: 16, workingStyle: WorkingStyle.INDEPENDENT },
+  { name: 'Iris Johnson', specialty: Specialty.UI_UX, skills: ['Figma', 'User Research', 'Design Systems', 'Illustration'], availability: 10, workingStyle: WorkingStyle.DETAIL_ORIENTED },
+  { name: 'Samir Ali', specialty: Specialty.BACKEND, skills: ['Java', 'Spring Boot', 'Redis', 'Kafka'], availability: 14, workingStyle: WorkingStyle.COLLABORATIVE },
+  { name: 'Zoe Park', specialty: Specialty.FRONTEND, skills: ['React', 'Next.js', 'GraphQL', 'Accessibility'], availability: 13, workingStyle: WorkingStyle.COLLABORATIVE },
+  { name: 'Kai Nakamura', specialty: Specialty.ML, skills: ['Python', 'MLflow', 'Scikit-learn', 'Pandas'], availability: 17, workingStyle: WorkingStyle.FAST_PACED },
 ];
 
 const PROJECT_TEMPLATES = [
@@ -116,7 +116,6 @@ function createSeedStudent(index) {
       skills: template.skills,
       specialty: template.specialty,
       weeklyAvailability: template.availability,
-      timezone: template.timezone,
       workingStyle: template.workingStyle,
       experienceLevel: index % 3 === 0 ? 'advanced' : index % 2 === 0 ? 'intermediate' : 'beginner',
       bio: 'Seed dataset participant for Module 8 validation.',

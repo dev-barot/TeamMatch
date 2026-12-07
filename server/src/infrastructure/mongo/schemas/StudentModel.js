@@ -16,7 +16,6 @@ const StudentSchema = new mongoose.Schema({
     skills: [{ type: String }],
     specialty: { type: String, default: 'Other' },
     weeklyAvailability: { type: Number, default: 10 },
-    timezone: { type: String, default: 'UTC' },
     workingStyle: { type: String, default: 'collaborative' },
     experienceLevel: { type: String, default: 'intermediate' },
     bio: { type: String, default: '', maxLength: 500 },

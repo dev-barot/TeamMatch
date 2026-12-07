@@ -9,7 +9,6 @@ export const SignUpDto = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
   specialty: z.enum(Specialty.VALUES).optional().default(Specialty.OTHER),
   skills: z.array(z.string()).optional().default([]),
-  timezone: z.string().optional().default('UTC'),
 });
 
 export const LogInDto = z.object({
@@ -43,7 +42,6 @@ export const UpdateProfileDto = z.object({
   skills: z.array(z.string()).optional(),
   specialty: z.enum(Specialty.VALUES).optional(),
   weeklyAvailability: z.number().min(0).optional(),
-  timezone: z.string().optional(),
   workingStyle: z.enum(WorkingStyle.VALUES).optional(),
   experienceLevel: z.enum(EXPERIENCE_LEVELS).optional(),
   bio: z.string().max(500).optional(),
