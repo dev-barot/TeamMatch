@@ -25,6 +25,10 @@ export const projectApi = {
     return apiRequest(`/projects${qs ? `?${qs}` : ''}`);
   },
 
+  async getMyCreatedProjects() {
+    return apiRequest('/projects/creator/me');
+  },
+
   async getProject(id) {
     return apiRequest(`/projects/${id}`);
   },

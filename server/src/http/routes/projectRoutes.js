@@ -20,10 +20,24 @@ export function createProjectRouter({
   closeProjectUseCase,
   getProjectUseCase,
   browseProjectsUseCase,
+  projectRepository,
   requireAuth,
   requireVerified,
 }) {
   const router = Router();
+
+  // GET /projects/creator/me - Get projects created by authenticated user
+  router.get('/creator/me', requireAuth, async (req, res) => {
+    try {
+      if (projectRepository && typeof projectRepository.findByCreator === 'function') {
+        const projects = await projectRepository.findByCreator(req.user.id);
+        return res.status(200).json({ projects });
+      }
+      res.status(200).json({ projects: [] });
+    } catch (err) {
+      res.status(500).json({ error: 'Failed to fetch created projects: ' + err.message });
+    }
+  });
 
   // POST /projects - Create Project (Rule R5: verified student only)
   router.post('/', requireAuth, requireVerified, async (req, res) => {

@@ -4,6 +4,7 @@ import { ExploreView } from './ExploreView.jsx';
 import { ApplicationsView } from './ApplicationsView.jsx';
 import { MessagesView } from './MessagesView.jsx';
 import { ProfileView } from './ProfileView.jsx';
+import { MyProjectsView } from './MyProjectsView.jsx';
 import { ProjectsGallery } from '../projects/ProjectsGallery.jsx';
 import { IconWarning, IconCheck } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
@@ -799,43 +800,23 @@ export function DashboardShell({
 
           {activeTab === 'explore' && (
             <ExploreView
+              currentUser={currentUser}
               onOpenCreateProject={onOpenCreateProject}
               onSelectProject={onSelectProject}
               onOpenApply={onOpenApply}
+              refreshTrigger={galleryRefreshKey}
             />
           )}
 
           {activeTab === 'projects' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h1 style={{ fontSize: '1.8rem', fontWeight: '900', color: '#0F1B33', margin: 0 }}>
-                  Projects & Team Management
-                </h1>
-                <button
-                  onClick={onOpenCreateProject}
-                  type="button"
-                  style={{
-                    backgroundColor: '#1F4FE0',
-                    color: '#FFFFFF',
-                    border: 'none',
-                    padding: '0.65rem 1.4rem',
-                    fontWeight: '800',
-                    fontSize: '0.88rem',
-                    boxShadow: '2px 2px 0px #0F1B33',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Post a Project
-                </button>
-              </div>
-              <ProjectsGallery
-                currentUser={currentUser}
-                onOpenCreateProject={onOpenCreateProject}
-                onSelectProject={onSelectProject}
-                onOpenApply={onOpenApply}
-                refreshTrigger={galleryRefreshKey}
-              />
-            </div>
+            <MyProjectsView
+              currentUser={currentUser}
+              onOpenCreateProject={onOpenCreateProject}
+              onSelectProject={onSelectProject}
+              onOpenManageApplicants={onOpenManageApplicants}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              refreshTrigger={galleryRefreshKey}
+            />
           )}
 
           {activeTab === 'applications' && <ApplicationsView />}

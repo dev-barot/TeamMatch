@@ -339,6 +339,7 @@ export function createApp(customDeps = {}) {
     closeProjectUseCase,
     getProjectUseCase,
     browseProjectsUseCase,
+    projectRepository: projectRepo,
     requireAuth,
     requireVerified,
   }));
