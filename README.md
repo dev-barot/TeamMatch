@@ -17,3 +17,12 @@ Tests: `npm test`. Docs check: `npm run check:docs`.
 
 ## Docs
 [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md) · [DESIGN.md](DESIGN.md) · [TESTING.md](TESTING.md) · [00-EXECUTION-PLAN.md](00-EXECUTION-PLAN.md)
+
+
+## Available Scripts
+- `npm run dev` — start both server (`:4000`) and client (`:5173`) concurrently
+- `npm test` — run unit, integration, and component tests across all workspaces
+- `npm run lint` — run linter across workspaces
+- `npm run build` — build the production client bundle
+- `npm run seed` — seed sample demo data into the database
+- `npm run check:docs` — verify `file:line` references in `DESIGN.md`
