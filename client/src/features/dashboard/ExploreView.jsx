@@ -5,9 +5,11 @@ import { projectApi } from '../../api/projectApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 
 export function ExploreView({
+  currentUser,
   onOpenCreateProject,
   onSelectProject,
   onOpenApply,
+  refreshTrigger = 0,
 }) {
   const [tabMode, setTabMode] = useState('all'); // 'all' | 'ai_matches'
   const [searchQuery, setSearchQuery] = useState('');
@@ -16,51 +18,79 @@ export function ExploreView({
   const [selectedCategory, setSelectedCategory] = useState('Any');
   const [projects, setProjects] = useState([]);
   const [matchedProjects, setMatchedProjects] = useState([]);
-  const [_loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+
+  const loadProjects = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [browseRes, matchRes] = await Promise.allSettled([
+        projectApi.browseProjects({ limit: 100 }),
+        matchingApi.getMatchedProjects(20),
+      ]);
+
+      if (browseRes.status === 'fulfilled' && browseRes.value?.projects) {
+        setProjects(browseRes.value.projects);
+      }
+
+      if (matchRes.status === 'fulfilled' && matchRes.value?.matches) {
+        setMatchedProjects(matchRes.value.matches);
+      } else if (matchRes.status === 'rejected') {
+        console.error('[ExploreView] matchingApi failed:', matchRes.reason);
+      }
+    } catch (err) {
+      console.error('[ExploreView] loadProjects error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let ignore = false;
-    async function loadProjects() {
-      setLoading(true);
-      try {
-        const [browseRes, matchRes] = await Promise.allSettled([
-          projectApi.browseProjects({ limit: 100 }),
-          matchingApi.getMatchedProjects(20),
-        ]);
+    loadProjects();
+  }, [loadProjects, refreshTrigger, currentUser?.id]);
 
-        if (ignore) return;
+  // Re-fetch if tabMode is set to ai_matches and matches list is empty
+  useEffect(() => {
+    if (tabMode === 'ai_matches' && matchedProjects.length === 0 && !loading) {
+      loadProjects();
+    }
+  }, [tabMode, matchedProjects.length, loading, loadProjects]);
 
-        if (browseRes.status === 'fulfilled' && browseRes.value?.projects) {
-          setProjects(browseRes.value.projects);
-        }
-
-        if (matchRes.status === 'fulfilled' && matchRes.value?.matches) {
-          setMatchedProjects(matchRes.value.matches);
-        }
-      } catch {
-        // empty state fallback
-      } finally {
-        if (!ignore) setLoading(false);
+  // Lookup map: Project ID -> { totalScore, reasons }
+  const matchMap = useMemo(() => {
+    const map = new Map();
+    for (const m of matchedProjects) {
+      const pId = m.project?.id || m.id;
+      if (pId) {
+        map.set(pId, {
+          totalScore: m.match?.totalScore ?? m.match?.score ?? 0,
+          reasons: m.match?.reasons ?? [],
+        });
       }
     }
-
-    loadProjects();
-    return () => {
-      ignore = true;
-    };
-  }, []);
+    return map;
+  }, [matchedProjects]);
 
   const filteredProjects = useMemo(() => {
     const source = tabMode === 'ai_matches'
-      ? matchedProjects.map((m) => ({
-          ...m.project,
-          score: m.match?.score ?? m.score ?? 50,
-          reasons: m.match?.reasons ?? [],
-        }))
-      : projects;
+      ? matchedProjects.map((m) => {
+          const score = m.match?.totalScore ?? m.match?.score ?? 0;
+          return {
+            ...m.project,
+            score,
+            reasons: m.match?.reasons ?? [],
+          };
+        })
+      : projects.map((p) => {
+          const matchInfo = matchMap.get(p.id);
+          return {
+            ...p,
+            score: matchInfo ? matchInfo.totalScore : 0,
+            reasons: matchInfo ? matchInfo.reasons : [],
+          };
+        });
 
     return source.filter((p) => {
-      if (tabMode === 'ai_matches' && (p.score ?? 0) < 40) return false;
+      if (tabMode === 'ai_matches' && (p.score ?? 0) <= 0) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesTitle = (p.title || '').toLowerCase().includes(q);
@@ -69,10 +99,19 @@ export function ExploreView({
         const matchesSkills = pSkills.some((s) => typeof s === 'string' && s.toLowerCase().includes(q));
         if (!matchesTitle && !matchesDesc && !matchesSkills) return false;
       }
+      if (selectedSpecialty !== 'Any') {
+        const pPositions = p.positions || [];
+        const hasSpecialty = pPositions.some((pos) => pos.specialty === selectedSpecialty);
+        if (!hasSpecialty && p.specialty !== selectedSpecialty) return false;
+      }
+      if (selectedWorkload !== 'Any') {
+        const pWorkload = (p.commitmentLevel || p.workload || '').toUpperCase();
+        if (pWorkload !== selectedWorkload) return false;
+      }
       if (selectedCategory !== 'Any' && p.category !== selectedCategory) return false;
       return true;
     });
-  }, [tabMode, projects, matchedProjects, searchQuery, selectedCategory]);
+  }, [tabMode, projects, matchedProjects, matchMap, searchQuery, selectedSpecialty, selectedWorkload, selectedCategory]);
 
   const bestMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
 
@@ -191,7 +230,7 @@ export function ExploreView({
                       borderRadius: '999px',
                     }}
                   >
-                    {typeof r === 'string' ? r : r.reason}
+                    {typeof r === 'string' ? r : (r.text || r.reason)}
                   </span>
                 ))}
               </div>
@@ -206,7 +245,7 @@ export function ExploreView({
 
           {/* Right Gauge */}
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2, padding: '0.5rem 1.5rem' }}>
-            <CircularGauge percentage={bestMatch.match?.score || 85} size={100} strokeWidth={10} color="#1F4FE0" />
+            <CircularGauge percentage={bestMatch.match?.totalScore ?? bestMatch.match?.score ?? 85} size={100} strokeWidth={10} color="#1F4FE0" />
           </div>
         </div>
       )}
@@ -398,16 +437,20 @@ export function ExploreView({
           gap: '1rem',
         }}
       >
-        {filteredProjects.length === 0 ? (
-        <div
-          style={{
-            padding: '4rem 2rem',
-            textAlign: 'center',
-            backgroundColor: '#FFFFFF',
-            border: '1.5px dashed #CBD5E1',
-            color: '#64748B',
-          }}
-        >
+        {loading ? (
+          <div style={{ padding: '4rem 2rem', textAlign: 'center', color: '#64748B', fontWeight: '700' }}>
+            Computing explainable AI recommendations...
+          </div>
+        ) : filteredProjects.length === 0 ? (
+          <div
+            style={{
+              padding: '4rem 2rem',
+              textAlign: 'center',
+              backgroundColor: '#FFFFFF',
+              border: '1.5px dashed #CBD5E1',
+              color: '#64748B',
+            }}
+          >
           <h3 style={{ fontSize: '1.2rem', fontWeight: '900', color: '#0F1B33', marginBottom: '8px' }}>
             No projects found
           </h3>
@@ -559,6 +602,31 @@ export function ExploreView({
                 );
               })()}
 
+              {/* AI Matching Reason Badges */}
+              {p.reasons && p.reasons.length > 0 && (
+                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
+                  {p.reasons.slice(0, 2).map((r, idx) => (
+                    <span
+                      key={idx}
+                      style={{
+                        fontSize: '0.7rem',
+                        fontWeight: '700',
+                        padding: '2px 7px',
+                        backgroundColor: '#EFF6FF',
+                        border: '1px solid #BFDBFE',
+                        color: '#1E40AF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <span style={{ color: '#1F4FE0', fontWeight: '900' }}>+{r.points}</span>
+                      <span>{r.text || r.reason}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {/* Meta */}
               <div style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', marginBottom: '1rem', alignItems: 'center' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
@@ -583,22 +651,38 @@ export function ExploreView({
               <span style={{ fontSize: '0.72rem', fontWeight: '800', letterSpacing: '0.04em', color: '#475569' }}>
                 {p.workload || (p.commitmentLevel ? p.commitmentLevel.toUpperCase() : 'MEDIUM')} • {p.openSpots || (p.positions ? p.positions.length : 1)} OPEN
               </span>
-              <div
-                style={{
-                  width: '32px',
-                  height: '28px',
-                  backgroundColor: p.scoreColor || '#1F4FE0',
-                  color: '#FFFFFF',
-                  fontWeight: '900',
-                  fontSize: '0.88rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)',
-                }}
-              >
-                {p.score || 50}
-              </div>
+              {p.score > 0 ? (
+                <div
+                  title={`AI Match: ${p.score}/100`}
+                  style={{
+                    minWidth: '34px',
+                    height: '28px',
+                    padding: '0 6px',
+                    backgroundColor: p.score >= 70 ? '#1F4FE0' : p.score >= 40 ? '#2563EB' : '#475569',
+                    color: '#FFFFFF',
+                    fontWeight: '900',
+                    fontSize: '0.86rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%)',
+                  }}
+                >
+                  {p.score}
+                </div>
+              ) : (
+                <span
+                  style={{
+                    fontSize: '0.72rem',
+                    fontWeight: '800',
+                    color: '#1F4FE0',
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  VIEW →
+                </span>
+              )}
             </div>
           </div>
         )))}

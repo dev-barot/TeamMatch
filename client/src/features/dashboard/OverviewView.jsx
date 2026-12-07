@@ -36,13 +36,13 @@ export function OverviewView({
         if (matchRes.status === 'fulfilled' && matchRes.value?.matches) {
           const mapped = matchRes.value.matches.map((m) => {
             const p = m.project || {};
-            const score = m.match?.score ?? m.score ?? 0;
+            const score = m.match?.totalScore ?? m.match?.score ?? m.score ?? 0;
             return {
               id: p.id,
               score,
               scoreColor: score >= 80 ? '#1F4FE0' : score >= 60 ? '#2563EB' : '#F59E0B',
               title: p.title || 'Project',
-              tags: (m.match?.reasons || []).slice(0, 3).map((r) => typeof r === 'string' ? r : r.reason || ''),
+              tags: (m.match?.reasons || []).slice(0, 3).map((r) => typeof r === 'string' ? r : (r.text || r.reason || '')),
               category: p.category || 'General',
               specialty: p.positions?.[0]?.specialty || 'General',
               rawProject: p,

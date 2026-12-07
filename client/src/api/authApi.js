@@ -42,6 +42,10 @@ export const authApi = {
     localStorage.removeItem('tm_current_user');
   },
 
+  getAccessToken() {
+    return localStorage.getItem('tm_access_token');
+  },
+
   getCurrentUser() {
     const raw = localStorage.getItem('tm_current_user');
     return raw ? JSON.parse(raw) : null;
