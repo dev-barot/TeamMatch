@@ -369,7 +369,7 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                     </div>
 
                     <p style={{ fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '0.4rem', margin: '0 0 0.4rem 0' }}>
-                      Specialty: <strong style={{ color: 'var(--ink)' }}>{cand.profile?.specialty || 'Generalist'}</strong> · Availability: {cand.profile?.weeklyAvailability || 10}h/w · Timezone: {cand.profile?.timezone || 'UTC'}
+                      Specialty: <strong style={{ color: 'var(--ink)' }}>{cand.profile?.specialty || 'Generalist'}</strong> · Availability: {cand.profile?.weeklyAvailability || 10}h/w
                     </p>
 
                     {cand.profile?.skills?.length > 0 && (

@@ -3,7 +3,6 @@ import { CircularGauge, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import {
   IconDiamond,
   IconClock,
-  IconGlobe,
   IconUsers,
   IconChart,
   IconCode,
@@ -26,7 +25,6 @@ export function ProfileView({
 
   const specialty = userProfile?.specialty || 'Backend';
   const availability = userProfile?.weeklyAvailability ? `${userProfile.weeklyAvailability} hours / week` : '10 hours / week';
-  const timezone = userProfile?.timezone || 'UTC';
   const workingStyle = userProfile?.workingStyle
     ? userProfile.workingStyle.charAt(0).toUpperCase() + userProfile.workingStyle.slice(1)
     : 'Collaborative';
@@ -333,19 +331,6 @@ export function ProfileView({
                 </div>
                 <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
                   {availability}
-                </div>
-              </div>
-
-              {/* Timezone */}
-              <div style={{ display: 'grid', gridTemplateColumns: '170px 1fr', alignItems: 'center', padding: '0.9rem 0', borderBottom: '1px solid #EEF2F6' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#5A6B87', fontSize: '0.86rem', fontWeight: '700' }}>
-                  <div style={{ width: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <IconGlobe size={15} color="#1F4FE0" />
-                  </div>
-                  <span>Timezone</span>
-                </div>
-                <div style={{ fontWeight: '800', fontSize: '0.92rem', color: '#0F1B33' }}>
-                  {timezone}
                 </div>
               </div>
 
