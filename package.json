@@ -8,6 +8,8 @@
     "client"
   ],
   "scripts": {
+    "build": "npm run build -w client",
+    "start": "node server/src/main.js",
     "dev": "concurrently -n \"server,client\" -c \"cyan,magenta\" \"npm run dev -w server\" \"npm run dev -w client\"",
     "test": "npm run test --workspaces",
     "lint": "npm run lint --workspaces",
@@ -22,6 +24,9 @@
   ],
   "author": "dev-barot",
   "license": "ISC",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "devDependencies": {
     "concurrently": "^10.0.6"
   },
