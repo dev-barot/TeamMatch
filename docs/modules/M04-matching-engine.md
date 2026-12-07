@@ -9,7 +9,6 @@
 | `skillOverlap` | 0–50 × matched/required | "Has 3 of 4 required skills (React, Node, SQL)" |
 | `fillsSkillGap` | +15 per Skill Gap filled | "Fills skill gap: Docker" |
 | `specialtyFitsPosition` | +15 if an open Position matches Specialty | "Fills open Backend position" |
-| `timezoneClose` | +10 within ±2h | "Timezone within 2 hours" |
 | `availabilityFits` | +10 if ≥50% of Commitment Level | "Available 10h/week for a medium commitment" |
 | `workingStyleCompatible` | +10 only when ≥1 Member exists | "Working style complements the Team" |
 

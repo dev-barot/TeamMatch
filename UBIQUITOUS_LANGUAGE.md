@@ -12,7 +12,7 @@ The words this product is about. If a word is not here, it must not appear in co
 | **Account Type** | Whether an Account is a `student` or an `admin`. Controls what the Account may do platform-wide. | Role, Permission | `server/src/domain/identity/Account.js` |
 | **Student** | An Account of type student, together with its Profile. The person who creates, joins, or is matched to Projects. | User, Member, Person, Candidate | `server/src/domain/identity/Student.js` |
 | **Admin** | An Account of type admin. Moderates Accounts and Projects; never takes part in Teams. | Superuser, Moderator | `server/src/domain/identity/Account.js` |
-| **Profile** | The matching-relevant facts about a Student: Skills, Specialty, Weekly Availability, Timezone, Working Style, Experience Level. | Resume, Bio (bio is one optional field of it) | `server/src/domain/identity/Profile.js` |
+| **Profile** | The matching-relevant facts about a Student: Skills, Specialty, Weekly Availability, Working Style, Experience Level. | Resume, Bio (bio is one optional field of it) | `server/src/domain/identity/Profile.js` |
 | **Skill** | A named technical ability (e.g. React). Compared case-insensitively. | Tag, Technology, Tech | `server/src/domain/shared/Skill.js` |
 | **Specialty** | The kind of work a Student prefers: Frontend, Backend, ML, DevOps, UI/UX, Other. | Preferred role, Role | `server/src/domain/identity/Specialty.js` |
 | **Working Style** | How a Student likes to work: independent, collaborative, detail-oriented, fast-paced. | Personality, Vibe | `server/src/domain/identity/WorkingStyle.js` |
@@ -32,7 +32,7 @@ The words this product is about. If a word is not here, it must not appear in co
 | **Match** | A scored pairing of one Student and one Project, with Reasons. Computed on request, never stored. | Recommendation, Suggestion, Fit | `server/src/domain/matching/MatchingEngine.js` |
 | **Match Score** | The sum of points from Scoring Rules for a Match. Soft cap ~100. | Percentage, Rating | `server/src/domain/matching/MatchingEngine.js` |
 | **Match Reason** | One human-readable sentence + points explaining a part of a Match Score. Top 5 shown, highest points first. | Explanation, Justification, Tooltip | `server/src/domain/matching/MatchingEngine.js` |
-| **Scoring Rule** | One pluggable rule that awards points and a Reason (skill overlap, gap-fill, specialty, timezone, availability, style). | Bonus, Heuristic, Factor | `server/src/domain/matching/rules/index.js` |
+| **Scoring Rule** | One pluggable rule that awards points and a Reason (skill overlap, gap-fill, specialty, availability, style). | Bonus, Heuristic, Factor | `server/src/domain/matching/rules/index.js` |
 | **Scoring Weights** | The single config object holding every point value. | Constants, Magic numbers | `server/src/domain/matching/weights.js` |
 | **Skill Gap** | A Required Skill that no Member lists. | Missing skill | `server/src/domain/matching/rules/fillsSkillGap.js` |
 | **Conversation** | A one-to-one thread between exactly two Students. | Chat, Thread, Room | `server/src/domain/messaging/Conversation.js` |

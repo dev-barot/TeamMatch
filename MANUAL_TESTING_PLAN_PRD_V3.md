@@ -9,12 +9,12 @@
 
 To thoroughly test the matching engine, team formation state machines, and access control, create the following **4 student test accounts** via the public **Sign Up** screen:
 
-| Persona | Name | Email | Password | Specialty / Role | Technical Skills | Avail. | Timezone | Working Style | Purpose in Test Plan |
-|---|---|---|---|---|---|---|---|---|---|
-| **Student A (Creator)** | Maya Lin | `maya.creator@university.edu` | `Pass1234!` | `Backend` | `Python`, `Node.js`, `Docker` | 20 hrs | `America/New_York` (EST) | `Collaborative` | Posts semester & hackathon projects, reviews applicants, invites candidates. |
-| **Student B (Ideal Match)** | Liam Chen | `liam.match@university.edu` | `Pass1234!` | `Frontend` | `React`, `TypeScript`, `Figma` | 15 hrs | `America/New_York` (EST) | `Collaborative` | Applies for Frontend position. High match score candidate (+skill overlap, +gap, +role, +tz, +avail). |
-| **Student C (Different TZ/Style)** | Sofia Rossi | `sofia.dev@university.edu` | `Pass1234!` | `ML` | `Python`, `PyTorch`, `SQL` | 10 hrs | `Europe/Rome` (CET) | `Independent` | Tests timezone distance penalties, secondary skills, and creator invitation flow. |
-| **Student D (Unverified)** | Ethan Hunt | `ethan.unverified@university.edu` | `Pass1234!` | `DevOps` | `Docker`, `Kubernetes`, `AWS` | 12 hrs | `America/New_York` (EST) | `Fast-paced` | Tests Rule R5: browsing allowed, but cannot post or apply until verified. |
+| Persona | Name | Email | Password | Specialty / Role | Technical Skills | Avail. | Working Style | Purpose in Test Plan |
+|---|---|---|---|---|---|---|---|---|
+| **Student A (Creator)** | Maya Lin | `maya.creator@university.edu` | `Pass1234!` | `Backend` | `Python`, `Node.js`, `Docker` | 20 hrs | `Collaborative` | Posts semester & hackathon projects, reviews applicants, invites candidates. |
+| **Student B (Ideal Match)** | Liam Chen | `liam.match@university.edu` | `Pass1234!` | `Frontend` | `React`, `TypeScript`, `Figma` | 15 hrs | `Collaborative` | Applies for Frontend position. High match score candidate (+skill overlap, +gap, +role, +avail). |
+| **Student C (Different Style)** | Sofia Rossi | `sofia.dev@university.edu` | `Pass1234!` | `ML` | `Python`, `PyTorch`, `SQL` | 10 hrs | `Independent` | Tests secondary skills, working style difference, and creator invitation flow. |
+| **Student D (Unverified)** | Ethan Hunt | `ethan.unverified@university.edu` | `Pass1234!` | `DevOps` | `Docker`, `Kubernetes`, `AWS` | 12 hrs | `Fast-paced` | Tests Rule R5: browsing allowed, but cannot post or apply until verified. |
 
 ### Seed Administrator Accounts (Pre-existing)
 - `admin@teammatch.edu` (Password: `AdminPass123!`)
@@ -75,18 +75,17 @@ To thoroughly test the matching engine, team formation state machines, and acces
 ## 4. Test Phase 3: AI Matching & Explainable Recommendations (PRD §5.5)
 
 ### Test Case 3.1: Student View (Top-10 Project Recommendations)
-1. Log in as **Student B** (`liam.match@university.edu`, Frontend, React, TypeScript, Collaborative, EST).
+1. Log in as **Student B** (`liam.match@university.edu`, Frontend, React, TypeScript, Collaborative).
 2. Navigate to **Home** or **Explore** with toggle `AI matches`.
 3. **Verify Match Score & Explanations:**
    - **Base Skill Overlap (React + TypeScript = 2 of 4 skills):** $$(2 / 4) \times 50 = +25\text{ pts}$$
    - **Fills Skill Gap:** React & TypeScript are missing on the project team ($$+15\text{ pts}$$)
    - **Matching Preferred Role:** Student B's role `Frontend` matches open position `Frontend` ($$+15\text{ pts}$$)
-   - **Same Timezone:** Both EST ($$+10\text{ pts}$$)
    - **Availability Overlap:** 15 hrs matches medium commitment ($$+10\text{ pts}$$)
-   - **Total Expected Score:** **75–85 points**.
+   - **Total Expected Score:** **65–75 points**.
 4. **Expected Results:**
    - [ ] Circular gauge or match badge displays the score.
-   - [ ] Ordered list of human-readable reason strings is shown (e.g., *"Has 2 of 4 required skills"*, *"Fills open Frontend role"*, *"Same timezone"*).
+   - [ ] Ordered list of human-readable reason strings is shown (e.g., *"Has 2 of 4 required skills"*, *"Fills open Frontend role"*).
    - [ ] Never shows a bare percentage without reasons.
 
 ### Test Case 3.2: Creator View (Top-20 Candidate Recommendations)
@@ -94,7 +93,7 @@ To thoroughly test the matching engine, team formation state machines, and acces
 2. Go to **Projects** → Click **"Review Candidates / AI Matches"** on `Autonomous Campus Shuttle Fleet`.
 3. **Expected Results:**
    - [ ] Student B (Liam Chen) ranks as candidate #1 for the open `Frontend` position.
-   - [ ] Student C (Sofia Rossi) is ranked for the `ML` position with explainable reasons (*"Fills open ML role"*, *"Has required skill: Python"*, with timezone difference noted).
+   - [ ] Student C (Sofia Rossi) is ranked for the `ML` position with explainable reasons (*"Fills open ML role"*, *"Has required skill: Python"*).
 
 ---
 

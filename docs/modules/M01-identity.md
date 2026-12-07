@@ -4,7 +4,7 @@
 **Rules owned:** **R2** (own-profile part), **R5** (verified gate).
 
 ## Steps
-1. [x] **Domain:** `Account` (email, passwordHash, accountType, isEmailVerified, isActive), `Profile` value object with validation (bio ≤ 500, availability ≥ 0, valid IANA timezone, enums). Pure JS.
+1. [x] **Domain:** `Account` (email, passwordHash, accountType, isEmailVerified, isActive), `Profile` value object with validation (bio ≤ 500, availability ≥ 0, enums). Pure JS.
 2. [x] **Domain:** `Skill.normalize()` — trim, case-insensitive, de-duplicate ("react" == "React").
 3. [x] **Ports:** `StudentRepository`, `PasswordHasher`, `TokenSigner`, `Mailer`, `Clock`.
 4. [x] **Use cases:** `SignUp`, `VerifyEmail`, `LogIn`, `RefreshAccessToken`, `RequestPasswordReset`, `ResetPassword`, `UpdateProfile`, `GetOwnProfile`, `GetStudentPublicView`.
