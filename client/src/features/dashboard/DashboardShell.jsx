@@ -5,7 +5,6 @@ import { ApplicationsView } from './ApplicationsView.jsx';
 import { MessagesView } from './MessagesView.jsx';
 import { ProfileView } from './ProfileView.jsx';
 import { MyProjectsView } from './MyProjectsView.jsx';
-import { ProjectsGallery } from '../projects/ProjectsGallery.jsx';
 import { IconWarning, IconCheck } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
 

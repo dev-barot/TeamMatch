@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
 import { projectApi } from '../../api/projectApi.js';
