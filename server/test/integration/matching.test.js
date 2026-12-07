@@ -49,7 +49,7 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
       id: 'creator-1',
       name: 'Creator Student',
       account: new Account({ email: 'creator@university.edu', passwordHash: 'hash_secret', isEmailVerified: true }),
-      profile: new Profile({ skills: ['Python'], specialty: 'ML', timezone: 'UTC' }),
+      profile: new Profile({ skills: ['Python'], specialty: 'ML' }),
     });
 
     candidate1 = new Student({
@@ -60,7 +60,6 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
         skills: ['React', 'Node.js', 'PostgreSQL'],
         specialty: 'Backend',
         weeklyAvailability: 12,
-        timezone: 'UTC',
         workingStyle: 'collaborative',
       }),
     });
@@ -73,7 +72,6 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
         skills: ['Figma', 'UI/UX'],
         specialty: 'UI/UX',
         weeklyAvailability: 10,
-        timezone: 'UTC',
         workingStyle: 'collaborative',
       }),
     });
@@ -93,7 +91,6 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
       positions: [
         new Position({ specialty: 'Backend', headcount: 1, filledCount: 0 }),
       ],
-      timezone: 'UTC',
     });
 
     project2 = new Project({
@@ -106,7 +103,6 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
       positions: [
         new Position({ specialty: 'UI/UX', headcount: 1, filledCount: 0 }),
       ],
-      timezone: 'UTC',
     });
 
     await projectRepo.save(project1);

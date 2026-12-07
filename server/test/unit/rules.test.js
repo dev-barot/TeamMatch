@@ -6,7 +6,6 @@ import {
   skillOverlap,
   fillsSkillGap,
   specialtyFitsPosition,
-  timezoneClose,
   availabilityFits,
   workingStyleCompatible,
 } from '../../src/domain/matching/rules/index.js';
@@ -116,25 +115,6 @@ describe('Domain: Scoring Rules Isolation & Weights Cleanliness', () => {
     it('returns null when matching position is already full', () => {
       const student = { profile: { specialty: 'Frontend' } };
       expect(specialtyFitsPosition.evaluate(student, project)).toBeNull();
-    });
-  });
-
-  describe('timezoneClose Rule', () => {
-    it('returns points when timezone difference is within 2 hours', () => {
-      const student = { profile: { timezone: 'Europe/London' } };
-      const project = { timezone: 'Europe/Paris' }; // 1h delta
-
-      const result = timezoneClose.evaluate(student, project);
-      expect(result).not.toBeNull();
-      expect(result.points).toBe(SCORING_WEIGHTS.TIMEZONE_CLOSE);
-      expect(result.reason).toBe('Timezone within 2 hours');
-    });
-
-    it('returns null when timezone difference exceeds 2 hours', () => {
-      const student = { profile: { timezone: 'America/New_York' } };
-      const project = { timezone: 'Asia/Tokyo' };
-
-      expect(timezoneClose.evaluate(student, project)).toBeNull();
     });
   });
 

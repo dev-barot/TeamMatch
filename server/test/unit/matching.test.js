@@ -15,7 +15,6 @@ describe('Domain: Matching Engine & Rule R4', () => {
         skills: ['React', 'Node.js'],
         specialty: 'Backend',
         weeklyAvailability: 12,
-        timezone: 'UTC',
         workingStyle: 'collaborative',
       },
     };
@@ -28,7 +27,6 @@ describe('Domain: Matching Engine & Rule R4', () => {
       positions: [
         { specialty: 'Backend', headcount: 2, filledCount: 0, remaining: 2 },
       ],
-      timezone: 'UTC',
     };
 
     const score = engine.scoreMatch(student, project, []);
@@ -103,7 +101,6 @@ describe('Domain: Matching Engine & Rule R4', () => {
         skills: ['React', 'Python'],
         specialty: 'Frontend',
         weeklyAvailability: 10,
-        timezone: 'UTC',
       },
     };
 
@@ -116,7 +113,6 @@ describe('Domain: Matching Engine & Rule R4', () => {
           requiredSkills: ['React'],
           commitmentLevel: 'medium',
           positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
-          timezone: 'UTC',
           updatedAt: '2026-10-01T12:00:00Z',
         },
         teamMembers: [],
@@ -128,7 +124,6 @@ describe('Domain: Matching Engine & Rule R4', () => {
           requiredSkills: ['React'],
           commitmentLevel: 'medium',
           positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
-          timezone: 'UTC',
           updatedAt: '2026-10-01T12:00:00Z',
         },
         teamMembers: [],
@@ -151,19 +146,18 @@ describe('Domain: Matching Engine & Rule R4', () => {
       requiredSkills: ['Python', 'PyTorch'],
       commitmentLevel: 'medium',
       positions: [{ specialty: 'ML', headcount: 1, filledCount: 0 }],
-      timezone: 'UTC',
     };
 
     const students = [
       {
         id: 's-low',
         name: 'Bob',
-        profile: { skills: ['HTML'], specialty: 'Frontend', weeklyAvailability: 5, timezone: 'UTC' },
+        profile: { skills: ['HTML'], specialty: 'Frontend', weeklyAvailability: 5 },
       },
       {
         id: 's-high',
         name: 'Alice',
-        profile: { skills: ['Python', 'PyTorch'], specialty: 'ML', weeklyAvailability: 15, timezone: 'UTC' },
+        profile: { skills: ['Python', 'PyTorch'], specialty: 'ML', weeklyAvailability: 15 },
       },
     ];
 

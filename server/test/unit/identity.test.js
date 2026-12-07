@@ -32,7 +32,6 @@ describe('Domain: Profile', () => {
       skills: ['React', 'Node'],
       specialty: Specialty.BACKEND,
       weeklyAvailability: 15,
-      timezone: 'America/New_York',
       workingStyle: WorkingStyle.FAST_PACED,
       experienceLevel: 'advanced',
       bio: 'Enthusiastic full-stack engineer.',
@@ -41,7 +40,6 @@ describe('Domain: Profile', () => {
     expect(profile.skills).toEqual(['react', 'node']);
     expect(profile.specialty).toBe('Backend');
     expect(profile.weeklyAvailability).toBe(15);
-    expect(profile.timezone).toBe('America/New_York');
     expect(profile.workingStyle).toBe('fast-paced');
     expect(profile.experienceLevel).toBe('advanced');
     expect(profile.bio).toBe('Enthusiastic full-stack engineer.');
@@ -54,10 +52,6 @@ describe('Domain: Profile', () => {
 
   it('rejects negative weekly availability', () => {
     expect(() => new Profile({ weeklyAvailability: -5 })).toThrow(InvalidProfileDataError);
-  });
-
-  it('rejects invalid IANA timezone', () => {
-    expect(() => new Profile({ timezone: 'Invalid/City' })).toThrow(InvalidProfileDataError);
   });
 
   it('rejects invalid Specialty', () => {
