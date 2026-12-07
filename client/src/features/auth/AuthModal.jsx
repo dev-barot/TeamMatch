@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { authApi } from '../../api/authApi.js';
 import { IconMail, IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
-import { TIMEZONES } from '../../constants/skillsAndZones.js';
 
 export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup' | 'verify'
@@ -12,7 +11,6 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
     password: '',
     specialty: 'Backend',
     skills: ['React', 'Node.js'],
-    timezone: 'UTC',
   });
   const [verificationPin, setVerificationPin] = useState('');
   const [loading, setLoading] = useState(false);
@@ -46,7 +44,6 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
           password: formData.password,
           specialty: formData.specialty,
           skills: skillsList,
-          timezone: formData.timezone || 'UTC',
         });
 
         setMessage(null);
@@ -494,33 +491,6 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
                   label="Technical Skills"
                   helpText="Select technical skills matching your engineering expertise"
                 />
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '700', marginBottom: '0.35rem', color: '#334155' }}>
-                    Timezone (IANA)
-                  </label>
-                  <select
-                    value={formData.timezone || 'UTC'}
-                    onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '0.75rem 1rem',
-                      borderRadius: 'var(--radius-md)',
-                      background: '#ffffff',
-                      border: '1.5px solid #0F1B33',
-                      color: '#0F1B33',
-                      fontSize: '0.92rem',
-                      fontWeight: '600',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {TIMEZONES.map((tz) => (
-                      <option key={tz.value} value={tz.value}>
-                        {tz.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </>
             )}
 

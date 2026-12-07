@@ -1,5 +1,5 @@
 /**
- * Standardized catalog of technical skills and IANA timezones.
+ * Standardized catalog of technical skills.
  * Used across Sign-Up, Profile Editor, and Project Creation to prevent typos and ensure
  * 100% deterministic matching engine scoring.
  */
@@ -106,22 +106,3 @@ export const SKILL_CATEGORIES = {
 export const ALL_SKILLS = Array.from(
   new Set(Object.values(SKILL_CATEGORIES).flat())
 ).sort((a, b) => a.localeCompare(b));
-
-export const TIMEZONES = [
-  { value: 'UTC', label: 'UTC (Universal Coordinated Time +0:00)' },
-  { value: 'Asia/Kolkata', label: 'Asia/Kolkata (IST - India +5:30)' },
-  { value: 'America/New_York', label: 'America/New_York (EST/EDT - New York -5:00)' },
-  { value: 'America/Chicago', label: 'America/Chicago (CST/CDT - Chicago -6:00)' },
-  { value: 'America/Denver', label: 'America/Denver (MST/MDT - Denver -7:00)' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles (PST/PDT - San Francisco/LA -8:00)' },
-  { value: 'Europe/London', label: 'Europe/London (GMT/BST - London +0:00)' },
-  { value: 'Europe/Paris', label: 'Europe/Paris (CET/CEST - Paris +1:00)' },
-  { value: 'Europe/Berlin', label: 'Europe/Berlin (CET/CEST - Berlin +1:00)' },
-  { value: 'Asia/Dubai', label: 'Asia/Dubai (GST - Dubai +4:00)' },
-  { value: 'Asia/Singapore', label: 'Asia/Singapore (SGT - Singapore +8:00)' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo (JST - Tokyo +9:00)' },
-  { value: 'Asia/Shanghai', label: 'Asia/Shanghai (CST - Beijing/Shanghai +8:00)' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney (AEST - Sydney +10:00)' },
-  { value: 'America/Toronto', label: 'America/Toronto (EST - Toronto -5:00)' },
-  { value: 'America/Sao_Paulo', label: 'America/Sao_Paulo (BRT - São Paulo -3:00)' },
-];

@@ -2,14 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { studentApi } from '../../api/studentApi.js';
 import { IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
-import { TIMEZONES } from '../../constants/skillsAndZones.js';
 
 export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
   const [profile, setProfile] = useState({
     skills: [],
     specialty: 'Backend',
     weeklyAvailability: 10,
-    timezone: 'UTC',
     workingStyle: 'collaborative',
     experienceLevel: 'intermediate',
     bio: '',
@@ -31,7 +29,6 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
             skills: data.profile.skills || [],
             specialty: data.profile.specialty || 'Backend',
             weeklyAvailability: data.profile.weeklyAvailability || 10,
-            timezone: data.profile.timezone || 'UTC',
             workingStyle: data.profile.workingStyle || 'collaborative',
             experienceLevel: data.profile.experienceLevel || 'intermediate',
             bio: data.profile.bio || '',
@@ -198,55 +195,27 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
               helpText="Select skills from the dropdown"
             />
 
-            {/* Availability & Timezone Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
-                  Weekly Availability ({profile.weeklyAvailability} hrs/wk)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  max="80"
-                  value={profile.weeklyAvailability}
-                  onChange={(e) => setProfile({ ...profile, weeklyAvailability: Number(e.target.value) })}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#0f172a',
-                    fontSize: '0.92rem',
-                  }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
-                  Timezone (IANA)
-                </label>
-                <select
-                  value={profile.timezone}
-                  onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '0.75rem 1rem',
-                    borderRadius: 'var(--radius-md)',
-                    background: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#0f172a',
-                    fontSize: '0.92rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {TIMEZONES.map((tz) => (
-                    <option key={tz.value} value={tz.value}>
-                      {tz.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Weekly Availability */}
+            <div>
+              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: '600', marginBottom: '0.35rem', color: '#334155' }}>
+                Weekly Availability ({profile.weeklyAvailability} hrs/wk)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="80"
+                value={profile.weeklyAvailability}
+                onChange={(e) => setProfile({ ...profile, weeklyAvailability: Number(e.target.value) })}
+                style={{
+                  width: '100%',
+                  padding: '0.75rem 1rem',
+                  borderRadius: 'var(--radius-md)',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
+                  color: '#0f172a',
+                  fontSize: '0.92rem',
+                }}
+              />
             </div>
 
             {/* Working Style & Experience Level Grid */}
