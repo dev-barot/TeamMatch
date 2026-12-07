@@ -17,19 +17,12 @@ export const SCORING_WEIGHTS = Object.freeze({
   // Bonus if student's specialty matches an open position with remaining capacity
   SPECIALTY_FITS_POSITION: 15,
 
-  // Bonus if student's timezone is within delta threshold of creator / team
-  TIMEZONE_CLOSE: 10,
-  TIMEZONE_MAX_DELTA_HOURS: 2,
-
   // Bonus if student's weekly availability meets or exceeds the required commitment ratio
   AVAILABILITY_FITS: 10,
   AVAILABILITY_MIN_RATIO: 0.5,
 
   // Bonus if working style is compatible with existing accepted Members (only when >= 1 Member exists)
   WORKING_STYLE_COMPATIBLE: 10,
-
-  // Time conversion constants
-  MS_PER_HOUR: 3600000,
 
   // Maximum explainable reasons displayed per match (Rule R4)
   MAX_REASONS: 5,
