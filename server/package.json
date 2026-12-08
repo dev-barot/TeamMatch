@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "nodemon src/main.js",
     "start": "node src/main.js",
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "test": "npm run test:unit && npm run test:usecases",
+    "test:unit": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/unit",
+    "test:usecases": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/integration/applications.test.js test/integration/matching.test.js test/integration/messaging.test.js",
+    "test:http": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/integration/health.test.js test/integration/identity.test.js test/integration/matchingHttp.test.js test/integration/messagingHttp.test.js test/integration/moderation.test.js test/integration/projects.test.js",
+    "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest test/unit test/integration/applications.test.js test/integration/matching.test.js test/integration/messaging.test.js --coverage --coveragePathIgnorePatterns=test",
     "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch",
     "lint": "eslint \"src/**/*.js\" \"test/**/*.js\"",
     "seed": "node ../scripts/seed.js"

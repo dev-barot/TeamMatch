@@ -26,8 +26,11 @@ jobs:
       - name: Run Architecture Boundary Lint
         run: npm run lint -w server
 
-      - name: Run Tests
+      - name: Run Socket-Free Tests (Server Unit + Use Cases & Client Vitest)
         run: npm test
+
+      - name: Run Server HTTP Integration Tests
+        run: npm run test:http -w server
 
       - name: Build Client
         run: npm run build -w client
