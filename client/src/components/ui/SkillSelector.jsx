@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SKILL_CATEGORIES } from '../../constants/skillsAndZones.js';
+import { SKILL_CATEGORIES } from '../../constants/skills.js';
 import { IconClose } from './Icons.jsx';
 
 export function SkillSelector({
