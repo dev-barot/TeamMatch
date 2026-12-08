@@ -6,8 +6,8 @@ export class DomainError extends Error {
 }
 
 export class DuplicateApplicationError extends DomainError {
-  constructor(projectId, studentId) {
-    super(`Student "${studentId}" already has an active (Pending or Accepted) Application on Project "${projectId}".`);
+  constructor() {
+    super('You have already applied to this Project or are already a Member of its Team.');
   }
 }
 
