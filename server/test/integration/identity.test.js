@@ -17,9 +17,8 @@ describe('Integration: Identity API (M1)', () => {
     });
   });
 
-  it('completes the full student lifecycle: signup -> verify -> login -> refresh', async () => {
-    // 1. Sign up
-    const signupRes = await request(app)
+  async function signupStudent(overrides = {}) {
+    return request(app)
       .post('/auth/signup')
       .send({
         name: 'Bob Builder',
@@ -27,55 +26,75 @@ describe('Integration: Identity API (M1)', () => {
         password: 'password123',
         specialty: 'Backend',
         skills: ['Node.js', 'Docker'],
+        ...overrides,
       });
+  }
+
+  it('registers a new student as unverified and dispatches a verification email', async () => {
+    const signupRes = await signupStudent();
 
     expect(signupRes.status).toBe(201);
-    expect(signupRes.body).toHaveProperty('student');
-    expect(signupRes.body.student.email).toBe('bob@university.edu');
-    expect(signupRes.body.student.isEmailVerified).toBe(false);
+    expect(signupRes.body.student).toMatchObject({
+      email: 'bob@university.edu',
+      isEmailVerified: false,
+    });
+    expect(mailer.sentEmails).toHaveLength(1);
+    expect(mailer.sentEmails[0].token).toBeDefined();
+  });
 
-    // Verify verification email was dispatched
-    expect(mailer.sentEmails.length).toBe(1);
-    const verificationToken = mailer.sentEmails[0].token;
-    expect(verificationToken).toBeDefined();
+  it('verifies a student account when given the dispatched token', async () => {
+    await signupStudent();
+    const token = mailer.sentEmails[0].token;
 
-    // 2. Verify Email
     const verifyRes = await request(app)
       .post('/auth/verify-email')
-      .send({ token: verificationToken });
+      .send({ token });
 
     expect(verifyRes.status).toBe(200);
     expect(verifyRes.body.student.isEmailVerified).toBe(true);
+  });
 
-    // 3. Log In
+  it('authenticates valid credentials and issues access and refresh tokens', async () => {
+    await signupStudent();
+
     const loginRes = await request(app)
       .post('/auth/login')
-      .send({
-        email: 'bob@university.edu',
-        password: 'password123',
-      });
+      .send({ email: 'bob@university.edu', password: 'password123' });
 
     expect(loginRes.status).toBe(200);
     expect(loginRes.body).toHaveProperty('accessToken');
     expect(loginRes.body).toHaveProperty('refreshToken');
-    const { accessToken, refreshToken } = loginRes.body;
+  });
 
-    // 4. Refresh token
+  it('issues a new access token from a valid refresh token', async () => {
+    await signupStudent();
+    const loginRes = await request(app)
+      .post('/auth/login')
+      .send({ email: 'bob@university.edu', password: 'password123' });
+
     const refreshRes = await request(app)
       .post('/auth/refresh')
-      .send({ refreshToken });
+      .send({ refreshToken: loginRes.body.refreshToken });
 
     expect(refreshRes.status).toBe(200);
     expect(refreshRes.body).toHaveProperty('accessToken');
+  });
 
-    // 5. Access authenticated own profile
+  it('returns the authenticated student profile without passwordHash on GET /students/me', async () => {
+    await signupStudent();
+    const loginRes = await request(app)
+      .post('/auth/login')
+      .send({ email: 'bob@university.edu', password: 'password123' });
+
     const meRes = await request(app)
       .get('/students/me')
-      .set('Authorization', `Bearer ${accessToken}`);
+      .set('Authorization', `Bearer ${loginRes.body.accessToken}`);
 
     expect(meRes.status).toBe(200);
-    expect(meRes.body.name).toBe('Bob Builder');
-    expect(meRes.body.email).toBe('bob@university.edu');
+    expect(meRes.body).toMatchObject({
+      name: 'Bob Builder',
+      email: 'bob@university.edu',
+    });
     expect(meRes.body).not.toHaveProperty('passwordHash');
   });
 
