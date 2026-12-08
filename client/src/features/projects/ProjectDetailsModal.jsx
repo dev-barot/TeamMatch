@@ -16,15 +16,16 @@ export function ProjectDetailsModal({
   onMessageCreator,
 }) {
   const [closing, setClosing] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
-  const [existingAppStatus, setExistingAppStatus] = useState(null);
+  const [existingApp, setExistingApp] = useState(null);
 
   useEffect(() => {
     let ignore = false;
     async function checkExistingApplication() {
       if (!project?.id || !currentUser?.id || project.creatorId === currentUser.id) {
-        setExistingAppStatus(null);
+        setExistingApp(null);
         return;
       }
       try {
@@ -33,9 +34,9 @@ export function ProjectDetailsModal({
         const active = (res?.applications || []).find(
           (a) => a.projectId === project.id && (a.status === 'Pending' || a.status === 'Accepted'),
         );
-        setExistingAppStatus(active ? active.status : null);
+        setExistingApp(active ? { id: active.id, status: active.status } : null);
       } catch {
-        if (!ignore) setExistingAppStatus(null);
+        if (!ignore) setExistingApp(null);
       }
     }
     checkExistingApplication();
@@ -48,6 +49,27 @@ export function ProjectDetailsModal({
 
   const isCreator = currentUser && project.creatorId === currentUser.id;
   const isClosed = project.status === 'closed';
+
+  const handleWithdraw = async () => {
+    if (!existingApp?.id) return;
+    const isAccepted = existingApp.status === 'Accepted';
+    const confirmMsg = isAccepted
+      ? 'Leave this team? Your seat will reopen for other applicants.'
+      : 'Withdraw your application from this project?';
+    if (!window.confirm(confirmMsg)) return;
+
+    setWithdrawing(true);
+    setErrorMessage('');
+    try {
+      await applicationApi.withdrawApplication(existingApp.id);
+      setExistingApp(null);
+      if (onProjectUpdated) onProjectUpdated(project);
+    } catch (err) {
+      setErrorMessage(err.message || 'Failed to withdraw.');
+    } finally {
+      setWithdrawing(false);
+    }
+  };
 
   const handleCloseProject = async () => {
     if (!window.confirm('Are you sure you want to close this project? This action cannot be undone.')) {
@@ -396,40 +418,72 @@ export function ProjectDetailsModal({
                     </button>
                   </>
                 )}
-                {existingAppStatus === 'Accepted' ? (
-                  <button
-                    type="button"
-                    disabled
-                    style={{
-                      padding: '0.65rem 1.25rem',
-                      fontSize: '0.85rem',
-                      fontWeight: '700',
-                      background: '#ECFDF5',
-                      border: '1px solid #A7F3D0',
-                      color: '#059669',
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'not-allowed',
-                    }}
-                  >
-                    Team Member
-                  </button>
-                ) : existingAppStatus === 'Pending' ? (
-                  <button
-                    type="button"
-                    disabled
-                    style={{
-                      padding: '0.65rem 1.25rem',
-                      fontSize: '0.85rem',
-                      fontWeight: '700',
-                      background: '#FFFBEB',
-                      border: '1px solid #FDE68A',
-                      color: '#B45309',
-                      borderRadius: 'var(--radius-md)',
-                      cursor: 'not-allowed',
-                    }}
-                  >
-                    Already Applied (Pending)
-                  </button>
+                {existingApp?.status === 'Accepted' ? (
+                  <>
+                    <span
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#ECFDF5',
+                        border: '1px solid #A7F3D0',
+                        color: '#059669',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    >
+                      Team Member
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleWithdraw}
+                      disabled={withdrawing}
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#DC2626',
+                        borderRadius: 'var(--radius-md)',
+                        cursor: withdrawing ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {withdrawing ? 'Leaving...' : 'Leave Team'}
+                    </button>
+                  </>
+                ) : existingApp?.status === 'Pending' ? (
+                  <>
+                    <span
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#FFFBEB',
+                        border: '1px solid #FDE68A',
+                        color: '#B45309',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    >
+                      Already Applied (Pending)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleWithdraw}
+                      disabled={withdrawing}
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#DC2626',
+                        borderRadius: 'var(--radius-md)',
+                        cursor: withdrawing ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {withdrawing ? 'Withdrawing...' : 'Withdraw Application'}
+                    </button>
+                  </>
                 ) : !isClosed && (
                   <button
                     type="button"

@@ -3,6 +3,7 @@ import { IsometricBuilding, CardCornerBrackets } from './ArchitecturalGraphics.j
 import { IconSearch, IconSpark, IconCode, IconUsers } from '../../components/ui/Icons.jsx';
 import { applicationApi } from '../../api/applicationApi.js';
 import { SPECIALTIES } from '../../constants/projectOptions.js';
+import { usePagination, PaginationBar } from '../../components/ui/PaginationBar.jsx';
 
 export function ApplicationsView({ api = applicationApi, onSelectProject = null } = {}) {
   const [activeTab, setActiveTab] = useState('sent'); // 'sent' | 'invited' | 'accepted' | 'declined'
@@ -93,6 +94,16 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
 
     return true;
   });
+
+  const {
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
+    pagedItems: pagedApps,
+    setPage,
+    setPageSize,
+  } = usePagination(filteredApps, 10);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', width: '100%' }}>
@@ -436,7 +447,7 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
             No applications found in this section.
           </div>
         ) : (
-          filteredApps.map((app) => (
+          pagedApps.map((app) => (
             <div
               key={app.id}
               onClick={() => {
@@ -637,6 +648,15 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
           ))
         )}
       </div>
+
+      <PaginationBar
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

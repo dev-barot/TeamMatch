@@ -4,6 +4,7 @@ import { IconCalendar, IconPlus } from '../../components/ui/Icons.jsx';
 import { projectApi } from '../../api/projectApi.js';
 import { applicationApi } from '../../api/applicationApi.js';
 import { formatCommitment } from '../../constants/projectOptions.js';
+import { usePagination, PaginationBar } from '../../components/ui/PaginationBar.jsx';
 
 export function MyProjectsView({
   currentUser,
@@ -19,6 +20,9 @@ export function MyProjectsView({
   const [createdProjects, setCreatedProjects] = useState([]);
   const [joinedProjects, setJoinedProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const createdPagination = usePagination(createdProjects, 10);
+  const joinedPagination = usePagination(joinedProjects, 10);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -218,7 +222,7 @@ export function MyProjectsView({
                 gap: '1.25rem',
               }}
             >
-              {createdProjects.map((p) => {
+              {createdPagination.pagedItems.map((p) => {
                 const totalRoles = (p.positions || []).reduce((acc, pos) => acc + (pos.headcount || 1), 0);
                 const filledRoles = (p.positions || []).reduce((acc, pos) => acc + (pos.filledCount || 0), 0);
                 const pSkills = Array.isArray(p.requiredSkills) ? p.requiredSkills : [];
@@ -382,6 +386,18 @@ export function MyProjectsView({
               })}
             </div>
           )}
+          {!loading && (
+            <div style={{ marginTop: '1rem' }}>
+              <PaginationBar
+                page={createdPagination.page}
+                pageSize={createdPagination.pageSize}
+                totalPages={createdPagination.totalPages}
+                totalItems={createdPagination.totalItems}
+                onPageChange={createdPagination.setPage}
+                onPageSizeChange={createdPagination.setPageSize}
+              />
+            </div>
+          )}
         </div>
       )}
 
@@ -433,7 +449,7 @@ export function MyProjectsView({
                 gap: '1.25rem',
               }}
             >
-              {joinedProjects.map((p) => (
+              {joinedPagination.pagedItems.map((p) => (
                 <div
                   key={p.id}
                   style={{
@@ -506,6 +522,18 @@ export function MyProjectsView({
                   </button>
                 </div>
               ))}
+            </div>
+          )}
+          {!loading && (
+            <div style={{ marginTop: '1rem' }}>
+              <PaginationBar
+                page={joinedPagination.page}
+                pageSize={joinedPagination.pageSize}
+                totalPages={joinedPagination.totalPages}
+                totalItems={joinedPagination.totalItems}
+                onPageChange={joinedPagination.setPage}
+                onPageSizeChange={joinedPagination.setPageSize}
+              />
             </div>
           )}
         </div>

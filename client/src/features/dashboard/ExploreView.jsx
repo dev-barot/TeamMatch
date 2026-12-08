@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+import { usePagination, PaginationBar } from '../../components/ui/PaginationBar.jsx';
 import { SPECIALTIES, COMMITMENT_LEVELS, formatCommitment } from '../../constants/projectOptions.js';
 
 export const MIN_AI_MATCH_SCORE = 25;
@@ -137,6 +138,16 @@ export function ExploreView({
       return true;
     });
   }, [tabMode, projects, matchedProjects, matchMap, searchQuery, selectedSpecialty, selectedWorkload, selectedCategory, currentUser?.id]);
+
+  const {
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
+    pagedItems: pagedProjects,
+    setPage,
+    setPageSize,
+  } = usePagination(filteredProjects, 10);
 
   const topMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
   const topMatchScore = topMatch?.match?.totalScore ?? topMatch?.match?.score ?? 0;
@@ -536,11 +547,11 @@ export function ExploreView({
           </button>
         </div>
       ) : (() => {
-        const showCreatorRow = filteredProjects.some((p) => Boolean(p.creator));
-        const showReasonsRow = tabMode === 'ai_matches' && filteredProjects.some((p) => Array.isArray(p.reasons) && p.reasons.length > 0);
+        const showCreatorRow = pagedProjects.some((p) => Boolean(p.creator));
+        const showReasonsRow = tabMode === 'ai_matches' && pagedProjects.some((p) => Array.isArray(p.reasons) && p.reasons.length > 0);
         const cardTrackCount = 6 + (showCreatorRow ? 1 : 0) + (showReasonsRow ? 1 : 0);
 
-        return filteredProjects.map((p) => (
+        return pagedProjects.map((p) => (
           <div
             key={p.id}
             data-testid={`project-card-${p.id}`}
@@ -756,6 +767,17 @@ export function ExploreView({
         ));
       })()}
       </div>
+
+      {!loading && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+        />
+      )}
     </div>
   );
 }

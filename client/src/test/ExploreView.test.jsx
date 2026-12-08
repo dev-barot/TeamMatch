@@ -387,4 +387,46 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     });
     expect(getMatchedProjects).toHaveBeenCalledTimes(1);
   });
+
+  it('paginates Explore projects with default 10 per page and 5 / 10 / 15 selector', async () => {
+    const manyProjects = Array.from({ length: 12 }, (_, idx) => ({
+      id: `proj-p-${idx + 1}`,
+      title: `Explore Project ${idx + 1}`,
+      description: 'Campus project.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      creatorId: 'other-1',
+      requiredSkills: ['react'],
+      positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
+    }));
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: manyProjects }) }}
+        matchingService={{ getMatchedProjects: async () => ({ matches: [] }) }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Explore Project 1')).toBeInTheDocument());
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    expect(screen.queryByText('Explore Project 11')).not.toBeInTheDocument();
+
+    const select = screen.getByLabelText('Records per page');
+    expect(select.value).toBe('10');
+
+    fireEvent.change(select, { target: { value: '5' } });
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+    expect(screen.queryByText('Explore Project 6')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Explore Project 6')).toBeInTheDocument();
+
+    fireEvent.change(select, { target: { value: '15' } });
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+    expect(screen.getByText('Explore Project 12')).toBeInTheDocument();
+  });
 });
