@@ -384,4 +384,26 @@ describe('Integration: Admin & Moderation HTTP (M6)', () => {
       expect(secondRes.status).toBe(409);
     });
   });
+
+  // ─── Admin: Persisted Audit Logs ──────────────────────────────────────────
+  describe('Admin: GET /admin/audit-logs', () => {
+    it('records admin actions and blocks non-admins with 403', async () => {
+      const forbidden = await supertest(app)
+        .get('/admin/audit-logs')
+        .set('Authorization', `Bearer ${studentToken}`);
+      expect(forbidden.status).toBe(403);
+
+      await supertest(app)
+        .patch(`/admin/accounts/${regularStudent.id}/deactivate`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+
+      const res = await supertest(app)
+        .get('/admin/audit-logs')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(res.status).toBe(200);
+      expect(res.body.auditLogs.length).toBeGreaterThanOrEqual(1);
+      expect(res.body.auditLogs[0].action).toBe('Account Deactivated');
+    });
+  });
 });

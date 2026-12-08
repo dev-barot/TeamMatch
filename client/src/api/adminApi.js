@@ -47,6 +47,15 @@ export const adminApi = {
   /** Mark a report as reviewed */
   markReportReviewed: (reportId) =>
     apiRequest(`/admin/reports/${reportId}/review`, { method: 'PATCH', body: {} }),
+
+  /** List persisted admin audit log entries */
+  listAuditLogs: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.limit) qs.set('limit', params.limit);
+    if (params.offset) qs.set('offset', params.offset);
+    const query = qs.toString();
+    return apiRequest(`/admin/audit-logs${query ? `?${query}` : ''}`);
+  },
 };
 
 /**

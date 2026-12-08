@@ -139,7 +139,7 @@ function buildMessagingRoutes(deps, { requireAuth, requireVerified }) {
 }
 
 function buildModerationRoutes(deps, { requireAuth, requireVerified, requireAdmin }) {
-  const { studentRepository, projectRepository, applicationRepository, conversationRepository, reportRepository, notificationPublisher } = deps;
+  const { studentRepository, projectRepository, applicationRepository, conversationRepository, reportRepository, auditLogRepository, notificationPublisher } = deps;
   return [
     ['/admin', createAdminRouter({
       listAccountsUseCase: new ListAccounts({ studentRepository }),
@@ -148,6 +148,7 @@ function buildModerationRoutes(deps, { requireAuth, requireVerified, requireAdmi
       listReportsUseCase: new ListReports({ reportRepository }),
       markReportReviewedUseCase: new MarkReportReviewed({ reportRepository }),
       studentRepository,
+      auditLogRepository,
       requireAuth,
       requireAdmin,
     })],

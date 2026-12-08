@@ -31,10 +31,26 @@ export function createAdminRouter({
   listReportsUseCase,
   markReportReviewedUseCase,
   studentRepository,
+  auditLogRepository = null,
   requireAuth,
   requireAdmin,
 }) {
   const router = Router();
+
+  const recordAudit = async (req, action, detail, category = 'governance') => {
+    if (!auditLogRepository) return;
+    try {
+      await auditLogRepository.save({
+        adminId: req.user?.id,
+        adminEmail: req.user?.email || null,
+        action,
+        detail,
+        category,
+      });
+    } catch {
+      // Do not fail admin mutations if audit persistence fails
+    }
+  };
 
   // All routes require authentication + admin account type (Rule R2)
   router.use(requireAuth, requireAdmin);
@@ -72,6 +88,7 @@ export function createAdminRouter({
         adminId: req.user.id,
         requesterAccountType: req.user.accountType,
       });
+      await recordAudit(req, 'Account Deactivated', `Deactivated ${result.name} (${req.params.id}).`, 'security');
       res.status(200).json({
         message: 'Account deactivated successfully.',
         ...result,
@@ -108,6 +125,7 @@ export function createAdminRouter({
       }
       student.account.activate();
       await studentRepository.save(student);
+      await recordAudit(req, 'Account Reactivated', `Access restored for ${student.name} (${req.params.id}).`, 'security');
       res.status(200).json({
         message: `Account for "${student.name}" has been reactivated.`,
         student: student.toPrivateView(),
@@ -135,6 +153,7 @@ export function createAdminRouter({
       }
       student.account.markVerified();
       await studentRepository.save(student);
+      await recordAudit(req, 'Student Verified', `Manual verification approved for ${student.name} (${req.params.id}).`, 'user');
       res.status(200).json({
         message: `Account for "${student.name}" has been verified.`,
         student: student.toPrivateView(),
@@ -157,6 +176,7 @@ export function createAdminRouter({
         adminId: req.user.id,
         requesterAccountType: req.user.accountType,
       });
+      await recordAudit(req, 'Project Closed by Admin', `Project "${result.project?.title || req.params.id}" terminated.`, 'moderation');
       res.status(200).json({
         message: 'Project closed by Admin. All Pending Applications rejected with reason "project_closed".',
         ...result,
@@ -208,6 +228,7 @@ export function createAdminRouter({
         adminId: req.user.id,
         requesterAccountType: req.user.accountType,
       });
+      await recordAudit(req, 'Report Reviewed', `Report #${String(req.params.id).slice(-8)} marked as reviewed.`, 'safety');
       res.status(200).json({
         message: 'Report marked as reviewed.',
         report,
@@ -223,6 +244,21 @@ export function createAdminRouter({
         return res.status(409).json({ error: err.message });
       }
       res.status(500).json({ error: err.message || 'Failed to mark report as reviewed.' });
+    }
+  });
+
+  // GET /admin/audit-logs — list persisted Admin audit entries
+  router.get('/audit-logs', async (req, res) => {
+    try {
+      const auditLogs = auditLogRepository
+        ? await auditLogRepository.findAll({
+            limit: req.query.limit,
+            offset: req.query.offset,
+          })
+        : [];
+      res.status(200).json({ auditLogs, count: auditLogs.length });
+    } catch (err) {
+      res.status(500).json({ error: err.message || 'Failed to list audit logs.' });
     }
   });
 

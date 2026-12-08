@@ -8,6 +8,7 @@ import { InMemoryConversationRepository } from '../../infrastructure/mongo/InMem
 import { InMemoryMessageRepository } from '../../infrastructure/mongo/InMemoryMessageRepository.js';
 import { InMemoryNotificationRepository } from '../../infrastructure/mongo/InMemoryNotificationRepository.js';
 import { InMemoryReportRepository } from '../../infrastructure/mongo/InMemoryReportRepository.js';
+import { InMemoryAuditLogRepository } from '../../infrastructure/mongo/InMemoryAuditLogRepository.js';
 import { RealtimeNotificationPublisher } from '../../infrastructure/notifications/RealtimeNotificationPublisher.js';
 import { Clock } from '../../ports/Clock.js';
 
@@ -27,6 +28,7 @@ export function createContainer(customDeps = {}) {
     messageRepository: customDeps.messageRepository || new InMemoryMessageRepository(),
     notificationRepository,
     reportRepository: customDeps.reportRepository || new InMemoryReportRepository(),
+    auditLogRepository: customDeps.auditLogRepository || new InMemoryAuditLogRepository(),
     realtimePublisher,
     notificationPublisher: customDeps.notificationPublisher || new RealtimeNotificationPublisher({
       notificationRepository,

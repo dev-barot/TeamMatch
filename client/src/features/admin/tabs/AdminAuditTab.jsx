@@ -12,7 +12,7 @@ export function AdminAuditTab({ auditLogs, onExportAudit }) {
             Platform Audit Log
           </h2>
           <p style={{ margin: 0, color: '#64748B', fontSize: '0.88rem' }}>
-            Immutable session audit trail recording all administrative interventions, account status changes, and project closures.
+            Persisted administrative audit trail recording account status changes, project closures, and report reviews.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export function AdminAuditTab({ auditLogs, onExportAudit }) {
             {pagedItems.map((log) => (
               <tr key={log.id} style={{ borderBottom: '1px solid #EEF2F6' }}>
                 <td style={{ padding: '0.85rem 1rem', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#64748B' }}>
-                  {log.timestamp}
+                  {log.timestamp || (log.createdAt ? new Date(log.createdAt).toLocaleString() : '—')}
                 </td>
                 <td style={{ padding: '0.85rem 1rem', fontWeight: '800', color: '#0F1B33' }}>
                   {log.action}

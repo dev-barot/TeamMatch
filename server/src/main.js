@@ -31,6 +31,7 @@ import { InMemoryConversationRepository } from './infrastructure/mongo/InMemoryC
 import { InMemoryMessageRepository } from './infrastructure/mongo/InMemoryMessageRepository.js';
 import { InMemoryNotificationRepository } from './infrastructure/mongo/InMemoryNotificationRepository.js';
 import { InMemoryReportRepository } from './infrastructure/mongo/InMemoryReportRepository.js';
+import { InMemoryAuditLogRepository } from './infrastructure/mongo/InMemoryAuditLogRepository.js';
 import { MongooseStudentRepository } from './infrastructure/mongo/MongooseStudentRepository.js';
 import { MongooseProjectRepository } from './infrastructure/mongo/MongooseProjectRepository.js';
 import { MongooseApplicationRepository } from './infrastructure/mongo/MongooseApplicationRepository.js';
@@ -38,6 +39,7 @@ import { MongooseConversationRepository } from './infrastructure/mongo/MongooseC
 import { MongooseMessageRepository } from './infrastructure/mongo/MongooseMessageRepository.js';
 import { MongooseNotificationRepository } from './infrastructure/mongo/MongooseNotificationRepository.js';
 import { MongooseReportRepository } from './infrastructure/mongo/MongooseReportRepository.js';
+import { MongooseAuditLogRepository } from './infrastructure/mongo/MongooseAuditLogRepository.js';
 import { JwtTokenSigner } from './infrastructure/crypto/JwtTokenSigner.js';
 import { SocketGateway } from './infrastructure/socket/SocketGateway.js';
 import { Student } from './domain/identity/Student.js';
@@ -56,6 +58,7 @@ let conversationRepository;
 let messageRepository;
 let notificationRepository;
 let reportRepository;
+let auditLogRepository;
 
 const mongoUri = process.env.MONGODB_URI ? process.env.MONGODB_URI.trim() : '';
 const isCloudOrLocalMongo = Boolean(mongoUri && (mongoUri.startsWith('mongodb://') || mongoUri.startsWith('mongodb+srv://')));
@@ -74,6 +77,7 @@ if (isCloudOrLocalMongo) {
     messageRepository = new MongooseMessageRepository();
     notificationRepository = new MongooseNotificationRepository();
     reportRepository = new MongooseReportRepository();
+    auditLogRepository = new MongooseAuditLogRepository();
   } catch (err) {
     console.warn(`[Database] MongoDB connection could not be established (${err.message}).`);
     console.warn('[Database] Falling back to In-Memory repositories for local development.');
@@ -84,6 +88,7 @@ if (isCloudOrLocalMongo) {
     messageRepository = new InMemoryMessageRepository();
     notificationRepository = new InMemoryNotificationRepository();
     reportRepository = new InMemoryReportRepository();
+    auditLogRepository = new InMemoryAuditLogRepository();
   }
 } else {
   console.log('[Database] No MONGODB_URI configured. Running with In-Memory repositories.');
@@ -94,6 +99,7 @@ if (isCloudOrLocalMongo) {
   messageRepository = new InMemoryMessageRepository();
   notificationRepository = new InMemoryNotificationRepository();
   reportRepository = new InMemoryReportRepository();
+  auditLogRepository = new InMemoryAuditLogRepository();
 }
 
 const tokenSigner = new JwtTokenSigner({
@@ -141,6 +147,7 @@ const app = createApp({
   messageRepository,
   notificationRepository,
   reportRepository,
+  auditLogRepository,
   realtimePublisher: socketGateway,
   tokenSigner,
 });

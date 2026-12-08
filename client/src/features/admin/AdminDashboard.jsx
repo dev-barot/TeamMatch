@@ -10,8 +10,6 @@ import {
   IconWarning,
   IconLogout,
   IconHourglass,
-  IconMail,
-  IconPlus,
 } from '../../components/ui/Icons.jsx';
 import {
   computeAdminMetrics,
@@ -23,12 +21,10 @@ import { AdminOverviewTab } from './tabs/AdminOverviewTab.jsx';
 import { AdminProjectsTab } from './tabs/AdminProjectsTab.jsx';
 import { AdminAccountsTab } from './tabs/AdminAccountsTab.jsx';
 import { AdminReportsTab } from './tabs/AdminReportsTab.jsx';
-import { AdminBroadcastsTab } from './tabs/AdminBroadcastsTab.jsx';
 import { AdminAuditTab } from './tabs/AdminAuditTab.jsx';
 import {
   ForceCloseProjectModal,
   InspectProjectModal,
-  BroadcastComposerModal,
 } from './modals/AdminModals.jsx';
 
 const defaultConfirm = (msg) => (typeof window !== 'undefined' ? window.confirm(msg) : true);
@@ -67,18 +63,6 @@ export function AdminDashboard({
   const [closingProject, setClosingProject] = useState(false);
 
   const [inspectProject, setInspectProject] = useState(null);
-  const [broadcastModalOpen, setBroadcastModalOpen] = useState(false);
-  const [broadcastTitle, setBroadcastTitle] = useState('');
-  const [broadcastMessage, setBroadcastMessage] = useState('');
-  const [broadcastType, setBroadcastType] = useState('info');
-  const [announcements, setAnnouncements] = useState(() => {
-    try {
-      const saved = localStorage.getItem('tm_admin_broadcasts');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const [auditLogs, setAuditLogs] = useState(() => [
     {
@@ -108,15 +92,16 @@ export function AdminDashboard({
   }, []);
 
   const fetchAllData = useCallback(async () => {
-    const [accRes, projRes, repRes] = await Promise.allSettled([
+    const [accRes, projRes, repRes, auditRes] = await Promise.allSettled([
       adminService.listAccounts({ limit: 100 }),
       projectService.browseProjects({ limit: 50, status: 'all' }),
       adminService.listReports({ limit: 100 }),
+      adminService.listAuditLogs ? adminService.listAuditLogs({ limit: 100 }) : Promise.resolve({ auditLogs: [] }),
     ]);
-    return { accRes, projRes, repRes };
+    return { accRes, projRes, repRes, auditRes };
   }, [adminService, projectService]);
 
-  const applyFetchedData = useCallback(({ accRes, projRes, repRes }) => {
+  const applyFetchedData = useCallback(({ accRes, projRes, repRes, auditRes }) => {
     const failures = [];
     if (accRes.status === 'fulfilled' && accRes.value?.accounts) setAccounts(accRes.value.accounts);
     else if (accRes.status === 'rejected') failures.push(accRes.reason?.message || 'accounts');
@@ -126,6 +111,15 @@ export function AdminDashboard({
 
     if (repRes.status === 'fulfilled' && repRes.value?.reports) setReports(repRes.value.reports);
     else if (repRes.status === 'rejected') failures.push(repRes.reason?.message || 'reports');
+
+    if (auditRes?.status === 'fulfilled' && Array.isArray(auditRes.value?.auditLogs) && auditRes.value.auditLogs.length > 0) {
+      setAuditLogs(
+        auditRes.value.auditLogs.map((entry) => ({
+          ...entry,
+          timestamp: entry.createdAt ? new Date(entry.createdAt).toLocaleString() : (entry.timestamp || ''),
+        })),
+      );
+    }
 
     if (failures.length > 0) {
       showToast(`Failed to load: ${failures.join(', ')}`, 'error');
@@ -156,7 +150,34 @@ export function AdminDashboard({
       .finally(() => {
         if (!ignore) setLoading(false);
       });
-    return () => {
+    const handleExportAudit = () => {
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const header = ['Timestamp', 'Action', 'Category', 'Detail', 'Admin Email'].join(',');
+    const rows = auditLogs.map((log) =>
+      [
+        escapeCsv(log.timestamp || log.createdAt || ''),
+        escapeCsv(log.action),
+        escapeCsv(log.category),
+        escapeCsv(log.detail),
+        escapeCsv(log.adminEmail || ''),
+      ].join(','),
+    );
+    const csv = [header, ...rows].join('\n');
+    if (typeof window !== 'undefined' && typeof Blob !== 'undefined' && URL.createObjectURL) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `teammatch-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    showToast('Audit log CSV exported.');
+  };
+
+  return () => {
       ignore = true;
     };
   }, [fetchAllData, applyFetchedData, showToast]);
@@ -250,45 +271,6 @@ export function AdminDashboard({
     }
   };
 
-  const handlePublishBroadcast = (e) => {
-    e.preventDefault();
-    if (!broadcastTitle.trim() || !broadcastMessage.trim()) return;
-
-    const newAnnouncement = {
-      id: `bc-${Date.now()}`,
-      title: broadcastTitle.trim(),
-      message: broadcastMessage.trim(),
-      type: broadcastType,
-      createdAt: new Date().toISOString(),
-      author: currentUser?.name || 'Platform Admin',
-    };
-
-    const updated = [newAnnouncement, ...announcements];
-    setAnnouncements(updated);
-    try {
-      localStorage.setItem('tm_admin_broadcasts', JSON.stringify(updated));
-    } catch {
-      // storage quota fallback
-    }
-
-    addAuditLog('Campus Broadcast Dispatched', `Title: "${broadcastTitle}" [${broadcastType.toUpperCase()}]`, 'broadcast');
-    showToast('Campus broadcast successfully published.');
-    setBroadcastTitle('');
-    setBroadcastMessage('');
-    setBroadcastModalOpen(false);
-  };
-
-  const handleDeleteAnnouncement = (id) => {
-    const updated = announcements.filter((a) => a.id !== id);
-    setAnnouncements(updated);
-    try {
-      localStorage.setItem('tm_admin_broadcasts', JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
-    showToast('Broadcast removed.');
-  };
-
   const filteredAccounts = useMemo(
     () => filterAdminAccounts(accounts, { statusFilter: accountStatusFilter, typeFilter: accountTypeFilter, search: accountSearch }),
     [accounts, accountStatusFilter, accountTypeFilter, accountSearch],
@@ -309,9 +291,35 @@ export function AdminDashboard({
     { id: 'projects', label: 'Projects', icon: <IconProjects size={18} /> },
     { id: 'accounts', label: 'Accounts', icon: <IconUsers size={18} /> },
     { id: 'reports', label: 'Reports', icon: <IconFlag size={18} />, badge: metrics.pendingReports > 0 ? metrics.pendingReports : null },
-    { id: 'broadcasts', label: 'Broadcasts', icon: <IconMail size={18} /> },
     { id: 'audit', label: 'Audit Log', icon: <IconHourglass size={18} /> },
   ];
+
+  const handleExportAudit = () => {
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const header = ['Timestamp', 'Action', 'Category', 'Detail', 'Admin Email'].join(',');
+    const rows = auditLogs.map((log) =>
+      [
+        escapeCsv(log.timestamp || log.createdAt || ''),
+        escapeCsv(log.action),
+        escapeCsv(log.category),
+        escapeCsv(log.detail),
+        escapeCsv(log.adminEmail || ''),
+      ].join(','),
+    );
+    const csv = [header, ...rows].join('\n');
+    if (typeof window !== 'undefined' && typeof Blob !== 'undefined' && URL.createObjectURL) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `teammatch-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    showToast('Audit log CSV exported.');
+  };
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#F8FAFC', fontFamily: 'var(--font-sans)', color: '#0F1B33', display: 'flex', flexDirection: 'column' }}>
@@ -392,26 +400,6 @@ export function AdminDashboard({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', paddingRight: '2rem' }}>
-          <button
-            onClick={() => setBroadcastModalOpen(true)}
-            type="button"
-            style={{
-              padding: '0.45rem 1rem',
-              backgroundColor: '#1F4FE0',
-              color: '#FFFFFF',
-              border: '1.5px solid #0F1B33',
-              boxShadow: '2px 2px 0px #0F1B33',
-              fontWeight: '800',
-              fontSize: '0.82rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-            }}
-          >
-            <IconPlus size={14} color="#FFFFFF" /> Broadcast Alert
-          </button>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 10px', backgroundColor: '#FFFFFF', border: '1.5px solid #0F1B33' }}>
             <div style={{ width: '30px', height: '30px', backgroundColor: '#F59E0B', border: '1.5px solid #0F1B33', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '0.82rem', color: '#0F1B33' }}>
               {(currentUser?.name || 'Platform Admin').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'PA'}
@@ -476,7 +464,34 @@ export function AdminDashboard({
           <nav style={{ padding: isExpanded ? '1.25rem 0.85rem' : '1.25rem 0.5rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             {navItems.map((item) => {
               const isActive = activeTab === item.id;
-              return (
+              const handleExportAudit = () => {
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const header = ['Timestamp', 'Action', 'Category', 'Detail', 'Admin Email'].join(',');
+    const rows = auditLogs.map((log) =>
+      [
+        escapeCsv(log.timestamp || log.createdAt || ''),
+        escapeCsv(log.action),
+        escapeCsv(log.category),
+        escapeCsv(log.detail),
+        escapeCsv(log.adminEmail || ''),
+      ].join(','),
+    );
+    const csv = [header, ...rows].join('\n');
+    if (typeof window !== 'undefined' && typeof Blob !== 'undefined' && URL.createObjectURL) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `teammatch-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    showToast('Audit log CSV exported.');
+  };
+
+  return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
@@ -608,18 +623,10 @@ export function AdminDashboard({
             />
           )}
 
-          {activeTab === 'broadcasts' && (
-            <AdminBroadcastsTab
-              announcements={announcements}
-              onOpenComposer={() => setBroadcastModalOpen(true)}
-              onDeleteAnnouncement={handleDeleteAnnouncement}
-            />
-          )}
-
           {activeTab === 'audit' && (
             <AdminAuditTab
               auditLogs={auditLogs}
-              onExportAudit={() => addAuditLog('Audit Exported', 'Downloaded administrative event dump.', 'system')}
+              onExportAudit={handleExportAudit}
             />
           )}
         </main>
@@ -637,18 +644,6 @@ export function AdminDashboard({
       <InspectProjectModal
         project={inspectProject}
         onClose={() => setInspectProject(null)}
-      />
-
-      <BroadcastComposerModal
-        isOpen={broadcastModalOpen}
-        broadcastType={broadcastType}
-        onTypeChange={setBroadcastType}
-        title={broadcastTitle}
-        onTitleChange={setBroadcastTitle}
-        message={broadcastMessage}
-        onMessageChange={setBroadcastMessage}
-        onClose={() => setBroadcastModalOpen(false)}
-        onSubmit={handlePublishBroadcast}
       />
     </div>
   );
