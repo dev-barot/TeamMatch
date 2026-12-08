@@ -45,7 +45,7 @@ export function LandingIntroSlide({ isActive, isUnder900, prefersReducedMotion, 
             boxShadow: '1px 1px 0px rgba(15, 27, 51, 0.08)',
           }}>
             <span style={{ color: '#F59E0B', fontSize: '0.72rem' }}>◆</span>
-            <span>AI-Assisted Team Formation</span>
+            <span>Smart Team Formation</span>
           </div>
 
           <h1 className="stagger-in" style={{

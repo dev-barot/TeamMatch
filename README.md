@@ -1,4 +1,4 @@
-# TeamMatch — AI-Assisted Team Formation Platform
+# TeamMatch — Smart Team Formation Platform
 
 > **Live Deployment:** https://teammatch-production-00324d25.up.railway.app
 

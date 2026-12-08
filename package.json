@@ -2,7 +2,7 @@
   "name": "teammatch",
   "version": "1.0.0",
   "private": true,
-  "description": "AI-Assisted Team Formation Platform",
+  "description": "Smart Team Formation Platform",
   "workspaces": [
     "server",
     "client"

@@ -3,7 +3,7 @@
 Instructions for AI coding agents working in this repository.
 
 ## Project Overview
-TeamMatch is an AI-assisted team formation platform with a Node/Express + MongoDB backend (`server/`) and a React + Vite frontend (`client/`).
+TeamMatch is a smart team formation platform with a Node/Express + MongoDB backend (`server/`) and a React + Vite frontend (`client/`).
 
 ## Domain Vocabulary
 - The authoritative vocabulary lives in [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md).
@@ -35,3 +35,4 @@ npm run lint                 # server ESLint + client oxlint
 npm run build                # production Vite client build
 npm run check:docs           # verifies every file:line citation in DESIGN.md & TESTING.md
 ```
+
