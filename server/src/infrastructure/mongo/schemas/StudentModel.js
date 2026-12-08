@@ -8,6 +8,7 @@ const StudentSchema = new mongoose.Schema({
   accountType: { type: String, enum: ['student', 'admin'], default: 'student' },
   isEmailVerified: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },
+  isSeed: { type: Boolean, default: false, index: true },
   verificationToken: { type: String, default: null, index: true },
   verificationTokenExpiresAt: { type: Date, default: null },
   resetPasswordToken: { type: String, default: null, index: true },

@@ -41,6 +41,7 @@ function toAccountDto(student) {
     isEmailVerified: student.account.isEmailVerified,
     isCampusVerified: student.account.isCampusVerified,
     isActive: student.account.isActive,
+    isSeed: Boolean(student.account.isSeed),
     specialty: student.profile?.specialty || null,
     createdAt: student.account.createdAt.toISOString(),
   };
