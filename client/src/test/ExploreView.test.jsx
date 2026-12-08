@@ -365,4 +365,26 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     await waitFor(() => expect(screen.getByText('Playtube')).toBeInTheDocument());
     expect(screen.queryByText('Team Match — Explainable AI Team Formation')).not.toBeInTheDocument();
   });
+
+  it('does not loop infinitely when AI matches returns empty list', async () => {
+    const getMatchedProjects = vi.fn().mockResolvedValue({ matches: [] });
+    const browseProjects = vi.fn().mockResolvedValue({ projects: [] });
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        targetTabMode="ai_matches"
+        targetTabKey="k1"
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects }}
+        matchingService={{ getMatchedProjects }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText('Computing explainable AI recommendations...')).not.toBeInTheDocument();
+    });
+    expect(getMatchedProjects).toHaveBeenCalledTimes(1);
+  });
 });

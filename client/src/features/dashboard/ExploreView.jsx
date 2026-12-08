@@ -79,13 +79,6 @@ export function ExploreView({
     loadProjects();
   }, [loadProjects, refreshTrigger, currentUser?.id]);
 
-  // Re-fetch if tabMode is set to ai_matches and matches list is empty
-  useEffect(() => {
-    if (tabMode === 'ai_matches' && matchedProjects.length === 0 && !loading) {
-      loadProjects();
-    }
-  }, [tabMode, matchedProjects.length, loading, loadProjects]);
-
   // Lookup map: Project ID -> { totalScore, reasons }
   const matchMap = useMemo(() => {
     const map = new Map();
