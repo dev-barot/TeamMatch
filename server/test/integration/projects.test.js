@@ -243,4 +243,35 @@ describe('Integration: Projects API (M2)', () => {
     expect(specRes.body.projects.length).toBe(1);
     expect(specRes.body.projects[0].title).toBe('Kubernetes Cluster Infra');
   });
+
+  it('R3: Creator closing a Project rejects all Pending Applications with project_closed', async () => {
+    const createRes = await request(app)
+      .post('/projects')
+      .set('Authorization', `Bearer ${verifiedToken}`)
+      .send({
+        title: 'Closable Project',
+        description: 'Project with a pending application before closing.',
+        requiredSkills: ['Docker'],
+        positions: [{ specialty: 'DevOps', headcount: 1 }],
+      });
+    const projectId = createRes.body.id;
+
+    await request(app)
+      .post('/applications')
+      .set('Authorization', `Bearer ${otherStudentToken}`)
+      .send({ projectId, specialty: 'DevOps', notes: 'Keen to join' });
+
+    const closeRes = await request(app)
+      .post(`/projects/${projectId}/close`)
+      .set('Authorization', `Bearer ${verifiedToken}`);
+    expect(closeRes.status).toBe(200);
+    expect(closeRes.body.status).toBe('closed');
+
+    const appsRes = await request(app)
+      .get('/applications/me')
+      .set('Authorization', `Bearer ${otherStudentToken}`);
+    expect(appsRes.status).toBe(200);
+    expect(appsRes.body.applications[0].status).toBe('Rejected');
+    expect(appsRes.body.applications[0].rejectionReason).toBe('project_closed');
+  });
 });

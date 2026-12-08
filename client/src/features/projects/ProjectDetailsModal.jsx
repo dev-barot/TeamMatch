@@ -20,6 +20,27 @@ export function ProjectDetailsModal({
   const [errorMessage, setErrorMessage] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
   const [existingApp, setExistingApp] = useState(null);
+  const [teamMembers, setTeamMembers] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+    async function loadCreatorMembers() {
+      if (!project?.id || !currentUser?.id || project.creatorId !== currentUser.id) {
+        setTeamMembers([]);
+        return;
+      }
+      try {
+        const res = await applicationApi.getProjectApplications(project.id, { status: 'Accepted' });
+        if (!ignore) setTeamMembers(res?.applications || []);
+      } catch {
+        if (!ignore) setTeamMembers([]);
+      }
+    }
+    loadCreatorMembers();
+    return () => {
+      ignore = true;
+    };
+  }, [project?.id, project?.creatorId, currentUser?.id]);
 
   useEffect(() => {
     let ignore = false;
@@ -319,6 +340,43 @@ export function ProjectDetailsModal({
             ))}
           </div>
         </div>
+
+        {/* Creator-only: Accepted Team Members */}
+        {isCreator && (
+          <div style={{ marginBottom: '1.75rem' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.6rem', color: '#0f172a' }}>
+              Accepted Team Members ({teamMembers.length})
+            </h3>
+            {teamMembers.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: '#64748b', margin: 0 }}>
+                No team members accepted yet.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {teamMembers.map((m) => (
+                  <span
+                    key={m.id}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      background: '#ecfdf5',
+                      border: '1px solid #a7f3d0',
+                      color: '#065f46',
+                      padding: '5px 12px',
+                      borderRadius: 'var(--radius-full)',
+                      fontSize: '0.82rem',
+                      fontWeight: '700',
+                    }}
+                  >
+                    <span>{m.applicant?.name || 'Member'}</span>
+                    <span style={{ opacity: 0.75 }}>· {m.specialty}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Creator Actions vs Student Application info */}
         <div style={{

@@ -35,6 +35,8 @@ export function ManageApplicantsModal({
       .map((pos) => pos.specialty),
   );
 
+  const acceptedMembers = applications.filter((a) => a.status === 'Accepted');
+
   const pendingForFilledPositions = applications.filter(
     (a) => a.status === 'Pending' && filledPositionSpecialties.has(a.specialty),
   );
@@ -71,10 +73,10 @@ export function ManageApplicantsModal({
   }, [project?.id, matchingService]);
 
   useEffect(() => {
-    if (activeTab === 'applicants') {
-      fetchApplicants();
-    } else {
+    if (activeTab === 'recommendations') {
       fetchRecommendations();
+    } else {
+      fetchApplicants();
     }
   }, [activeTab, fetchApplicants, fetchRecommendations]);
 
@@ -182,6 +184,29 @@ export function ManageApplicantsModal({
           >
             <IconUsers size={16} />
             <span>Received Applicants ({applications.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('members')}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              background: activeTab === 'members' ? '#ffffff' : 'transparent',
+              border: '1.5px solid',
+              borderColor: activeTab === 'members' ? 'var(--border-structural)' : 'transparent',
+              borderBottom: activeTab === 'members' ? '2px solid #ffffff' : 'none',
+              borderRadius: 'var(--radius-sm) var(--radius-sm) 0 0',
+              padding: '8px 14px',
+              fontSize: '0.88rem',
+              fontWeight: '800',
+              color: activeTab === 'members' ? '#059669' : 'var(--ink-muted)',
+              cursor: 'pointer',
+              marginBottom: '-2px',
+            }}
+          >
+            <IconCheck size={15} />
+            <span>Team Members ({acceptedMembers.length})</span>
           </button>
           <button
             type="button"
@@ -478,7 +503,116 @@ export function ManageApplicantsModal({
           )
         )}
 
-        {/* Tab 2: AI Candidate Recommendations */}
+        {/* Tab 2: Accepted Team Members */}
+        {activeTab === 'members' && (
+          loading ? (
+            <p style={{ color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem' }}>Loading team members...</p>
+          ) : acceptedMembers.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#f8fafc', borderRadius: 'var(--radius-sm)', border: '1.5px dashed var(--border)' }}>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
+                <IconEmptyDraft size={44} color="#94a3b8" />
+              </div>
+              <p style={{ color: 'var(--ink-muted)', fontSize: '0.95rem', margin: 0 }}>No members accepted yet. Accept applicants or invite recommended students!</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              {acceptedMembers.map((member) => (
+                <div
+                  key={member.id}
+                  style={{
+                    background: '#ffffff',
+                    border: '1.5px solid #A7F3D0',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '1.15rem 1.25rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '1rem',
+                    boxShadow: 'var(--shadow-geo-sm)',
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: '240px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
+                      <span style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--ink)' }}>
+                        {member.applicant?.name || 'Team Member'}
+                      </span>
+                      {member.applicant && (
+                        <VerificationBadge
+                          isCampusVerified={member.applicant.isCampusVerified}
+                          isEmailVerified={member.applicant.isEmailVerified}
+                          compact
+                        />
+                      )}
+                      <span className="geo-tag" style={{ background: '#ecfdf5', color: '#059669', borderColor: '#a7f3d0' }}>
+                        {member.specialty}
+                      </span>
+                    </div>
+                    {member.applicant?.skills?.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '0.35rem' }}>
+                        {member.applicant.skills.map((skill) => (
+                          <span key={skill} className="geo-tag" style={{ background: '#eff6ff', borderColor: '#bfdbfe', color: '#1d4ed8' }}>
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+                    {onMessageApplicant && (
+                      <button
+                        type="button"
+                        onClick={() => onMessageApplicant({
+                          id: member.studentId,
+                          name: member.applicant?.name || 'Team Member',
+                          specialty: member.specialty,
+                        })}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '0.45rem 0.85rem',
+                          borderRadius: 'var(--radius-sm)',
+                          background: '#ffffff',
+                          border: '1px solid var(--border)',
+                          color: 'var(--primary)',
+                          fontSize: '0.85rem',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <IconMessages size={14} />
+                        <span>Message</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setReportTarget({ id: member.studentId, name: member.applicant?.name || 'Team Member' })}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '0.45rem 0.75rem',
+                        borderRadius: 'var(--radius-sm)',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#DC2626',
+                        fontSize: '0.8rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <IconFlag size={13} />
+                      <span>Report</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {/* Tab 3: AI Candidate Recommendations */}
         {activeTab === 'recommendations' && (
           loading ? (
             <p style={{ color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem' }}>Computing explainable AI recommendations...</p>

@@ -74,12 +74,12 @@ function buildIdentityRoutes(deps, { requireAuth }) {
 }
 
 function buildProjectRoutes(deps, { requireAuth, requireVerified }) {
-  const { studentRepository, projectRepository } = deps;
+  const { studentRepository, projectRepository, applicationRepository, notificationPublisher } = deps;
   return [
     ['/projects', createProjectRouter({
       createProjectUseCase: new CreateProject({ studentRepository, projectRepository }),
       updateProjectUseCase: new UpdateProject({ projectRepository }),
-      closeProjectUseCase: new CloseProject({ projectRepository }),
+      closeProjectUseCase: new CloseProject({ projectRepository, applicationRepository, notificationPublisher }),
       getProjectUseCase: new GetProject({ projectRepository, studentRepository }),
       browseProjectsUseCase: new BrowseProjects({ projectRepository, studentRepository }),
       projectRepository,
