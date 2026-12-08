@@ -2,7 +2,6 @@ import { jest } from '@jest/globals';
 import { SmtpMailer } from '../../src/infrastructure/mail/SmtpMailer.js';
 
 describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
-  const originalFetch = globalThis.fetch;
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
@@ -15,7 +14,6 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
   });
 
   afterEach(() => {
-    globalThis.fetch = originalFetch;
     process.env = { ...originalEnv };
     jest.restoreAllMocks();
   });
@@ -39,7 +37,6 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
       status: 201,
       text: async () => '{"messageId":"abc"}',
     });
-    globalThis.fetch = fetchMock;
 
     const mailer = new SmtpMailer({
       brevoApiKey: 'xkeysib-test-key',
@@ -47,6 +44,7 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
       host: 'smtp.gmail.com',
       user: 'support.teammatch@gmail.com',
       pass: 'unused',
+      fetchFn: fetchMock,
     });
 
     expect(mailer.transporter).toBeNull();
@@ -82,11 +80,11 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
       status: 201,
       text: async () => '{"messageId":"def"}',
     });
-    globalThis.fetch = fetchMock;
 
     const mailer = new SmtpMailer({
       brevoApiKey: 'xkeysib-test-key',
       from: '"TeamMatch Platform" <support.teammatch@gmail.com>',
+      fetchFn: fetchMock,
     });
 
     await mailer.sendPasswordResetEmail('student@sxca.edu.in', '9102');
@@ -98,14 +96,14 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
   });
 
   it('falls back cleanly without throwing when Brevo API returns an error', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue({
+    const fetchMock = jest.fn().mockResolvedValue({
       ok: false,
       status: 401,
       statusText: 'Unauthorized',
       text: async () => '{"message":"Key not found"}',
     });
 
-    const mailer = new SmtpMailer({ brevoApiKey: 'bad-key' });
+    const mailer = new SmtpMailer({ brevoApiKey: 'bad-key', fetchFn: fetchMock });
 
     await expect(mailer.sendVerificationEmail('student@sxca.edu.in', '1234')).resolves.toBeUndefined();
     expect(mailer.sentEmails).toHaveLength(1);
@@ -113,9 +111,8 @@ describe('Infrastructure: SmtpMailer (Brevo HTTPS & SMTP fallback)', () => {
 
   it('records sentEmails without network calls when neither Brevo nor SMTP is configured', async () => {
     const fetchMock = jest.fn();
-    globalThis.fetch = fetchMock;
 
-    const mailer = new SmtpMailer({ brevoApiKey: '' });
+    const mailer = new SmtpMailer({ brevoApiKey: '', fetchFn: fetchMock });
     await mailer.sendVerificationEmail('student@sxca.edu.in', '5678');
 
     expect(fetchMock).not.toHaveBeenCalled();

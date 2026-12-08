@@ -135,6 +135,17 @@ describe('Domain: Scoring Rules Isolation & Weights Cleanliness', () => {
 
       expect(availabilityFits.evaluate(student, project)).toBeNull();
     });
+
+    it.each([
+      [4, null],
+      [5, SCORING_WEIGHTS.AVAILABILITY_FITS],
+      [10, SCORING_WEIGHTS.AVAILABILITY_FITS],
+    ])('for medium commitment (threshold 5h), %ih/week awards %s points', (hours, expectedPoints) => {
+      const project = { commitmentLevel: 'medium' };
+      const student = { profile: { weeklyAvailability: hours } };
+      const result = availabilityFits.evaluate(student, project);
+      expect(result ? result.points : null).toBe(expectedPoints);
+    });
   });
 
   describe('workingStyleCompatible Rule', () => {

@@ -125,6 +125,35 @@ describe('Domain: Project Aggregate & Status Transitions (R3)', () => {
     })).toThrow(InvalidProjectDataError);
   });
 
+  it.each([3, 120])('accepts project title at exact boundary length %i', (length) => {
+    const project = new Project({
+      title: 'A'.repeat(length),
+      description: 'Valid description here',
+      creatorId: 'student_123',
+      positions: validPositions,
+    });
+    expect(project.title).toHaveLength(length);
+  });
+
+  it.each([0, 9, 2001])('rejects project description outside 10..2000 bounds (%i chars)', (length) => {
+    expect(() => new Project({
+      title: 'Valid Title',
+      description: 'D'.repeat(length),
+      creatorId: 'student_123',
+      positions: validPositions,
+    })).toThrow(InvalidProjectDataError);
+  });
+
+  it.each([10, 2000])('accepts project description at exact boundary length %i', (length) => {
+    const project = new Project({
+      title: 'Valid Title',
+      description: 'D'.repeat(length),
+      creatorId: 'student_123',
+      positions: validPositions,
+    });
+    expect(project.description).toHaveLength(length);
+  });
+
   it('rejects empty positions array', () => {
     expect(() => new Project({
       title: 'Valid Title',

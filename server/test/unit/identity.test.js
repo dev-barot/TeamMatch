@@ -54,6 +54,23 @@ describe('Domain: Profile', () => {
     expect(() => new Profile({ weeklyAvailability: -5 })).toThrow(InvalidProfileDataError);
   });
 
+  it.each([0, 500])('accepts bio of length %i within the 500-character limit', (length) => {
+    const bio = 'a'.repeat(length);
+    expect(new Profile({ bio }).bio).toHaveLength(length);
+  });
+
+  it('rejects bio of 501 characters just past the limit', () => {
+    expect(() => new Profile({ bio: 'a'.repeat(501) })).toThrow(InvalidProfileDataError);
+  });
+
+  it.each([0, 10])('accepts non-negative weekly availability %i hours', (hours) => {
+    expect(new Profile({ weeklyAvailability: hours }).weeklyAvailability).toBe(hours);
+  });
+
+  it('rejects negative weekly availability -1 just below zero', () => {
+    expect(() => new Profile({ weeklyAvailability: -1 })).toThrow(InvalidProfileDataError);
+  });
+
   it('rejects invalid Specialty', () => {
     expect(() => new Profile({ specialty: 'InvalidSpecialty' })).toThrow(InvalidProfileDataError);
   });
