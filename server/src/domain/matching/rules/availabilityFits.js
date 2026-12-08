@@ -2,7 +2,8 @@ import { SCORING_WEIGHTS, COMMITMENT_HOURS } from '../weights.js';
 
 /**
  * Scoring Rule: Availability Fits
- * +10 points if the Student's weekly availability meets or exceeds 50% of the Commitment Level expectation.
+ * Awards up to +10 points proportionally (weeklyAvailability / targetHours, capped at 1)
+ * once the Student meets at least 50% (AVAILABILITY_MIN_RATIO) of the Commitment Level target.
  * Reason text example: "Available 10h/week for a medium commitment"
  */
 export const availabilityFits = {
@@ -15,11 +16,11 @@ export const availabilityFits = {
 
     const commitmentLevel = project?.commitmentLevel || 'medium';
     const targetHours = COMMITMENT_HOURS[commitmentLevel] || COMMITMENT_HOURS.medium;
-    const requiredThreshold = targetHours * SCORING_WEIGHTS.AVAILABILITY_MIN_RATIO;
+    const ratio = weeklyAvailability / targetHours;
 
-    if (weeklyAvailability >= requiredThreshold) {
+    if (ratio >= SCORING_WEIGHTS.AVAILABILITY_MIN_RATIO) {
       return {
-        points: SCORING_WEIGHTS.AVAILABILITY_FITS,
+        points: Math.round(Math.min(1, ratio) * SCORING_WEIGHTS.AVAILABILITY_FITS),
         reason: `Available ${weeklyAvailability}h/week for a ${commitmentLevel} commitment`,
       };
     }

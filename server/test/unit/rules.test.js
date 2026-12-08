@@ -119,13 +119,13 @@ describe('Domain: Scoring Rules Isolation & Weights Cleanliness', () => {
   });
 
   describe('availabilityFits Rule', () => {
-    it('returns points when student weekly availability is >= 50% of commitment', () => {
-      const project = { commitmentLevel: 'medium' }; // medium = 10h, threshold = 5h
+    it('returns proportional points when student weekly availability is >= 50% of commitment', () => {
+      const project = { commitmentLevel: 'medium' }; // medium = 10h target
       const student = { profile: { weeklyAvailability: 8 } };
 
       const result = availabilityFits.evaluate(student, project);
       expect(result).not.toBeNull();
-      expect(result.points).toBe(SCORING_WEIGHTS.AVAILABILITY_FITS);
+      expect(result.points).toBe(8);
       expect(result.reason).toBe('Available 8h/week for a medium commitment');
     });
 
@@ -137,11 +137,14 @@ describe('Domain: Scoring Rules Isolation & Weights Cleanliness', () => {
     });
 
     it.each([
-      [4, null],
-      [5, SCORING_WEIGHTS.AVAILABILITY_FITS],
-      [10, SCORING_WEIGHTS.AVAILABILITY_FITS],
-    ])('for medium commitment (threshold 5h), %ih/week awards %s points', (hours, expectedPoints) => {
-      const project = { commitmentLevel: 'medium' };
+      ['medium', 4, null],
+      ['medium', 5, 5],
+      ['medium', 10, 10],
+      ['low', 10, 10],
+      ['high', 10, 5],
+      ['high', 20, 10],
+    ])('for %s commitment, %ih/week awards %s points', (commitmentLevel, hours, expectedPoints) => {
+      const project = { commitmentLevel };
       const student = { profile: { weeklyAvailability: hours } };
       const result = availabilityFits.evaluate(student, project);
       expect(result ? result.points : null).toBe(expectedPoints);
