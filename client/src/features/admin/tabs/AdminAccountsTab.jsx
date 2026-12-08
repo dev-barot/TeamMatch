@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconSearch } from '../../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../../components/ui/VerificationBadge.jsx';
+import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminAccountsTab({
   accounts,
@@ -16,6 +17,8 @@ export function AdminAccountsTab({
   onReactivateStudent,
   actionLoadingId = null,
 }) {
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(accounts, 10);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -160,7 +163,7 @@ export function AdminAccountsTab({
                 </td>
               </tr>
             ) : (
-              accounts.map((acc) => {
+              pagedItems.map((acc) => {
                 const isAccAdmin = acc.accountType === 'admin';
                 return (
                   <tr key={acc.id} style={{ borderBottom: '1px solid #EEF2F6' }}>
@@ -264,6 +267,15 @@ export function AdminAccountsTab({
           </tbody>
         </table>
       </div>
+
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

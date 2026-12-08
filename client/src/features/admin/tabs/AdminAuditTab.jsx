@@ -1,6 +1,9 @@
 import React from 'react';
+import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminAuditTab({ auditLogs, onExportAudit }) {
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(auditLogs, 10);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -48,7 +51,7 @@ export function AdminAuditTab({ auditLogs, onExportAudit }) {
             </tr>
           </thead>
           <tbody>
-            {auditLogs.map((log) => (
+            {pagedItems.map((log) => (
               <tr key={log.id} style={{ borderBottom: '1px solid #EEF2F6' }}>
                 <td style={{ padding: '0.85rem 1rem', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', color: '#64748B' }}>
                   {log.timestamp}
@@ -79,6 +82,15 @@ export function AdminAuditTab({ auditLogs, onExportAudit }) {
           </tbody>
         </table>
       </div>
+
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

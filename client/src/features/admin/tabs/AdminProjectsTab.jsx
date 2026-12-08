@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconSearch } from '../../../components/ui/Icons.jsx';
 import { getEntitySkills } from './adminMetrics.js';
+import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminProjectsTab({
   projects,
@@ -14,6 +15,8 @@ export function AdminProjectsTab({
   onInspectProject,
   onRequestForceClose,
 }) {
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(projects, 10);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -142,7 +145,7 @@ export function AdminProjectsTab({
             No projects found matching the criteria.
           </div>
         ) : (
-          projects.map((p) => {
+          pagedItems.map((p) => {
             const isOpen = p.status === 'open';
             const canForceClose = p.status === 'open' || p.status === 'filled';
             const pSkills = getEntitySkills(p);
@@ -253,6 +256,15 @@ export function AdminProjectsTab({
           })
         )}
       </div>
+
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

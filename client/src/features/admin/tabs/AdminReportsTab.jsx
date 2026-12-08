@@ -1,7 +1,10 @@
 import React from 'react';
 import { IconCheck } from '../../../components/ui/Icons.jsx';
+import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, onReviewReport, actionLoadingId = null }) {
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(reports, 10);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -48,7 +51,7 @@ export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, o
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {reports.map((r) => {
+          {pagedItems.map((r) => {
             const isPending = r.status === 'pending';
             return (
               <div
@@ -118,6 +121,15 @@ export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, o
           })}
         </div>
       )}
+
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }

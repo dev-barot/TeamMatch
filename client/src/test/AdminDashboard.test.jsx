@@ -129,4 +129,47 @@ describe('AdminDashboard — Governance Workflows', () => {
     await waitFor(() => expect(calls.reviewed).toEqual(['rep-001']));
     expect(screen.getByText('REVIEWED')).toBeInTheDocument();
   });
+
+  it('paginates admin tabs with default 10 records and supports 5 / 10 / 15 page sizes', async () => {
+    const manyAccounts = Array.from({ length: 12 }, (_, idx) => ({
+      id: `stu-${idx + 1}`,
+      name: `Student ${idx + 1}`,
+      email: `s${idx + 1}@teammatch.edu`,
+      accountType: 'student',
+      isActive: true,
+      isEmailVerified: true,
+      specialty: 'Backend',
+    }));
+    const { adminService, projectService } = buildServices({ accounts: manyAccounts });
+
+    render(
+      <AdminDashboard
+        currentUser={{ id: 'adm-1', name: 'Platform Admin', accountType: 'admin' }}
+        onLogout={() => {}}
+        adminService={adminService}
+        projectService={projectService}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accounts' }));
+    await screen.findByText('Student 1');
+
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
+    expect(screen.queryByText('Student 11')).not.toBeInTheDocument();
+
+    const select = screen.getByLabelText('Records per page');
+    expect(select.value).toBe('10');
+
+    fireEvent.change(select, { target: { value: '5' } });
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
+    expect(screen.queryByText('Student 6')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument();
+    expect(screen.getByText('Student 6')).toBeInTheDocument();
+
+    fireEvent.change(select, { target: { value: '15' } });
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
+    expect(screen.getByText('Student 12')).toBeInTheDocument();
+  });
 });

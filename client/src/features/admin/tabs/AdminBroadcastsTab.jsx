@@ -1,7 +1,10 @@
 import React from 'react';
 import { IconPlus } from '../../../components/ui/Icons.jsx';
+import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminBroadcastsTab({ announcements, onOpenComposer, onDeleteAnnouncement }) {
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(announcements, 10);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -41,7 +44,7 @@ export function AdminBroadcastsTab({ announcements, onOpenComposer, onDeleteAnno
             No announcements currently dispatched.
           </div>
         ) : (
-          announcements.map((bc) => {
+          pagedItems.map((bc) => {
             const isUrgent = bc.type === 'urgent';
             const isDeadline = bc.type === 'deadline';
             const borderAccent = isUrgent ? '#DC2626' : isDeadline ? '#D97706' : '#1F4FE0';
@@ -108,6 +111,15 @@ export function AdminBroadcastsTab({ announcements, onOpenComposer, onDeleteAnno
           })
         )}
       </div>
+
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
     </div>
   );
 }
