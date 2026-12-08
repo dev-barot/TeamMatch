@@ -425,15 +425,8 @@ export function OverviewView({
               <div
                 key={item.id}
                 onClick={() => {
-                  if (onSelectProject) {
-                    onSelectProject({
-                      id: item.id,
-                      title: item.title,
-                      category: item.category,
-                      positions: [{ specialty: item.specialty, headcount: 1 }],
-                      skills: ['React', 'Node.js'],
-                      description: 'Platform connecting students and projects.',
-                    });
+                  if (onSelectProject && item.rawProject?.id) {
+                    onSelectProject(item.rawProject);
                   } else {
                     onNavigateTab('explore');
                   }

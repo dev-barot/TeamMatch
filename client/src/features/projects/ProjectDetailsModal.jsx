@@ -134,7 +134,7 @@ export function ProjectDetailsModal({
           <div>
             <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700' }}>Positions Open</span>
             <p style={{ fontSize: '0.95rem', fontWeight: '700', marginTop: '2px', color: '#059669' }}>
-              {project.positions.reduce((acc, p) => acc + (p.headcount - p.filledCount), 0)} seats available
+              {(project.positions || []).reduce((acc, p) => acc + ((p.headcount || 0) - (p.filledCount || 0)), 0)} seats available
             </p>
           </div>
           <div>
@@ -163,9 +163,11 @@ export function ProjectDetailsModal({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {project.positions.map((pos) => {
-              const percentage = Math.min(100, Math.round((pos.filledCount / pos.headcount) * 100));
-              const isFull = pos.filledCount >= pos.headcount;
+            {(project.positions || []).map((pos) => {
+              const filled = pos.filledCount ?? 0;
+              const headcount = pos.headcount ?? 1;
+              const percentage = Math.min(100, Math.round((filled / headcount) * 100));
+              const isFull = filled >= headcount;
 
               return (
                 <div
@@ -195,7 +197,7 @@ export function ProjectDetailsModal({
                       )}
                     </div>
                     <span style={{ fontSize: '0.85rem', color: '#475569' }}>
-                      <strong style={{ color: '#0f172a' }}>{pos.filledCount}</strong> of <strong style={{ color: '#0f172a' }}>{pos.headcount}</strong> filled ({pos.headcount - pos.filledCount} open)
+                      <strong style={{ color: '#0f172a' }}>{filled}</strong> of <strong style={{ color: '#0f172a' }}>{headcount}</strong> filled ({headcount - filled} open)
                     </span>
                   </div>
 
@@ -225,7 +227,7 @@ export function ProjectDetailsModal({
         <div style={{ marginBottom: '2rem' }}>
           <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.6rem', color: '#0f172a' }}>Required Tech Stack</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {project.requiredSkills.map(skill => (
+            {(project.requiredSkills || []).map(skill => (
               <span
                 key={skill}
                 style={{
