@@ -68,7 +68,7 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
     setInviteSuccessMsg(null);
 
     try {
-      await applicationApi.invite(project.id, studentId, specialty, 'Invited based on AI matching recommendation.');
+      await applicationApi.inviteStudent(project.id, studentId, specialty, 'Invited based on AI matching recommendation.');
       setInviteSuccessMsg('Invitation sent successfully!');
       await fetchRecommendations();
     } catch (err) {
