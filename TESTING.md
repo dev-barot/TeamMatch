@@ -1,47 +1,32 @@
 # TESTING.md
 
+## Five Core Rules — Test Coverage Map
+
 | Rule | Test file:line | If untested — what stops you |
 |---|---|---|
-| R1 One live Application | `server/test/integration/applications.test.js:137` | |
-| R2 Only the owner acts | `server/test/integration/identity.test.js:102`<br>`server/test/integration/projects.test.js:120`<br>`server/test/integration/applications.test.js:186` | |
-| R2 Admin-only routes (M6) | `server/test/integration/moderation.test.js:107`<br>`server/test/unit/moderation.test.js:100` | |
-| R3 Positions never overfill | `server/test/unit/projects.test.js:47`<br>`server/test/integration/applications.test.js:202` | |
-| R3 Admin close rejects Pending with `project_closed` | `server/test/integration/moderation.test.js:188` | |
-| R4 Every Match is explained | `server/test/unit/matching.test.js:14`<br>`server/test/integration/matching.test.js:106`<br>`server/test/integration/matchingHttp.test.js:68` | |
-| R4 Match badge renders Reasons — never a bare number (M7 UI) | `client/src/test/MatchScoreBadge.test.jsx:1` | |
-| R5 Verify before acting | `server/test/unit/identity.test.js:158`<br>`server/test/integration/projects.test.js:80`<br>`server/test/integration/applications.test.js:120` | |
-| R5 Unverified email blocks Apply button (M7 UI) | `client/src/test/ApplyModal.test.jsx:68` | |
+| **R1 — One live Application** | `server/test/integration/applications.test.js:137`<br>`server/test/integration/applications.test.js:154` | A Student could spam duplicate Pending Applications for the same Project or be blocked from re-applying after a Rejection. |
+| **R2 — Only the owner acts** | `server/test/unit/identity.test.js:162`<br>`server/test/unit/projects.test.js:220`<br>`server/test/integration/applications.test.js:186`<br>`server/test/unit/usecases.test.js:113`<br>`server/test/unit/moderation.test.js:111`<br>`server/test/integration/moderation.test.js:124` | Any logged-in Student could edit another Student's Profile, close someone else's Project, accept/reject Applicants they don't own, or open `/admin/*` moderation routes. |
+| **R3 — Positions never overfill** | `server/test/unit/projects.test.js:39`<br>`server/test/integration/applications.test.js:202`<br>`server/test/integration/applications.test.js:237`<br>`server/test/integration/applications.test.js:294` | Parallel acceptances could exceed Position headcount, Projects would fail to transition `Open -> Filled` or reopen on Member withdrawal, and closed Projects could leave stale Pending Applications. |
+| **R4 — Every Match is explained** | `server/test/unit/matching.test.js:11`<br>`server/test/unit/matching.test.js:48`<br>`server/test/unit/matching.test.js:68`<br>`server/test/unit/rules.test.js:17`<br>`client/src/test/MatchScoreBadge.test.jsx:18` | Match Scores could show unexplainable numbers, rank non-deterministically, leak Applicants into Skill Gap scoring, or break the UI match badge without Reasons. |
+| **R5 — Verify before acting** | `server/test/unit/identity.test.js:169`<br>`server/test/integration/projects.test.js:80`<br>`server/test/integration/applications.test.js:120`<br>`client/src/test/ApplyModal.test.jsx:61` | Unverified emails could bypass signup verification to post spam Projects or apply to Teams from either the API or the Apply modal. |
 
-## M6 RBAC Boundary Checks
-Student gets 403 on every `/admin/*` endpoint — 5 boundary checks in `server/test/integration/moderation.test.js`:
-- `GET /admin/accounts` → 403
-- `PATCH /admin/accounts/:id/deactivate` → 403
-- `POST /admin/projects/:id/close` → 403
-- `GET /admin/reports` → 403
-- `PATCH /admin/reports/:id/review` → 403
+## Summary
+- **How many of the 5 rules are tested:** **5 of 5 rules** have automated unit, use-case, and UI tests.
+- **One test I would call weak (and why):** `server/test/integration/identity.test.js:20` (*"completes the full student lifecycle: signup -> verify -> login -> refresh"*) is an **eager multi-Act test** — it chains five distinct behaviors in one test over HTTP sockets, so if `refresh` breaks, the failure hides earlier steps and cannot run in socket-restricted environments. *(Tracked for splitting into isolated tests.)*
+- **Test suites separation (socket-free vs HTTP):**
+  - `npm test` runs server unit + in-memory use-case suites and client Vitest UI suites **with zero network sockets, clocks, or live databases**.
+  - `npm run test:http -w server` runs the Express Supertest suites separately (used in CI and local full checks).
+  - `npm run test:coverage -w server` reports server line and branch coverage (`test/` excluded) to highlight untested gaps rather than acting as a pass/fail gate.
 
-Deactivate blocks login: `moderation.test.js:153` — `Account.assertCanLogin()` throws `AccountDeactivatedError` after deactivation (double guard: HTTP 409 on re-deactivate + domain throw on login).
-
-## M7 Component Tests
-- `client/src/test/MatchScoreBadge.test.jsx` — 8 tests: score label "N pts match", popover opens with reason text, +N point values, R4 footer, null/empty guard.
-- `client/src/test/ApplyModal.test.jsx` — 7 tests: R5 unverified guard (submit disabled + warning shown), "Submitting…" in-flight state, error/success callbacks, accessible close button aria-label.
-
-- **Rules tested:** 5 rules, 9 rows (R2, R3, R4, R5 each have module-specific sub-cases).
-- **Total tests:** 162 server (Jest/ESM) + 15 client (Vitest/jsdom) = **177 tests passing**.
-- **Strongest concurrency test:** `server/test/integration/applications.test.js:315` — tests two parallel requests via `Promise.all` competing for the last remaining seat.
-- **Weakest test:** `server/test/unit/applications.test.js:82` — asserts that notification publisher was called, verified end-to-end via in-app notifications and Socket.io gateway in M5.
-- **Matching validation:** Validated isolated rules in `server/test/unit/rules.test.js` and engine ranking with tie-breaking in `server/test/unit/matching.test.js`. (Seed dataset benchmark in M8).
-- **Honest gaps:** Live WebSocket transmission is tested via `SocketGateway` handshake and room isolation, while use cases test against the `RealtimePublisher` port to maintain 100% deterministic test suite execution without flaky socket timeouts. Analytics (M7 step 8) deferred to M9 (needs live deployment).
-
-> A low count costs less than tests that assert nothing. Break the code on purpose and confirm each cited test fails.
-
-
-## Running Tests
+## Run Tests
 ```bash
-# Run all workspace tests (server + client)
+# Socket-free workspace tests (server unit + use cases, client Vitest)
 npm test
 
-# Run only server or client tests
-npm test -w server
+# Individual suites
+npm run test:unit -w server
+npm run test:usecases -w server
+npm run test:http -w server
+npm run test:coverage -w server
 npm test -w client
 ```

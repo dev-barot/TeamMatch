@@ -1,7 +1,7 @@
 
 # UBIQUITOUS_LANGUAGE.md
 
-The words this product is about. If a word is not here, it must not appear in code, tests, or the other docs.
+The words this product is about. If a word is not here, it will not appear in code, tests, or the other docs.
 "Named in code at" references the authoritative file location in the codebase.
 
 ## Terms
