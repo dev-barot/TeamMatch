@@ -1,9 +1,10 @@
 import { InvalidTokenError } from '../../domain/identity/errors.js';
 
 export class VerifyEmail {
-  constructor({ studentRepository, clock }) {
+  constructor({ studentRepository, clock, tokenSigner = null }) {
     this.studentRepo = studentRepository;
     this.clock = clock;
+    this.tokenSigner = tokenSigner;
   }
 
   async execute({ token, email }) {
@@ -11,13 +12,9 @@ export class VerifyEmail {
       throw new InvalidTokenError('Verification code is required.');
     }
 
-    let student = null;
-    if (email) {
-      student = await this.studentRepo.findByEmail(email);
-    }
-    if (!student) {
-      student = await this.studentRepo.findByVerificationToken(token);
-    }
+    const student = email
+      ? await this.studentRepo.findByEmail(email)
+      : await this.studentRepo.findByVerificationToken(token);
 
     if (!student) {
       throw new InvalidTokenError('Invalid or expired verification PIN.');
@@ -27,9 +24,22 @@ export class VerifyEmail {
     student.account.verifyEmail(token, now);
     await this.studentRepo.save(student);
 
-    return {
+    const result = {
       message: 'Email successfully verified. Your account has been activated!',
       student: student.toPrivateView(),
     };
+
+    if (this.tokenSigner) {
+      const payload = {
+        sub: student.id,
+        email: student.account.email,
+        accountType: student.account.accountType,
+        isEmailVerified: student.account.isEmailVerified,
+      };
+      result.accessToken = this.tokenSigner.signAccessToken(payload);
+      result.refreshToken = this.tokenSigner.signRefreshToken(payload);
+    }
+
+    return result;
   }
 }

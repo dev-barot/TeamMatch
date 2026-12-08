@@ -23,10 +23,16 @@ export const authApi = {
   },
 
   async verifyEmail(token, email) {
-    return apiRequest('/auth/verify-email', {
+    const res = await apiRequest('/auth/verify-email', {
       method: 'POST',
       body: { token, email },
     });
+    if (res.accessToken) {
+      localStorage.setItem('tm_access_token', res.accessToken);
+      if (res.refreshToken) localStorage.setItem('tm_refresh_token', res.refreshToken);
+      if (res.student) localStorage.setItem('tm_current_user', JSON.stringify(res.student));
+    }
+    return res;
   },
 
   async resendVerificationCode(email) {

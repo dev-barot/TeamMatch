@@ -57,7 +57,7 @@ function buildIdentityRoutes(deps, { requireAuth }) {
   return [
     ['/auth', createAuthRouter({
       signUpUseCase: new SignUp({ studentRepository, passwordHasher, mailer, clock }),
-      verifyEmailUseCase: new VerifyEmail({ studentRepository, clock }),
+      verifyEmailUseCase: new VerifyEmail({ studentRepository, clock, tokenSigner }),
       resendVerificationCodeUseCase: new ResendVerificationCode({ studentRepository, mailer, clock }),
       logInUseCase: new LogIn({ studentRepository, passwordHasher, tokenSigner }),
       refreshAccessTokenUseCase: new RefreshAccessToken({ studentRepository, tokenSigner }),
