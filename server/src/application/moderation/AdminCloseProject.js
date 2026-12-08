@@ -21,7 +21,7 @@ export class AdminCloseProject {
   async execute({ projectId, adminId: _adminId, requesterAccountType }) {
     // Domain-level R2 check
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
-      throw new UnauthorizedAdminActionError('Only an Admin can forcibly close a Project (R2).');
+      throw new UnauthorizedAdminActionError('Only an Admin can forcibly close a Project.');
     }
 
     const project = await this.projectRepo.findById(projectId);

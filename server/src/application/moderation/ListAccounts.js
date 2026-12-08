@@ -16,7 +16,7 @@ export class ListAccounts {
   async execute({ requesterId: _requesterId, requesterAccountType, filters = {} }) {
     // Domain-level R2 check (not trusting middleware alone)
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
-      throw new UnauthorizedAdminActionError('Only an Admin can list all Accounts (R2).');
+      throw new UnauthorizedAdminActionError('Only an Admin can list all Accounts.');
     }
 
     const limit = Math.min(Number(filters.limit) || 50, 100);

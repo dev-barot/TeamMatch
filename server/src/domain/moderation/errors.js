@@ -18,7 +18,7 @@ export class ReportAlreadyReviewedError extends DomainError {
 }
 
 export class UnauthorizedAdminActionError extends DomainError {
-  constructor(message = 'Only an Admin can perform this action (R2).') {
+  constructor(message = 'Only an Admin can perform this action.') {
     super(message);
   }
 }

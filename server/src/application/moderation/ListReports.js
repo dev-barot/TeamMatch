@@ -16,7 +16,7 @@ export class ListReports {
 
   async execute({ requesterAccountType, filters = {} }) {
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
-      throw new UnauthorizedAdminActionError('Only an Admin can list Reports (R2).');
+      throw new UnauthorizedAdminActionError('Only an Admin can list Reports.');
     }
 
     const validStatuses = Object.values(REPORT_STATUS);

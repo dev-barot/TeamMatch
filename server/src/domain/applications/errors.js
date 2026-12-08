@@ -7,7 +7,7 @@ export class DomainError extends Error {
 
 export class DuplicateApplicationError extends DomainError {
   constructor(projectId, studentId) {
-    super(`Student "${studentId}" already has an active (Pending or Accepted) Application on Project "${projectId}" (R1).`);
+    super(`Student "${studentId}" already has an active (Pending or Accepted) Application on Project "${projectId}".`);
   }
 }
 
@@ -24,7 +24,7 @@ export class InvalidApplicationStatusTransitionError extends DomainError {
 }
 
 export class UnauthorizedApplicationActionError extends DomainError {
-  constructor(message = 'Only the authorized person can perform this action on the Application (R2).') {
+  constructor(message = 'Only the authorized person can perform this action on the Application.') {
     super(message);
   }
 }
@@ -37,6 +37,6 @@ export class PositionNotFoundError extends DomainError {
 
 export class PositionAlreadyFilledError extends DomainError {
   constructor(specialty) {
-    super(`Position with specialty "${specialty}" is already filled to capacity (R3).`);
+    super(`Position with specialty "${specialty}" is already filled to capacity.`);
   }
 }

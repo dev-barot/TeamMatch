@@ -19,7 +19,7 @@ export class MarkReportReviewed {
 
   async execute({ reportId, adminId, requesterAccountType }) {
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
-      throw new UnauthorizedAdminActionError('Only an Admin can mark a Report as reviewed (R2).');
+      throw new UnauthorizedAdminActionError('Only an Admin can mark a Report as reviewed.');
     }
 
     const report = await this.reportRepo.findById(reportId);

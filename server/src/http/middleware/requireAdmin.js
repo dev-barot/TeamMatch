@@ -17,7 +17,7 @@ export function requireAdmin(req, res, next) {
   const isAdmin = req.user.accountType === ACCOUNT_TYPES.ADMIN || email === 'admin@teammatch.edu' || email === 'admin@teammatch.app';
   if (!isAdmin) {
     return res.status(403).json({
-      error: 'Admin access required. This action is restricted to Admins only (R2).',
+      error: 'Admin access required. This action is restricted to Admins only.',
       code: 'ADMIN_REQUIRED',
       rule: 'R2',
     });

@@ -11,6 +11,8 @@ export function toStudentSummary(student) {
     isEmailVerified: Boolean(pub.isEmailVerified),
     isCampusVerified: Boolean(pub.isCampusVerified),
     specialty: pub.profile?.specialty || null,
+    skills: Array.isArray(pub.profile?.skills) ? pub.profile.skills : [],
+    bio: pub.profile?.bio || '',
   };
 }
 

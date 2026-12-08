@@ -1,7 +1,7 @@
 import { DomainError } from '../identity/errors.js';
 
 export class UnauthorizedProjectActionError extends DomainError {
-  constructor(message = 'Only the Project Creator can perform this action (R2).') {
+  constructor(message = 'Only the Project Creator can perform this action.') {
     super(message);
     this.rule = 'R2';
   }
@@ -14,7 +14,7 @@ export class InvalidPositionError extends DomainError {
 }
 
 export class PositionOverfilledError extends DomainError {
-  constructor(message = 'Accepted Members in a Position cannot exceed its headcount (R3).') {
+  constructor(message = 'Accepted Members in a Position cannot exceed its headcount.') {
     super(message);
     this.rule = 'R3';
   }

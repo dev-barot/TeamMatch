@@ -9,7 +9,7 @@ export function requireVerified(req, res, next) {
 
   if (!req.user.isEmailVerified) {
     return res.status(403).json({
-      error: 'Email verification is required before performing this action (R5).',
+      error: 'Email verification is required before performing this action.',
       code: 'EMAIL_NOT_VERIFIED',
     });
   }

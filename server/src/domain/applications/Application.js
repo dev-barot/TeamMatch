@@ -57,7 +57,7 @@ export class Application {
       throw new UnauthorizedApplicationActionError('Only student-initiated Applications can be decided by the Creator.');
     }
     if (String(requesterId) !== String(projectCreatorId)) {
-      throw new UnauthorizedApplicationActionError('Only the Project Creator can decide on Applications (R2).');
+      throw new UnauthorizedApplicationActionError('Only the Project Creator can decide on Applications.');
     }
   }
 

@@ -22,7 +22,7 @@ export class DeactivateAccount {
   async execute({ targetStudentId, adminId, requesterAccountType }) {
     // Domain-level R2 check
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
-      throw new UnauthorizedAdminActionError('Only an Admin can deactivate an Account (R2).');
+      throw new UnauthorizedAdminActionError('Only an Admin can deactivate an Account.');
     }
 
     const student = await this.studentRepo.findById(targetStudentId);

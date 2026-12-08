@@ -90,7 +90,7 @@ export function createApplicationRouter({
       });
     } catch (err) {
       if (err instanceof UnauthorizedProjectActionError) {
-        return res.status(403).json({ error: 'Only the Project Creator can invite students (R2).', rule: 'R2' });
+        return res.status(403).json({ error: 'Only the Project Creator can invite students.', rule: 'R2' });
       }
       if (err instanceof DuplicateApplicationError) {
         return res.status(409).json({ error: err.message, rule: 'R1' });
@@ -205,7 +205,7 @@ export function createApplicationRouter({
       res.status(200).json({ applications });
     } catch (err) {
       if (err instanceof UnauthorizedProjectActionError) {
-        return res.status(403).json({ error: 'Only the Project Creator can view incoming applications (R2).', rule: 'R2' });
+        return res.status(403).json({ error: 'Only the Project Creator can view incoming applications.', rule: 'R2' });
       }
       res.status(500).json({ error: err.message || 'Failed to fetch project applications.' });
     }

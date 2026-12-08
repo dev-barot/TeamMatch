@@ -23,7 +23,7 @@ export class Position {
     }
 
     if (parsedFilledCount > parsedHeadcount) {
-      throw new PositionOverfilledError(`Position "${specialty}" cannot have filledCount (${parsedFilledCount}) exceeding headcount (${parsedHeadcount}) (R3).`);
+      throw new PositionOverfilledError(`Position "${specialty}" cannot have filledCount (${parsedFilledCount}) exceeding headcount (${parsedHeadcount}).`);
     }
 
     this.id = id || `pos_${Math.random().toString(36).substring(2, 9)}`;
@@ -42,7 +42,7 @@ export class Position {
 
   incrementFilled() {
     if (this.filledCount + 1 > this.headcount) {
-      throw new PositionOverfilledError(`Cannot accept more members for position "${this.specialty}". Headcount of ${this.headcount} is already reached (R3).`);
+      throw new PositionOverfilledError(`Cannot accept more members for position "${this.specialty}". Headcount of ${this.headcount} is already reached.`);
     }
     this.filledCount += 1;
   }

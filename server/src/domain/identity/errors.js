@@ -25,7 +25,7 @@ export class AccountDeactivatedError extends DomainError {
 
 export class EmailNotVerifiedError extends DomainError {
   constructor() {
-    super('Email verification is required before performing this action (R5).');
+    super('Email verification is required before performing this action.');
   }
 }
 
@@ -43,7 +43,7 @@ export class TokenExpiredError extends DomainError {
 
 export class UnauthorizedProfileEditError extends DomainError {
   constructor() {
-    super('A Student can only edit their own Profile (R2).');
+    super('A Student can only edit their own Profile.');
   }
 }
 
