@@ -7,6 +7,25 @@ import { ProfileView } from './ProfileView.jsx';
 import { MyProjectsView } from './MyProjectsView.jsx';
 import { IconWarning, IconCheck } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
+import { onSocketChange } from '../../api/socketClient.js';
+
+function getNotificationRoute(notif) {
+  if (!notif) return null;
+  if (typeof notif.link === 'string' && notif.link.startsWith('/conversations/')) {
+    const conversationId = notif.link.replace('/conversations/', '').trim();
+    return { tab: 'messages', conversationId: conversationId || null };
+  }
+  if (notif.type === 'new_message') {
+    return { tab: 'messages', conversationId: null };
+  }
+  if (['APPLICATION_SUBMITTED', 'INVITATION_ACCEPTED', 'INVITATION_DECLINED', 'APPLICATION_WITHDRAWN'].includes(notif.type)) {
+    return { tab: 'projects', conversationId: null };
+  }
+  if (['APPLICATION_ACCEPTED', 'APPLICATION_REJECTED', 'INVITATION_RECEIVED'].includes(notif.type)) {
+    return { tab: 'applications', conversationId: null };
+  }
+  return null;
+}
 
 export function DashboardShell({
   currentUser,
@@ -18,6 +37,9 @@ export function DashboardShell({
   onOpenApply,
   onOpenManageApplicants,
   onOpenAdmin,
+  navigationRequest = null,
+  notificationApi = messagingApi,
+  socketChangeSubscribe = onSocketChange,
   galleryRefreshKey,
   // PIN Verification props
   dashboardPin,
@@ -33,16 +55,30 @@ export function DashboardShell({
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [showReadNotifs, setShowReadNotifs] = useState(false);
+  const [messagesTarget, setMessagesTarget] = useState(null);
   const [isHovered, setIsHovered] = useState(false);
   const isExpanded = isHovered;
   const userMenuRef = useRef(null);
   const notifMenuRef = useRef(null);
 
   useEffect(() => {
+    if (!navigationRequest?.requestKey) return;
+    setActiveTab(navigationRequest.tab || 'messages');
+    if (navigationRequest.counterparty || navigationRequest.conversationId) {
+      setMessagesTarget({
+        counterparty: navigationRequest.counterparty || null,
+        conversationId: navigationRequest.conversationId || null,
+        requestKey: navigationRequest.requestKey,
+      });
+    }
+  }, [navigationRequest]);
+
+  useEffect(() => {
     let ignore = false;
     async function loadNotifs() {
       try {
-        const data = await messagingApi.listNotifications();
+        const data = await notificationApi.listNotifications();
         if (!ignore && data?.notifications) {
           setNotifications(data.notifications);
         }
@@ -51,12 +87,82 @@ export function DashboardShell({
       }
     }
     loadNotifs();
+
+    const handleNewNotification = (notif) => {
+      if (!notif || ignore) return;
+      setNotifications((prev) => (prev.some((n) => n.id === notif.id) ? prev : [notif, ...prev]));
+    };
+
+    let boundSocket = null;
+    const unsubscribeSocket = socketChangeSubscribe
+      ? socketChangeSubscribe((socket) => {
+          if (boundSocket) {
+            boundSocket.off('notification:new', handleNewNotification);
+            boundSocket.off('connect', loadNotifs);
+          }
+          boundSocket = socket;
+          if (socket) {
+            socket.on('notification:new', handleNewNotification);
+            socket.on('connect', loadNotifs);
+          }
+        })
+      : null;
+
+    const handleFocus = () => {
+      loadNotifs();
+    };
+    window.addEventListener('focus', handleFocus);
+
     return () => {
       ignore = true;
+      window.removeEventListener('focus', handleFocus);
+      if (boundSocket) {
+        boundSocket.off('notification:new', handleNewNotification);
+        boundSocket.off('connect', loadNotifs);
+      }
+      if (unsubscribeSocket) unsubscribeSocket();
     };
-  }, []);
+  }, [notificationApi, socketChangeSubscribe]);
 
   const unreadNotifs = notifications.filter((n) => !n.isRead);
+  const readNotifs = notifications.filter((n) => n.isRead);
+  const displayedNotifs = showReadNotifs ? notifications : unreadNotifs;
+
+  const handleMarkAllRead = async () => {
+    try {
+      await notificationApi.markAllNotificationsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setShowReadNotifs(false);
+    } catch {
+      // mark read error
+    }
+  };
+
+  const handleNotificationClick = async (notif) => {
+    if (!notif.isRead) {
+      try {
+        await notificationApi.markNotificationRead(notif.id);
+        setNotifications((prev) =>
+          prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+        );
+      } catch {
+        // ignore read sync error before routing
+      }
+    }
+
+    const route = getNotificationRoute(notif);
+    setNotifDropdownOpen(false);
+    if (route) {
+      setActiveTab(route.tab);
+      if (route.tab === 'messages' && route.conversationId) {
+        setMessagesTarget({
+          counterparty: null,
+          conversationId: route.conversationId,
+          requestKey: Date.now(),
+        });
+      }
+    }
+  };
 
   const name = currentUser?.name || 'Dev Barot';
   const isAdmin = currentUser?.accountType === 'admin';
@@ -256,6 +362,7 @@ export function DashboardShell({
             <button
               onClick={() => setNotifDropdownOpen((prev) => !prev)}
               type="button"
+              aria-label="Notifications"
               style={{
                 position: 'relative',
                 width: '38px',
@@ -320,14 +427,7 @@ export function DashboardShell({
                   <span>Notifications {unreadNotifs.length > 0 ? `(${unreadNotifs.length} unread)` : ''}</span>
                   {unreadNotifs.length > 0 && (
                     <button
-                      onClick={async () => {
-                        try {
-                          await messagingApi.markAllNotificationsRead();
-                          setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-                        } catch {
-                          // mark read error
-                        }
-                      }}
+                      onClick={handleMarkAllRead}
                       type="button"
                       style={{ background: 'none', border: 'none', color: '#1F4FE0', fontSize: '0.72rem', fontWeight: '700', cursor: 'pointer', padding: 0 }}
                     >
@@ -335,34 +435,67 @@ export function DashboardShell({
                     </button>
                   )}
                 </div>
-                {notifications.length === 0 ? (
+                {displayedNotifs.length === 0 ? (
                   <div style={{ padding: '1.25rem 0', color: '#64748B', textAlign: 'center', fontSize: '0.82rem' }}>
-                    No notifications yet.
+                    {notifications.length === 0 ? 'No notifications yet.' : 'All caught up — no unread notifications.'}
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.8rem' }}>
-                    {notifications.map((n) => (
-                      <div
-                        key={n.id}
-                        style={{
-                          padding: '0.5rem 0.65rem',
-                          backgroundColor: n.isRead ? '#F8FAFC' : '#EFF6FF',
-                          border: `1px solid ${n.isRead ? '#E2E8F0' : '#BFDBFE'}`,
-                        }}
-                      >
-                        <div style={{ fontWeight: '700', color: n.isRead ? '#334155' : '#1E40AF', fontSize: '0.82rem' }}>
-                          {n.title || n.message || 'Notification'}
-                        </div>
-                        {n.message && n.title && (
-                          <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px' }}>
-                            {n.message}
+                    {displayedNotifs.map((n) => {
+                      const previewText = n.body || n.message;
+                      const isActionable = Boolean(getNotificationRoute(n));
+                      return (
+                        <div
+                          key={n.id}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => handleNotificationClick(n)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleNotificationClick(n);
+                            }
+                          }}
+                          style={{
+                            padding: '0.5rem 0.65rem',
+                            backgroundColor: n.isRead ? '#F8FAFC' : '#EFF6FF',
+                            border: `1px solid ${n.isRead ? '#E2E8F0' : '#BFDBFE'}`,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                            <span style={{ fontWeight: '700', color: n.isRead ? '#334155' : '#1E40AF', fontSize: '0.82rem' }}>
+                              {n.title || n.message || 'Notification'}
+                            </span>
+                            {isActionable && (
+                              <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#1F4FE0' }}>
+                                Open →
+                              </span>
+                            )}
                           </div>
-                        )}
-                        <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px' }}>
-                          {n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+                          {previewText && n.title && (
+                            <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '2px' }}>
+                              {previewText}
+                            </div>
+                          )}
+                          <div style={{ fontSize: '0.7rem', color: '#94A3B8', marginTop: '4px' }}>
+                            {n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
+                  </div>
+                )}
+                {readNotifs.length > 0 && (
+                  <div style={{ marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid #EEF2F6', textAlign: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowReadNotifs((prev) => !prev)}
+                      style={{ background: 'none', border: 'none', color: '#475569', fontSize: '0.74rem', fontWeight: '700', cursor: 'pointer', padding: 0 }}
+                    >
+                      {showReadNotifs ? 'Hide earlier' : `Show earlier (${readNotifs.length})`}
+                    </button>
                   </div>
                 )}
               </div>
@@ -818,7 +951,14 @@ export function DashboardShell({
 
           {activeTab === 'applications' && <ApplicationsView />}
 
-          {activeTab === 'messages' && <MessagesView currentUser={currentUser} />}
+          {activeTab === 'messages' && (
+            <MessagesView
+              currentUser={currentUser}
+              targetCounterparty={messagesTarget?.counterparty || null}
+              targetConversationId={messagesTarget?.conversationId || null}
+              targetRequestKey={messagesTarget?.requestKey || null}
+            />
+          )}
 
           {activeTab === 'profile' && (
             <ProfileView

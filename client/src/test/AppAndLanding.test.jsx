@@ -106,4 +106,52 @@ describe('App — Role-Based Shell Routing', () => {
     expect(screen.getByText('Admin Shell: Campus Admin')).toBeInTheDocument();
     expect(screen.queryByText(/Student Shell/)).not.toBeInTheDocument();
   });
+
+  it('routes Message Creator inside Student Dashboard directly to Messages tab instead of opening ChatModal', () => {
+    const studentUser = { id: 's-1', name: 'Jay Barot', email: '202512069@dau.ac.in', accountType: 'student', isEmailVerified: true };
+    const authService = { getCurrentUser: () => studentUser, logout: () => {} };
+    const studentService = { getMe: async () => studentUser };
+
+    const sampleProj = {
+      id: 'proj-9',
+      title: 'Team Match',
+      description: 'Campus team formation app.',
+      category: 'Open Source',
+      commitmentLevel: 'medium',
+      status: 'open',
+      creatorId: 'dev-1',
+      creator: { id: 'dev-1', name: 'DEV' },
+      requiredSkills: ['node.js'],
+      positions: [{ specialty: 'Backend', headcount: 1, filledCount: 0 }],
+      createdAt: '2026-12-08T10:00:00Z',
+    };
+
+    function CaptureNavDashboard({ onSelectProject, navigationRequest }) {
+      return (
+        <div>
+          <button onClick={() => onSelectProject(sampleProj)}>Open Project</button>
+          <span data-testid="nav-tab">{navigationRequest?.tab || 'overview'}</span>
+          <span data-testid="nav-counterparty">{navigationRequest?.counterparty?.name || ''}</span>
+        </div>
+      );
+    }
+
+    render(
+      <App
+        authService={authService}
+        studentService={studentService}
+        socketService={{ connect: () => {}, disconnect: () => {} }}
+        LandingComponent={StubLanding}
+        DashboardComponent={CaptureNavDashboard}
+        AdminComponent={StubAdmin}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Project' }));
+    fireEvent.click(screen.getByRole('button', { name: /Message Creator/i }));
+
+    expect(screen.getByTestId('nav-tab')).toHaveTextContent('messages');
+    expect(screen.getByTestId('nav-counterparty')).toHaveTextContent('DEV');
+    expect(screen.queryByText(/Live Encrypted Channel/i)).not.toBeInTheDocument();
+  });
 });

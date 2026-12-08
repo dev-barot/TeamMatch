@@ -108,4 +108,36 @@ describe('MessagesView — Live Conversation & Messaging Persistence', () => {
       expect(screen.getByText('Happy to join!')).toBeInTheDocument();
     });
   });
+
+  it('starts or selects a conversation directly inside MessagesView when targetCounterparty is passed', async () => {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+
+    const stubApi = {
+      listConversations: vi.fn().mockResolvedValue([]),
+      startConversation: vi.fn().mockResolvedValue({
+        id: 'conv-new-1',
+        participantIds: ['stu-1', 'creator-9'],
+      }),
+      listMessages: vi.fn().mockResolvedValue([
+        { id: 'm-1', conversationId: 'conv-new-1', senderId: 'creator-9', content: 'Let us build TeamMatch!', createdAt: '2026-12-08T11:00:00Z' },
+      ]),
+      sendMessage: vi.fn(),
+    };
+
+    render(
+      <MessagesView
+        currentUser={{ id: 'stu-1' }}
+        targetCounterparty={{ id: 'creator-9', name: 'DEV', specialty: 'Frontend' }}
+        targetRequestKey={1}
+        api={stubApi}
+        socketProvider={() => null}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(stubApi.startConversation).toHaveBeenCalledWith('creator-9');
+      expect(screen.getByText('Let us build TeamMatch!')).toBeInTheDocument();
+    });
+    expect(screen.getAllByText('DEV').length).toBeGreaterThanOrEqual(1);
+  });
 });

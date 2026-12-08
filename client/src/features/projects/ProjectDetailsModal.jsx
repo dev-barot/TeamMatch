@@ -323,8 +323,8 @@ export function ProjectDetailsModal({
                     type="button"
                     onClick={() => onMessageCreator && onMessageCreator({
                       id: project.creatorId,
-                      name: 'Project Creator',
-                      specialty: 'Creator',
+                      name: project.creator?.name || 'Project Creator',
+                      specialty: project.creator?.specialty || 'Creator',
                     })}
                     className="btn-secondary"
                     style={{

@@ -39,6 +39,7 @@ export function App({
   const [myApplicationsModalOpen, setMyApplicationsModalOpen] = useState(false);
   const [chatModalOpen, setChatModalOpen] = useState(false);
   const [chatInitialCounterparty, setChatInitialCounterparty] = useState(null);
+  const [dashboardNavRequest, setDashboardNavRequest] = useState(null);
   const [adminPortalOpen, setAdminPortalOpen] = useState(false);
   const [userProfile, setUserProfile] = useState(() => currentUser?.profile || null);
   const [galleryRefreshKey, setGalleryRefreshKey] = useState(0);
@@ -135,6 +136,16 @@ export function App({
   };
 
   const handleOpenChat = (counterparty = null) => requireAuthenticated(() => {
+    if (!isAdmin) {
+      setSelectedProject(null);
+      setManageApplicantsProject(null);
+      setDashboardNavRequest({
+        tab: 'messages',
+        counterparty,
+        requestKey: Date.now(),
+      });
+      return;
+    }
     setChatInitialCounterparty(counterparty);
     setChatModalOpen(true);
   });
@@ -193,6 +204,7 @@ export function App({
           onOpenApply={handleOpenApply}
           onOpenManageApplicants={handleOpenManageApplicants}
           onOpenAdmin={() => setAdminPortalOpen(true)}
+          navigationRequest={dashboardNavRequest}
           galleryRefreshKey={galleryRefreshKey}
           dashboardPin={dashboardPin}
           setDashboardPin={setDashboardPin}

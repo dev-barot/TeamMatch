@@ -5,9 +5,29 @@ const SOCKET_URL = import.meta.env.VITE_API_URL !== undefined
   : (import.meta.env.DEV ? 'http://localhost:4000' : (typeof window !== 'undefined' ? window.location.origin : ''));
 
 let socketInstance = null;
+const socketListeners = new Set();
+
+function notifySocketListeners() {
+  for (const listener of socketListeners) {
+    try {
+      listener(socketInstance);
+    } catch {
+      // ignore subscriber cleanup errors
+    }
+  }
+}
 
 export function getSocket() {
   return socketInstance;
+}
+
+export function onSocketChange(listener) {
+  if (typeof listener !== 'function') return () => {};
+  socketListeners.add(listener);
+  listener(socketInstance);
+  return () => {
+    socketListeners.delete(listener);
+  };
 }
 
 export function connectSocket(token) {
@@ -31,6 +51,7 @@ export function connectSocket(token) {
     console.warn('[Socket] Connection warning:', err.message);
   });
 
+  notifySocketListeners();
   return socketInstance;
 }
 
@@ -38,5 +59,6 @@ export function disconnectSocket() {
   if (socketInstance) {
     socketInstance.disconnect();
     socketInstance = null;
+    notifySocketListeners();
   }
 }

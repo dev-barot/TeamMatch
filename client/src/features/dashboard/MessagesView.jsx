@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { IsometricBuilding, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconPaperclip } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
-import { getSocket } from '../../api/socketClient.js';
+import { getSocket, onSocketChange } from '../../api/socketClient.js';
 
 function formatMessageRecord(msg, currentUserId) {
   return {
@@ -15,7 +15,34 @@ function formatMessageRecord(msg, currentUserId) {
   };
 }
 
-export function MessagesView({ currentUser, api = messagingApi, socketProvider = getSocket }) {
+function mapConversationSummary(c, fallbackOther = null) {
+  const other = c.otherParticipant || fallbackOther || {};
+  const otherName = other.name || 'Student';
+  const initials = otherName
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+  return {
+    id: c.id,
+    name: otherName,
+    project: c.projectTitle || other.specialty || 'Direct Message',
+    initials: initials || 'ST',
+    time: c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
+    unread: false,
+    messages: [],
+  };
+}
+
+export function MessagesView({
+  currentUser,
+  targetCounterparty = null,
+  targetConversationId = null,
+  targetRequestKey = null,
+  api = messagingApi,
+  socketProvider = getSocket,
+}) {
   const [activeConvId, setActiveConvId] = useState(null);
   const [inputText, setInputText] = useState('');
   const [conversations, setConversations] = useState([]);
@@ -28,28 +55,27 @@ export function MessagesView({ currentUser, api = messagingApi, socketProvider =
       try {
         const data = await api.listConversations();
         const rawList = Array.isArray(data) ? data : (data?.conversations || []);
+        const mapped = rawList.map((c) => mapConversationSummary(c));
+
+        let nextActiveId = null;
+
+        if (targetCounterparty?.id && api.startConversation) {
+          const started = await api.startConversation(targetCounterparty.id);
+          if (started?.id) {
+            nextActiveId = started.id;
+            if (!mapped.some((c) => c.id === started.id)) {
+              mapped.unshift(mapConversationSummary(started, targetCounterparty));
+            }
+          }
+        } else if (targetConversationId) {
+          nextActiveId = targetConversationId;
+        }
+
         if (!ignore) {
-          const mapped = rawList.map((c) => {
-            const other = c.otherParticipant || {};
-            const otherName = other.name || 'Student';
-            const initials = otherName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')
-              .slice(0, 2)
-              .toUpperCase();
-            return {
-              id: c.id,
-              name: otherName,
-              project: c.projectTitle || other.specialty || 'Direct Message',
-              initials: initials || 'ST',
-              time: c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
-              unread: false,
-              messages: [],
-            };
-          });
           setConversations(mapped);
-          if (mapped.length > 0) {
+          if (nextActiveId) {
+            setActiveConvId(nextActiveId);
+          } else if (mapped.length > 0) {
             setActiveConvId((prev) => prev || mapped[0].id);
           }
         }
@@ -61,7 +87,7 @@ export function MessagesView({ currentUser, api = messagingApi, socketProvider =
     return () => {
       ignore = true;
     };
-  }, [api]);
+  }, [api, targetCounterparty, targetConversationId, targetRequestKey]);
 
   // Load persisted messages when active conversation changes
   useEffect(() => {
@@ -89,27 +115,59 @@ export function MessagesView({ currentUser, api = messagingApi, socketProvider =
     };
   }, [activeConvId, api, currentUser?.id]);
 
-  // Subscribe to incoming real-time Socket.IO messages
+  // Subscribe to incoming real-time Socket.IO messages (handles async socket connection too)
   useEffect(() => {
-    const socket = socketProvider ? socketProvider() : null;
-    if (!socket) return;
-
-    const handleNewMessage = (msg) => {
+    const handleNewMessage = async (msg) => {
       const formatted = formatMessageRecord(msg, currentUser?.id);
-      setConversations((prev) =>
-        prev.map((c) => {
+      let foundExisting = false;
+      setConversations((prev) => {
+        foundExisting = prev.some((c) => c.id === msg.conversationId);
+        if (!foundExisting) return prev;
+        return prev.map((c) => {
           if (c.id !== msg.conversationId) return c;
           if (c.messages.some((m) => m.id === formatted.id)) return c;
           return { ...c, messages: [...c.messages, formatted], time: formatted.time };
-        })
-      );
+        });
+      });
+
+      if (!foundExisting && api.listConversations) {
+        try {
+          const data = await api.listConversations();
+          const rawList = Array.isArray(data) ? data : (data?.conversations || []);
+          setConversations(rawList.map((c) => mapConversationSummary(c)));
+        } catch {
+          // ignore live list refresh failure
+        }
+      }
     };
 
-    socket.on('message:new', handleNewMessage);
+    if (socketProvider !== getSocket) {
+      const socket = socketProvider ? socketProvider() : null;
+      if (!socket) return undefined;
+      socket.on('message:new', handleNewMessage);
+      return () => {
+        socket.off('message:new', handleNewMessage);
+      };
+    }
+
+    let boundSocket = null;
+    const unsubscribe = onSocketChange((socket) => {
+      if (boundSocket) {
+        boundSocket.off('message:new', handleNewMessage);
+      }
+      boundSocket = socket;
+      if (socket) {
+        socket.on('message:new', handleNewMessage);
+      }
+    });
+
     return () => {
-      socket.off('message:new', handleNewMessage);
+      if (boundSocket) {
+        boundSocket.off('message:new', handleNewMessage);
+      }
+      unsubscribe();
     };
-  }, [socketProvider, currentUser?.id]);
+  }, [socketProvider, currentUser?.id, api]);
 
   const activeConv = conversations.find((c) => c.id === activeConvId) || conversations[0];
   const messagesEndRef = useRef(null);
