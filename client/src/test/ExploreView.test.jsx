@@ -121,4 +121,114 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     expect(screen.getByText('Positions (1/3)')).toBeInTheDocument();
     expect(screen.getByText('HIGH • 2 OPEN')).toBeInTheDocument();
   });
+
+  it('excludes weak <25 matches from AI matches and Best Match banner while passing full project objects on click', async () => {
+    const lowScoreProject = {
+      id: 'proj-low-1',
+      title: 'Task Board',
+      description: 'Project management board.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      requiredSkills: ['kotlin'],
+      creatorId: 'creator-2',
+      creator: { id: 'creator-2', name: 'Harsh Visaveliya', isCampusVerified: true },
+      status: 'open',
+      positions: [{ specialty: 'Mobile', headcount: 1, filledCount: 0 }],
+    };
+
+    const strongProject = {
+      id: 'proj-strong-1',
+      title: 'Playtube',
+      description: 'Video streaming platform.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      requiredSkills: ['react'],
+      creatorId: 'creator-1',
+      creator: { id: 'creator-1', name: 'Ayush', isCampusVerified: true },
+      status: 'open',
+      positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
+    };
+
+    const onSelectProject = vi.fn();
+
+    const { rerender } = render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={onSelectProject}
+        projectService={{ browseProjects: async () => ({ projects: [lowScoreProject] }) }}
+        matchingService={{
+          getMatchedProjects: async () => ({
+            matches: [
+              {
+                project: lowScoreProject,
+                match: { totalScore: 10, reasons: ['Available 10h/week for a medium commitment'] },
+              },
+            ],
+          }),
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Task Board')).toBeInTheDocument());
+    expect(screen.queryByText(/BEST MATCH FOR YOU/i)).not.toBeInTheDocument();
+
+    // Clicking a card in All projects passes full project object (creator, positions, commitmentLevel)
+    screen.getByText('Task Board').click();
+    expect(onSelectProject).toHaveBeenCalledTimes(1);
+    expect(onSelectProject).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: 'proj-low-1',
+        creatorId: 'creator-2',
+        creator: lowScoreProject.creator,
+        commitmentLevel: 'medium',
+        positions: lowScoreProject.positions,
+        requiredSkills: ['kotlin'],
+      }),
+    );
+
+    // Switching to AI matches hides the 10-pt match behind MIN_AI_MATCH_SCORE (25)
+    screen.getByRole('button', { name: 'AI matches' }).click();
+    await waitFor(() => expect(screen.getByText('No strong AI matches yet')).toBeInTheDocument());
+    expect(screen.queryByText('Task Board')).not.toBeInTheDocument();
+
+    // Re-render with both a 65-pt strong match and 10-pt match; Best Match banner shows Playtube and opens full details on click
+    rerender(
+      <ExploreView
+        currentUser={{ id: 'student-2' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={onSelectProject}
+        projectService={{ browseProjects: async () => ({ projects: [strongProject, lowScoreProject] }) }}
+        matchingService={{
+          getMatchedProjects: async () => ({
+            matches: [
+              {
+                project: strongProject,
+                match: { totalScore: 65, reasons: ['Has 1 of 1 required skills (react)'] },
+              },
+              {
+                project: lowScoreProject,
+                match: { totalScore: 10, reasons: ['Available 10h/week for a medium commitment'] },
+              },
+            ],
+          }),
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText(/BEST MATCH FOR YOU/i)).toBeInTheDocument());
+    expect(screen.getAllByText('Playtube').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText('Task Board')).not.toBeInTheDocument();
+
+    screen.getByText(/BEST MATCH FOR YOU/i).click();
+    expect(onSelectProject).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: 'proj-strong-1',
+        creatorId: 'creator-1',
+        creator: strongProject.creator,
+        positions: strongProject.positions,
+        commitmentLevel: 'medium',
+      }),
+    );
+  });
 });

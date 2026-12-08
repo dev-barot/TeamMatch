@@ -3,6 +3,8 @@ import { CircularGauge, GeometricAccents, CardCornerBrackets } from './Architect
 import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
+export const MIN_AI_MATCH_SCORE = 25;
+
 export function summarizeProjectSeats(project) {
   const positions = Array.isArray(project?.positions) ? project.positions : [];
   if (positions.length > 0) {
@@ -110,7 +112,7 @@ export function ExploreView({
         });
 
     return source.filter((p) => {
-      if (tabMode === 'ai_matches' && (p.score ?? 0) <= 0) return false;
+      if (tabMode === 'ai_matches' && (p.score ?? 0) < MIN_AI_MATCH_SCORE) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesTitle = (p.title || '').toLowerCase().includes(q);
@@ -133,7 +135,9 @@ export function ExploreView({
     });
   }, [tabMode, projects, matchedProjects, matchMap, searchQuery, selectedSpecialty, selectedWorkload, selectedCategory]);
 
-  const bestMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
+  const topMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
+  const topMatchScore = topMatch?.match?.totalScore ?? topMatch?.match?.score ?? 0;
+  const bestMatch = topMatch && topMatchScore >= MIN_AI_MATCH_SCORE ? topMatch : null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
@@ -185,9 +189,17 @@ export function ExploreView({
         </div>
       </div>
 
-      {/* Dynamic Best Match Hero Banner — only shown when real recommendation exists */}
+      {/* Dynamic Best Match Hero Banner — only shown when real recommendation meets MIN_AI_MATCH_SCORE */}
       {bestMatch && (
         <div
+          onClick={() => {
+            if (!bestMatch.project) return;
+            if (onSelectProject) {
+              onSelectProject(bestMatch.project);
+            } else if (onOpenApply) {
+              onOpenApply(bestMatch.project);
+            }
+          }}
           style={{
             background: '#FFFFFF',
             border: '1.5px solid #0F1B33',
@@ -200,6 +212,7 @@ export function ExploreView({
             alignItems: 'center',
             gap: '2rem',
             flexWrap: 'wrap',
+            cursor: onSelectProject || onOpenApply ? 'pointer' : 'default',
           }}
         >
           <CardCornerBrackets corners={['topLeft', 'bottomLeft']} color="#F59E0B" size={14} thickness={2.5} />
@@ -483,10 +496,12 @@ export function ExploreView({
             }}
           >
           <h3 style={{ fontSize: '1.2rem', fontWeight: '900', color: '#0F1B33', marginBottom: '8px' }}>
-            No projects found
+            {tabMode === 'ai_matches' ? 'No strong AI matches yet' : 'No projects found'}
           </h3>
           <p style={{ fontSize: '0.88rem', margin: '0 auto 1.25rem', maxWidth: '420px', lineHeight: 1.5 }}>
-            Be the first to post a semester project, hackathon team, or research idea on campus!
+            {tabMode === 'ai_matches'
+              ? `No open projects currently score ${MIN_AI_MATCH_SCORE}+ points against your profile. Browse All projects or add more skills in your profile.`
+              : 'Be the first to post a semester project, hackathon team, or research idea on campus!'}
           </p>
           <button
             onClick={onOpenCreateProject}
@@ -511,15 +526,7 @@ export function ExploreView({
             key={p.id}
             onClick={() => {
               if (onSelectProject) {
-                onSelectProject({
-                  id: p.id,
-                  title: p.title,
-                  category: p.category,
-                  description: p.description,
-                  positions: [{ specialty: p.specialty, headcount: p.openSpots }],
-                  skills: p.skills,
-                  commitmentLevel: p.workload.toLowerCase(),
-                });
+                onSelectProject(p);
               } else if (onOpenApply) {
                 onOpenApply(p);
               }
