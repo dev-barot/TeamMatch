@@ -3,15 +3,6 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ApplyModal } from '../features/applications/ApplyModal.jsx';
 
-// Mock applicationApi so we don't need a real server
-vi.mock('../api/applicationApi.js', () => ({
-  applicationApi: {
-    apply: vi.fn(),
-  },
-}));
-
-import { applicationApi } from '../api/applicationApi.js';
-
 const mockProject = {
   id: 'proj_001',
   title: 'AI Tutor App',
@@ -34,20 +25,18 @@ const mockUserUnverified = {
   isEmailVerified: false,
 };
 
-// ─── ApplyModal — Apply button states ─────────────────────────────────────────
-
 describe('ApplyModal — Apply button states', () => {
-  let onClose, onSuccess;
+  let onClose, onSuccess, stubApi;
 
   beforeEach(() => {
     onClose = vi.fn();
     onSuccess = vi.fn();
-    vi.clearAllMocks();
+    stubApi = { apply: vi.fn() };
   });
 
-  it('renders "Apply to Project" heading with correct project title', () => {
+  it('renders "Apply to Project" heading with project title', () => {
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
     expect(screen.getByText('Apply to Project')).toBeInTheDocument();
     expect(screen.getByText('AI Tutor App')).toBeInTheDocument();
@@ -55,54 +44,53 @@ describe('ApplyModal — Apply button states', () => {
 
   it('shows available positions as options', () => {
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
     expect(screen.getByRole('option', { name: /Backend/i })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Frontend/i })).toBeInTheDocument();
   });
 
-  it('Close button has accessible aria-label and calls onClose', () => {
+  it('Close button has accessible aria-label and closes modal', () => {
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
-    const closeBtn = screen.getByRole('button', { name: /close apply modal/i });
-    fireEvent.click(closeBtn);
+    fireEvent.click(screen.getByRole('button', { name: /close apply modal/i }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('Submit button is disabled and shows warning when email is unverified (Rule R5)', () => {
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserUnverified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserUnverified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
     const submitBtn = screen.getByText(/Submit Application/i).closest('button');
     expect(submitBtn).toBeDisabled();
     expect(screen.getByText(/email is unverified/i)).toBeInTheDocument();
   });
 
-  it('Submit button shows "Submitting…" text and is disabled while in-flight', async () => {
-    applicationApi.apply.mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve({ message: 'Done' }), 300)),
-    );
+  it('Submit button shows Submitting state and stays disabled while in-flight', async () => {
+    let resolveApply;
+    stubApi.apply.mockImplementation(() => new Promise((resolve) => { resolveApply = resolve; }));
+
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
 
-    const submitBtn = screen.getByText(/Submit Application/i).closest('button');
-    fireEvent.click(submitBtn);
+    fireEvent.click(screen.getByText(/Submit Application/i).closest('button'));
 
     await waitFor(() => {
-      expect(screen.getByText(/Submitting/i)).toBeInTheDocument();
+      const inFlightBtn = screen.getByText(/Submitting/i).closest('button');
+      expect(inFlightBtn).toBeDisabled();
     });
-    const inFlightBtn = screen.getByText(/Submitting/i).closest('button');
-    expect(inFlightBtn).toBeDisabled();
+
+    resolveApply({ message: 'Done', application: { id: 'app_001' } });
   });
 
-  it('shows error message when API call fails (R1 guard)', async () => {
-    applicationApi.apply.mockRejectedValue(
+  it('shows error message when submission is rejected (Rule R1 guard)', async () => {
+    stubApi.apply.mockRejectedValue(
       new Error('You already have a Pending Application for this project.'),
     );
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
     fireEvent.click(screen.getByText(/Submit Application/i).closest('button'));
     await waitFor(() => {
@@ -110,11 +98,11 @@ describe('ApplyModal — Apply button states', () => {
     });
   });
 
-  it('calls onSuccess after successful application', async () => {
+  it('notifies parent after successful application', async () => {
     const fakeApplication = { id: 'app_001', status: 'pending' };
-    applicationApi.apply.mockResolvedValue({ message: 'Applied!', application: fakeApplication });
+    stubApi.apply.mockResolvedValue({ message: 'Applied!', application: fakeApplication });
     render(
-      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} />,
+      <ApplyModal project={mockProject} currentUser={mockUserVerified} onClose={onClose} onSuccess={onSuccess} api={stubApi} />,
     );
     fireEvent.click(screen.getByText(/Submit Application/i).closest('button'));
     await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(fakeApplication), { timeout: 2000 });
