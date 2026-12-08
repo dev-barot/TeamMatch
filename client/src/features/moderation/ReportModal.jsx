@@ -14,7 +14,7 @@ export function ReportModal({
   onClose,
   targetType,
   targetId,
-  targetLabel = 'User',
+  targetLabel = 'Student',
   onSubmitted,
 }) {
   const [selectedPreset, setSelectedPreset] = useState('');

@@ -22,6 +22,7 @@ import { AdminProjectsTab } from './tabs/AdminProjectsTab.jsx';
 import { AdminAccountsTab } from './tabs/AdminAccountsTab.jsx';
 import { AdminReportsTab } from './tabs/AdminReportsTab.jsx';
 import { AdminAuditTab } from './tabs/AdminAuditTab.jsx';
+import { AdminEvidenceTab } from './tabs/AdminEvidenceTab.jsx';
 import {
   ForceCloseProjectModal,
   InspectProjectModal,
@@ -43,6 +44,7 @@ export function AdminDashboard({
   const [accounts, setAccounts] = useState([]);
   const [projects, setProjects] = useState([]);
   const [reports, setReports] = useState([]);
+  const [evidence, setEvidence] = useState(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
   const [actionLoadingId, setActionLoadingId] = useState(null);
@@ -92,16 +94,17 @@ export function AdminDashboard({
   }, []);
 
   const fetchAllData = useCallback(async () => {
-    const [accRes, projRes, repRes, auditRes] = await Promise.allSettled([
+    const [accRes, projRes, repRes, auditRes, evidenceRes] = await Promise.allSettled([
       adminService.listAccounts({ limit: 100 }),
       projectService.browseProjects({ limit: 50, status: 'all' }),
       adminService.listReports({ limit: 100 }),
       adminService.listAuditLogs ? adminService.listAuditLogs({ limit: 100 }) : Promise.resolve({ auditLogs: [] }),
+      adminService.getEvidence ? adminService.getEvidence() : Promise.resolve({ evidence: null }),
     ]);
-    return { accRes, projRes, repRes, auditRes };
+    return { accRes, projRes, repRes, auditRes, evidenceRes };
   }, [adminService, projectService]);
 
-  const applyFetchedData = useCallback(({ accRes, projRes, repRes, auditRes }) => {
+  const applyFetchedData = useCallback(({ accRes, projRes, repRes, auditRes, evidenceRes }) => {
     const failures = [];
     if (accRes.status === 'fulfilled' && accRes.value?.accounts) setAccounts(accRes.value.accounts);
     else if (accRes.status === 'rejected') failures.push(accRes.reason?.message || 'accounts');
@@ -119,6 +122,10 @@ export function AdminDashboard({
           timestamp: entry.createdAt ? new Date(entry.createdAt).toLocaleString() : (entry.timestamp || ''),
         })),
       );
+    }
+
+    if (evidenceRes?.status === 'fulfilled' && evidenceRes.value?.evidence) {
+      setEvidence(evidenceRes.value.evidence);
     }
 
     if (failures.length > 0) {
@@ -291,6 +298,7 @@ export function AdminDashboard({
     { id: 'projects', label: 'Projects', icon: <IconProjects size={18} /> },
     { id: 'accounts', label: 'Accounts', icon: <IconUsers size={18} /> },
     { id: 'reports', label: 'Reports', icon: <IconFlag size={18} />, badge: metrics.pendingReports > 0 ? metrics.pendingReports : null },
+    { id: 'evidence', label: 'Evidence', icon: <IconCheck size={18} /> },
     { id: 'audit', label: 'Audit Log', icon: <IconHourglass size={18} /> },
   ];
 
@@ -627,6 +635,15 @@ export function AdminDashboard({
             <AdminAuditTab
               auditLogs={auditLogs}
               onExportAudit={handleExportAudit}
+            />
+          )}
+
+          {activeTab === 'evidence' && (
+            <AdminEvidenceTab
+              evidence={evidence}
+              loading={loading}
+              onRefresh={loadPlatformData}
+              onExportToast={(msg) => showToast(msg)}
             />
           )}
         </main>

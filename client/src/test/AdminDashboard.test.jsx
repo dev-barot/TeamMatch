@@ -172,4 +172,54 @@ describe('AdminDashboard — Governance Workflows', () => {
     expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
     expect(screen.getByText('Student 12')).toBeInTheDocument();
   });
+
+  it('filters outside-user adoption metrics by @dau.ac.in and public email toggles on the Evidence tab', async () => {
+    const { adminService, projectService } = buildServices();
+    adminService.getEvidence = vi.fn().mockResolvedValue({
+      evidence: {
+        exclusions: {
+          teamEmails: ['202512069@dau.ac.in'],
+          adminExcludedCount: 1,
+          seedExcludedCount: 500,
+          teamExcludedCount: 4,
+        },
+        users: [
+          { id: 'u1', name: 'Campus Peer', emailDomain: 'dau.ac.in', originBucket: 'same_campus', isEmailVerified: true, specialty: 'Backend', applicationCount: 1 },
+          { id: 'u2', name: 'Gmail Outsider', emailDomain: 'gmail.com', originBucket: 'public_email', isEmailVerified: true, specialty: 'Frontend', applicationCount: 2 },
+          { id: 'u3', name: 'IITB Student', emailDomain: 'iitb.ac.in', originBucket: 'external_institutional', isEmailVerified: true, specialty: 'ML', applicationCount: 1 },
+        ],
+        projects: [
+          { id: 'p1', title: 'Campus App', creatorBucket: 'same_campus' },
+          { id: 'p2', title: 'External ML Lab', creatorBucket: 'external_institutional' },
+        ],
+        feedback: [
+          { id: 'f1', rating: 5, category: 'Matching Quality', comment: 'Loved the explainable match points.', studentName: 'IITB Student', originBucket: 'external_institutional', emailDomain: 'iitb.ac.in' },
+        ],
+      },
+    });
+
+    render(
+      <AdminDashboard
+        currentUser={{ id: 'adm-1', name: 'Platform Admin', accountType: 'admin' }}
+        onLogout={() => {}}
+        adminService={adminService}
+        projectService={projectService}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Evidence' }));
+    await screen.findByText('Outside-User Adoption & Feedback Evidence');
+
+    expect(screen.getByText('IITB Student')).toBeInTheDocument();
+    expect(screen.getByText('Campus Peer')).toBeInTheDocument();
+    expect(screen.getByText('Gmail Outsider')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/Exclude @dau\.ac\.in/i));
+    expect(screen.queryByText('Campus Peer')).not.toBeInTheDocument();
+    expect(screen.getByText('Gmail Outsider')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/Exclude public email domains/i));
+    expect(screen.queryByText('Gmail Outsider')).not.toBeInTheDocument();
+    expect(screen.getByText('IITB Student')).toBeInTheDocument();
+  });
 });

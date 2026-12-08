@@ -56,6 +56,18 @@ export const adminApi = {
     const query = qs.toString();
     return apiRequest(`/admin/audit-logs${query ? `?${query}` : ''}`);
   },
+
+  /** List student platform feedback (M9) */
+  listFeedback: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.limit) qs.set('limit', params.limit);
+    if (params.offset) qs.set('offset', params.offset);
+    const query = qs.toString();
+    return apiRequest(`/admin/feedback${query ? `?${query}` : ''}`);
+  },
+
+  /** Fetch live outside-user & adoption evidence metrics (M9) */
+  getEvidence: () => apiRequest('/admin/evidence'),
 };
 
 /**
