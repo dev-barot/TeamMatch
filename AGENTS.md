@@ -6,7 +6,7 @@ Context, architecture boundaries, implementation workflow, and pre-/post-change 
 
 ## 1. Project Snapshot & Domain Language
 - **Stack:** Node.js / Express + MongoDB + Socket.IO (`server/`) and React + Vite SPA (`client/`).
-- **Module Map (`00-EXECUTION-PLAN.md`):** Organized as vertical slices (`M0` Foundation, `M1` Identity/Profile, `M2` Projects/Positions, `M3` Applications/Teams, `M4` Matching Engine, `M5` Messaging/Notifications, `M6` Admin/Moderation, `M7` Dashboard Polish, `M8` Seed/Benchmarks, `M9–M10` Evidence/Docs).
+- **Module Map (`docs/00-EXECUTION-PLAN.md`):** Organized as vertical slices (`M0` Foundation, `M1` Identity/Profile, `M2` Projects/Positions, `M3` Applications/Teams, `M4` Matching Engine, `M5` Messaging/Notifications, `M6` Admin/Moderation, `M7` Dashboard Polish, `M8` Seed/Benchmarks, `M9–M10` Evidence/Docs).
 - **Ubiquitous Language:** Always use canonical terms from [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md) across code, tests, UI copy, and docs (`Account`, `Account Type`, `Student`, `Admin`, `Specialty`, `Position`, `Project`, `Creator`, `Application`, `Origin`, `Applicant`, `Member`, `Match`, `Match Score`, `Match Reason`, `Scoring Rule`, `Scoring Weights`, `Report`, `Campus Verified`). Avoid banned aliases (`role`, `user`, `candidate` in domain logic).
 - **Rules & Decisions:** Business rules (`R1–R5`) and architectural decisions (`D1–D3`) live in [DESIGN.md](DESIGN.md). Always identify which rule owns a behavior before changing code.
 

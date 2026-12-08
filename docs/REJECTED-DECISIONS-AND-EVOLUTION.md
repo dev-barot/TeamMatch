@@ -1,6 +1,6 @@
 # How TeamMatch Evolved From Day 1 to Today (Module-Wise)
 
-This document compares our original roadmap in `00-EXECUTION-PLAN.md` and early module plans against the full development history and the current working application—not just the AI conversation notes (`docs/AI-LOG.md`). From Day 1 through team commits, UI overhauls, cloud deployment fixes, and live user-flow testing, almost every module was challenged, partially rejected, redesigned, and refined block by block.
+This document compares our original roadmap in `docs/00-EXECUTION-PLAN.md` and early module plans against the full development history and the current working application—not just the AI conversation notes (`docs/AI-LOG.md`). From Day 1 through team commits, UI overhauls, cloud deployment fixes, and live user-flow testing, almost every module was challenged, partially rejected, redesigned, and refined block by block.
 
 ---
 
