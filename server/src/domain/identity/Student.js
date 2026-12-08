@@ -60,6 +60,8 @@ export class Student {
     return {
       id: this.id,
       name: this.name,
+      isEmailVerified: this.account.isEmailVerified,
+      isCampusVerified: this.account.isCampusVerified,
       profile: this.profile.toJSON(),
     };
   }
@@ -73,6 +75,7 @@ export class Student {
       name: this.name,
       email: this.account.email,
       isEmailVerified: this.account.isEmailVerified,
+      isCampusVerified: this.account.isCampusVerified,
       accountType: this.account.accountType,
       profile: this.profile.toJSON(),
     };

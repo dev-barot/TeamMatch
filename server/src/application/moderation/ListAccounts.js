@@ -39,6 +39,7 @@ function toAccountDto(student) {
     email: student.account.email,
     accountType: student.account.accountType,
     isEmailVerified: student.account.isEmailVerified,
+    isCampusVerified: student.account.isCampusVerified,
     isActive: student.account.isActive,
     specialty: student.profile?.specialty || null,
     createdAt: student.account.createdAt.toISOString(),

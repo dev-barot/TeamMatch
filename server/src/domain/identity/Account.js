@@ -1,3 +1,4 @@
+import { isCampusEmail } from './campusDomains.js';
 import {
   AccountDeactivatedError,
   EmailNotVerifiedError,
@@ -44,6 +45,14 @@ export class Account {
     this.resetPasswordTokenExpiresAt = resetPasswordTokenExpiresAt ? new Date(resetPasswordTokenExpiresAt) : null;
     this.createdAt = new Date(createdAt);
     this.updatedAt = new Date(updatedAt);
+  }
+
+  isCampusEmail() {
+    return isCampusEmail(this.email);
+  }
+
+  get isCampusVerified() {
+    return Boolean(this.isEmailVerified && this.isCampusEmail());
   }
 
   assertCanLogin() {
