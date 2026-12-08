@@ -239,4 +239,62 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
       }),
     );
   });
+
+  it('uses CSS subgrid tracks with identical row bands across cards for horizontal alignment', async () => {
+    const longMatchedProject = {
+      id: 'proj-align-1',
+      title: 'Playtube',
+      description: 'A long multi-line description explaining AI-powered video search, authentication, and live subscriptions.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      requiredSkills: ['react', 'angular'],
+      creator: { id: 'c1', name: 'Ayush', isCampusVerified: true },
+      positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
+    };
+
+    const shortPlainProject = {
+      id: 'proj-align-2',
+      title: 'Task Board',
+      description: 'Short.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      requiredSkills: ['kotlin'],
+      positions: [{ specialty: 'Backend', headcount: 1, filledCount: 0 }],
+    };
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: [longMatchedProject, shortPlainProject] }) }}
+        matchingService={{
+          getMatchedProjects: async () => ({
+            matches: [
+              {
+                project: longMatchedProject,
+                match: { totalScore: 65, reasons: [{ points: 25, text: 'Has 1 of 2 required skills (react)' }] },
+              },
+            ],
+          }),
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('project-card-proj-align-1')).toBeInTheDocument());
+
+    const card1 = screen.getByTestId('project-card-proj-align-1');
+    const card2 = screen.getByTestId('project-card-proj-align-2');
+
+    expect(card1.style.display).toBe('grid');
+    expect(card1.style.gridTemplateRows).toBe('subgrid');
+    expect(card1.style.gridRow).toBe('span 9');
+    expect(card2.style.gridTemplateRows).toBe('subgrid');
+    expect(card2.style.gridRow).toBe('span 9');
+
+    const getCardRows = (el) => Array.from(el.querySelectorAll('[data-card-row]')).map((n) => n.getAttribute('data-card-row'));
+    const expectedRows = ['badge', 'title', 'creator', 'description', 'positions', 'skills', 'reasons', 'meta', 'footer'];
+    expect(getCardRows(card1)).toEqual(expectedRows);
+    expect(getCardRows(card2)).toEqual(expectedRows);
+  });
 });

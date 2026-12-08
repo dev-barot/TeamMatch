@@ -474,21 +474,24 @@ export function ExploreView({
         </select>
       </div>
 
-      {/* 5 Project Cards Horizontal/Grid */}
+      {/* 5 Project Cards Horizontal/Grid with Subgrid track alignment across each row */}
       <div
+        data-testid="explore-projects-grid"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '1rem',
+          columnGap: '1rem',
+          rowGap: '0.7rem',
         }}
       >
         {loading ? (
-          <div style={{ padding: '4rem 2rem', textAlign: 'center', color: '#64748B', fontWeight: '700' }}>
+          <div style={{ gridColumn: '1 / -1', padding: '4rem 2rem', textAlign: 'center', color: '#64748B', fontWeight: '700' }}>
             Computing explainable AI recommendations...
           </div>
         ) : filteredProjects.length === 0 ? (
           <div
             style={{
+              gridColumn: '1 / -1',
               padding: '4rem 2rem',
               textAlign: 'center',
               backgroundColor: '#FFFFFF',
@@ -521,10 +524,15 @@ export function ExploreView({
             Post a project
           </button>
         </div>
-      ) : (
-        filteredProjects.map((p) => (
+      ) : (() => {
+        const showCreatorRow = filteredProjects.some((p) => Boolean(p.creator));
+        const showReasonsRow = filteredProjects.some((p) => Array.isArray(p.reasons) && p.reasons.length > 0);
+        const cardTrackCount = 7 + (showCreatorRow ? 1 : 0) + (showReasonsRow ? 1 : 0);
+
+        return filteredProjects.map((p) => (
           <div
             key={p.id}
+            data-testid={`project-card-${p.id}`}
             onClick={() => {
               if (onSelectProject) {
                 onSelectProject(p);
@@ -536,12 +544,17 @@ export function ExploreView({
               background: '#FFFFFF',
               border: '1.5px solid #0F1B33',
               padding: '1.25rem 1.15rem',
+              marginBottom: '0.45rem',
               boxShadow: '2px 2px 0px #0F1B33',
               position: 'relative',
               cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              gridRow: `span ${cardTrackCount}`,
+              gridTemplateRows: 'subgrid',
+              rowGap: '0.7rem',
+              columnGap: 0,
+              minWidth: 0,
               transition: 'transform 0.15s ease, box-shadow 0.15s ease',
             }}
             onMouseEnter={(e) => {
@@ -553,147 +566,152 @@ export function ExploreView({
               e.currentTarget.style.boxShadow = '2px 2px 0px #0F1B33';
             }}
           >
-            {/* Top-left Blue Corner Bracket */}
+            {/* Top-left & Bottom-right Blue Corner Brackets (absolute, zero grid tracks) */}
             <CardCornerBrackets corners={['topLeft']} color="#1F4FE0" size={12} thickness={2.5} />
             <CardCornerBrackets corners={['bottomRight']} color="#1F4FE0" size={12} thickness={2.5} />
 
-            <div>
-              {/* Badge & Code */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    padding: '2px 8px',
-                    border: '1px solid #0F1B33',
-                    fontSize: '0.72rem',
-                    fontWeight: '800',
-                    backgroundColor: '#FFFFFF',
-                    color: '#0F1B33',
-                  }}
-                >
-                  <span style={{ color: '#F59E0B' }}>◆</span> {p.badge || p.category || 'General'}
-                </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: '#475569', fontWeight: '700' }}>
-                  {p.id ? String(p.id).slice(-6).toUpperCase() : 'PROJECT'}
-                </span>
+            {/* Row 1: Badge & Code */}
+            <div data-card-row="badge" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', alignSelf: 'start' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '2px 8px',
+                  border: '1px solid #0F1B33',
+                  fontSize: '0.72rem',
+                  fontWeight: '800',
+                  backgroundColor: '#FFFFFF',
+                  color: '#0F1B33',
+                }}
+              >
+                <span style={{ color: '#F59E0B' }}>◆</span> {p.badge || p.category || 'General'}
+              </span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: '#475569', fontWeight: '700' }}>
+                {p.id ? String(p.id).slice(-6).toUpperCase() : 'PROJECT'}
+              </span>
+            </div>
+
+            {/* Row 2: Title */}
+            <h3 data-card-row="title" style={{ fontSize: '1rem', fontWeight: '900', color: '#0F1B33', lineHeight: 1.3, margin: 0, alignSelf: 'start' }}>
+              {p.title}
+            </h3>
+
+            {/* Row 3: Creator & Campus Verification */}
+            {showCreatorRow && (
+              <div data-card-row="creator" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', fontSize: '0.75rem', color: '#475569', fontWeight: '700', alignSelf: 'start' }}>
+                {p.creator ? (
+                  <>
+                    <span>By {p.creator.name}</span>
+                    <VerificationBadge
+                      isCampusVerified={p.creator.isCampusVerified}
+                      isEmailVerified={p.creator.isEmailVerified}
+                      compact
+                    />
+                  </>
+                ) : null}
               </div>
+            )}
 
-              {/* Title */}
-              <h3 style={{ fontSize: '1rem', fontWeight: '900', color: '#0F1B33', lineHeight: 1.3, margin: '0 0 0.45rem 0' }}>
-                {p.title}
-              </h3>
+            {/* Row 4: Description */}
+            <p data-card-row="description" style={{ fontSize: '0.78rem', color: '#475569', margin: 0, lineHeight: 1.4, alignSelf: 'start' }}>
+              {p.description}
+            </p>
 
-              {p.creator && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.55rem', fontSize: '0.75rem', color: '#475569', fontWeight: '700' }}>
-                  <span>By {p.creator.name}</span>
-                  <VerificationBadge
-                    isCampusVerified={p.creator.isCampusVerified}
-                    isEmailVerified={p.creator.isEmailVerified}
-                    compact
-                  />
-                </div>
-              )}
-
-              {/* Description */}
-              <p style={{ fontSize: '0.78rem', color: '#475569', margin: '0 0 0.85rem 0', lineHeight: 1.4 }}>
-                {p.description}
-              </p>
-
-              {/* Positions indicator */}
-              {(() => {
-                const { total: totalPositions, filled: filledPositions } = summarizeProjectSeats(p);
-                return (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.76rem', fontWeight: '800', color: '#0F1B33' }}>
-                      Positions ({filledPositions}/{totalPositions})
-                    </span>
-                    <div style={{ display: 'flex', gap: '3px' }}>
-                      {Array.from({ length: Math.min(8, totalPositions) }).map((_, i) => (
-                        <div
-                          key={i}
-                          style={{
-                            width: '10px',
-                            height: '10px',
-                            backgroundColor: i < filledPositions ? '#1F4FE0' : '#FFFFFF',
-                            border: '1.5px solid #1F4FE0',
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Skill pills */}
-              {(() => {
-                const pSkills = Array.isArray(p.requiredSkills) ? p.requiredSkills : Array.isArray(p.skills) ? p.skills : [];
-                return (
-                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
-                    {pSkills.map((s, idx) => (
-                      <span
-                        key={idx}
+            {/* Row 5: Positions indicator */}
+            {(() => {
+              const { total: totalPositions, filled: filledPositions } = summarizeProjectSeats(p);
+              return (
+                <div data-card-row="positions" style={{ display: 'flex', alignItems: 'center', gap: '8px', alignSelf: 'start' }}>
+                  <span style={{ fontSize: '0.76rem', fontWeight: '800', color: '#0F1B33' }}>
+                    Positions ({filledPositions}/{totalPositions})
+                  </span>
+                  <div style={{ display: 'flex', gap: '3px' }}>
+                    {Array.from({ length: Math.min(8, totalPositions) }).map((_, i) => (
+                      <div
+                        key={i}
                         style={{
-                          fontSize: '0.72rem',
-                          padding: '2px 7px',
-                          border: '1px solid #CBD5E1',
-                          borderRadius: '2px',
-                          backgroundColor: '#F8FAFC',
-                          color: '#334155',
-                          fontWeight: '700',
+                          width: '10px',
+                          height: '10px',
+                          backgroundColor: i < filledPositions ? '#1F4FE0' : '#FFFFFF',
+                          border: '1.5px solid #1F4FE0',
                         }}
-                      >
-                        {s}
-                      </span>
+                      />
                     ))}
                   </div>
-                );
-              })()}
+                </div>
+              );
+            })()}
 
-              {/* AI Matching Reason Badges */}
-              {p.reasons && p.reasons.length > 0 && (
-                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
-                  {p.reasons.slice(0, 2).map((r, idx) => (
+            {/* Row 6: Skill pills */}
+            {(() => {
+              const pSkills = Array.isArray(p.requiredSkills) ? p.requiredSkills : Array.isArray(p.skills) ? p.skills : [];
+              return (
+                <div data-card-row="skills" style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'flex-start', alignSelf: 'start' }}>
+                  {pSkills.map((s, idx) => (
                     <span
                       key={idx}
                       style={{
-                        fontSize: '0.7rem',
-                        fontWeight: '700',
+                        fontSize: '0.72rem',
                         padding: '2px 7px',
-                        backgroundColor: '#EFF6FF',
-                        border: '1px solid #BFDBFE',
-                        color: '#1E40AF',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '2px',
+                        backgroundColor: '#F8FAFC',
+                        color: '#334155',
+                        fontWeight: '700',
                       }}
                     >
-                      <span style={{ color: '#1F4FE0', fontWeight: '900' }}>+{r.points}</span>
-                      <span>{r.text || r.reason}</span>
+                      {s}
                     </span>
                   ))}
                 </div>
-              )}
+              );
+            })()}
 
-              {/* Meta */}
-              <div style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', marginBottom: '1rem', alignItems: 'center' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <IconCalendar size={13} color="#64748B" /> {p.duration || p.timeline || 'Semester'}
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <IconLocation size={13} color="#64748B" /> {p.location || 'Campus / Remote'}
-                </span>
+            {/* Row 7: AI Matching Reason Badges */}
+            {showReasonsRow && (
+              <div data-card-row="reasons" style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'flex-start', alignSelf: 'start' }}>
+                {p.reasons && p.reasons.length > 0 && p.reasons.slice(0, 2).map((r, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      fontSize: '0.7rem',
+                      fontWeight: '700',
+                      padding: '2px 7px',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      color: '#1E40AF',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <span style={{ color: '#1F4FE0', fontWeight: '900' }}>+{r.points}</span>
+                    <span>{r.text || r.reason}</span>
+                  </span>
+                ))}
               </div>
+            )}
+
+            {/* Row 8: Meta */}
+            <div data-card-row="meta" style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', alignItems: 'center', alignSelf: 'end' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <IconCalendar size={13} color="#64748B" /> {p.duration || p.timeline || 'Semester'}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <IconLocation size={13} color="#64748B" /> {p.location || 'Campus / Remote'}
+              </span>
             </div>
 
-            {/* Footer */}
+            {/* Row 9: Footer */}
             <div
+              data-card-row="footer"
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                paddingTop: '0.65rem',
+                alignSelf: 'end',
+                paddingTop: '0.7rem',
                 borderTop: '1px solid #EEF2F6',
               }}
             >
@@ -734,7 +752,8 @@ export function ExploreView({
               )}
             </div>
           </div>
-        )))}
+        ));
+      })()}
       </div>
     </div>
   );
