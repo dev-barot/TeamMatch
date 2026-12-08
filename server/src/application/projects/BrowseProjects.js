@@ -1,4 +1,5 @@
 import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
+import { indexStudentSummaries } from '../shared/studentSummary.js';
 
 /**
  * Use Case: BrowseProjects
@@ -8,8 +9,9 @@ import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
  * Sorting: newest | most-matched (most-matched stubbed until M4).
  */
 export class BrowseProjects {
-  constructor({ projectRepository }) {
+  constructor({ projectRepository, studentRepository = null }) {
     this.projectRepo = projectRepository;
+    this.studentRepo = studentRepository;
   }
 
   async execute({
@@ -51,8 +53,16 @@ export class BrowseProjects {
       cursor,
     });
 
+    const creatorSummaries = await indexStudentSummaries(
+      this.studentRepo,
+      searchResult.projects.map(p => p.creatorId),
+    );
+
     return {
-      projects: searchResult.projects.map(p => p.toJSON()),
+      projects: searchResult.projects.map(p => ({
+        ...p.toJSON(),
+        creator: creatorSummaries.get(p.creatorId) || null,
+      })),
       nextCursor: searchResult.nextCursor || null,
       total: searchResult.total,
       limit: clampedLimit,

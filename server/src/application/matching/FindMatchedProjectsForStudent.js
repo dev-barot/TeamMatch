@@ -3,6 +3,7 @@ import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 import { MatchingEngine } from '../../domain/matching/MatchingEngine.js';
 import { rankProjectsForStudent } from '../../domain/matching/ranker.js';
+import { indexStudentSummaries } from '../shared/studentSummary.js';
 
 export class FindMatchedProjectsForStudent {
   constructor({
@@ -65,6 +66,19 @@ export class FindMatchedProjectsForStudent {
       })
     );
 
-    return rankProjectsForStudent(student, candidatesWithContext, limit, this.matchingEngine);
+    const ranked = rankProjectsForStudent(student, candidatesWithContext, limit, this.matchingEngine);
+    const creatorSummaries = await indexStudentSummaries(
+      this.studentRepo,
+      ranked.map(({ project }) => project.creatorId),
+    );
+
+    return ranked.map(({ project, match, teamMembersCount }) => ({
+      project: {
+        ...(typeof project.toJSON === 'function' ? project.toJSON() : project),
+        creator: creatorSummaries.get(project.creatorId) || null,
+      },
+      match,
+      teamMembersCount,
+    }));
   }
 }

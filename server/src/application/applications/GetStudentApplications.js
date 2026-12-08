@@ -1,7 +1,10 @@
+import { indexStudentSummaries } from '../shared/studentSummary.js';
+
 export class GetStudentApplications {
-  constructor({ applicationRepository, projectRepository = null }) {
+  constructor({ applicationRepository, projectRepository = null, studentRepository = null }) {
     this.appRepo = applicationRepository;
     this.projectRepo = projectRepository;
+    this.studentRepo = studentRepository;
   }
 
   async execute({ studentId }) {
@@ -10,14 +13,25 @@ export class GetStudentApplications {
       return apps.map(app => app.toJSON());
     }
 
-    return Promise.all(
-      apps.map(async (app) => {
-        const project = await this.projectRepo.findById(app.projectId);
-        return {
-          ...app.toJSON(),
-          project: project ? project.toJSON() : null,
-        };
-      })
+    const projects = await Promise.all(
+      apps.map(app => this.projectRepo.findById(app.projectId)),
     );
+    const creatorSummaries = await indexStudentSummaries(
+      this.studentRepo,
+      projects.filter(Boolean).map(p => p.creatorId),
+    );
+
+    return apps.map((app, index) => {
+      const project = projects[index];
+      return {
+        ...app.toJSON(),
+        project: project
+          ? {
+              ...project.toJSON(),
+              creator: creatorSummaries.get(project.creatorId) || null,
+            }
+          : null,
+      };
+    });
   }
 }

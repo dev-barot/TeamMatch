@@ -49,6 +49,11 @@ export class FindMatchedStudentsForProject {
       limit: 100,
     });
 
-    return rankStudentsForProject(project, teamMembers, candidates, limit, this.matchingEngine);
+    return rankStudentsForProject(project, teamMembers, candidates, limit, this.matchingEngine).map(
+      ({ student, match }) => ({
+        student: typeof student.toPublicView === 'function' ? student.toPublicView() : student,
+        match,
+      }),
+    );
   }
 }
