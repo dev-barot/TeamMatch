@@ -2,19 +2,34 @@ import React, { useState, useRef, useEffect } from 'react';
 import { IsometricBuilding, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconPaperclip } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
+import { getSocket } from '../../api/socketClient.js';
 
-export function MessagesView({ currentUser: _currentUser }) {
+function formatMessageRecord(msg, currentUserId) {
+  return {
+    id: msg.id,
+    sender: msg.senderId === currentUserId ? 'me' : 'them',
+    text: msg.content ?? msg.text ?? '',
+    time: msg.createdAt
+      ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : 'Recent',
+  };
+}
+
+export function MessagesView({ currentUser, api = messagingApi, socketProvider = getSocket }) {
   const [activeConvId, setActiveConvId] = useState(null);
   const [inputText, setInputText] = useState('');
   const [conversations, setConversations] = useState([]);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   useEffect(() => {
     let ignore = false;
     async function loadConversations() {
       try {
-        const data = await messagingApi.listConversations();
-        if (!ignore && data?.conversations) {
-          const mapped = data.conversations.map((c) => {
+        const data = await api.listConversations();
+        const rawList = Array.isArray(data) ? data : (data?.conversations || []);
+        if (!ignore) {
+          const mapped = rawList.map((c) => {
             const other = c.otherParticipant || {};
             const otherName = other.name || 'Student';
             const initials = otherName
@@ -26,7 +41,7 @@ export function MessagesView({ currentUser: _currentUser }) {
             return {
               id: c.id,
               name: otherName,
-              project: c.projectTitle || 'Direct Message',
+              project: c.projectTitle || other.specialty || 'Direct Message',
               initials: initials || 'ST',
               time: c.lastMessageAt ? new Date(c.lastMessageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
               unread: false,
@@ -35,7 +50,7 @@ export function MessagesView({ currentUser: _currentUser }) {
           });
           setConversations(mapped);
           if (mapped.length > 0) {
-            setActiveConvId(mapped[0].id);
+            setActiveConvId((prev) => prev || mapped[0].id);
           }
         }
       } catch {
@@ -46,7 +61,55 @@ export function MessagesView({ currentUser: _currentUser }) {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [api]);
+
+  // Load persisted messages when active conversation changes
+  useEffect(() => {
+    if (!activeConvId) return;
+    let ignore = false;
+
+    async function loadThread() {
+      try {
+        const data = await api.listMessages(activeConvId);
+        const rawMsgs = Array.isArray(data) ? data : (data?.messages || []);
+        if (!ignore) {
+          const formatted = rawMsgs.map((m) => formatMessageRecord(m, currentUser?.id));
+          setConversations((prev) =>
+            prev.map((c) => (c.id === activeConvId ? { ...c, messages: formatted } : c))
+          );
+        }
+      } catch {
+        // ignore load failure
+      }
+    }
+
+    loadThread();
+    return () => {
+      ignore = true;
+    };
+  }, [activeConvId, api, currentUser?.id]);
+
+  // Subscribe to incoming real-time Socket.IO messages
+  useEffect(() => {
+    const socket = socketProvider ? socketProvider() : null;
+    if (!socket) return;
+
+    const handleNewMessage = (msg) => {
+      const formatted = formatMessageRecord(msg, currentUser?.id);
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== msg.conversationId) return c;
+          if (c.messages.some((m) => m.id === formatted.id)) return c;
+          return { ...c, messages: [...c.messages, formatted], time: formatted.time };
+        })
+      );
+    };
+
+    socket.on('message:new', handleNewMessage);
+    return () => {
+      socket.off('message:new', handleNewMessage);
+    };
+  }, [socketProvider, currentUser?.id]);
 
   const activeConv = conversations.find((c) => c.id === activeConvId) || conversations[0];
   const messagesEndRef = useRef(null);
@@ -55,21 +118,29 @@ export function MessagesView({ currentUser: _currentUser }) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeConv?.messages]);
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
-    if (!inputText.trim()) return;
+    const trimmed = inputText.trim();
+    if (!trimmed || !activeConv?.id || sending) return;
 
-    const newMsg = {
-      id: Date.now(),
-      sender: 'me',
-      text: inputText.trim(),
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-
-    setConversations((prev) =>
-      prev.map((c) => (c.id === activeConvId ? { ...c, messages: [...c.messages, newMsg] } : c))
-    );
-    setInputText('');
+    setSendError('');
+    setSending(true);
+    try {
+      const saved = await api.sendMessage(activeConv.id, trimmed);
+      const formatted = formatMessageRecord(saved, currentUser?.id);
+      setConversations((prev) =>
+        prev.map((c) => {
+          if (c.id !== activeConv.id) return c;
+          if (c.messages.some((m) => m.id === formatted.id)) return c;
+          return { ...c, messages: [...c.messages, formatted], time: formatted.time };
+        })
+      );
+      setInputText('');
+    } catch (err) {
+      setSendError(err.message || 'Failed to send message.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -370,6 +441,12 @@ export function MessagesView({ currentUser: _currentUser }) {
             })}
             <div ref={messagesEndRef} />
           </div>
+
+          {sendError && (
+            <div role="alert" style={{ padding: '0.5rem 1.25rem', backgroundColor: '#FEF2F2', color: '#991B1B', fontSize: '0.82rem', fontWeight: '700', borderTop: '1px solid #FECACA' }}>
+              {sendError}
+            </div>
+          )}
 
           {/* Composer Input Footer */}
           <form
