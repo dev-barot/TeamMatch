@@ -48,7 +48,10 @@ export class AdminCloseProject {
 
       if (this.notifier) {
         await this.notifier.publish({
+          recipientId: app.studentId,
           type: 'APPLICATION_REJECTED',
+          title: 'Project Closed',
+          body: `"${project.title}" was closed by an administrator.`,
           projectId: project.id,
           studentId: app.studentId,
           applicationId: app.id,

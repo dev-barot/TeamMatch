@@ -30,7 +30,10 @@ export class DecideApplication {
 
       if (this.notifier) {
         await this.notifier.publish({
+          recipientId: application.studentId,
           type: 'APPLICATION_ACCEPTED',
+          title: 'Application Accepted',
+          body: `Your application to "${project.title}" was accepted.`,
           projectId: project.id,
           studentId: application.studentId,
           applicationId: application.id,
@@ -42,7 +45,10 @@ export class DecideApplication {
 
       if (this.notifier) {
         await this.notifier.publish({
+          recipientId: application.studentId,
           type: 'APPLICATION_REJECTED',
+          title: 'Application Rejected',
+          body: `Your application to "${project.title}" was rejected.`,
           projectId: project.id,
           studentId: application.studentId,
           applicationId: application.id,

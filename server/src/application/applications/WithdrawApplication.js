@@ -33,7 +33,10 @@ export class WithdrawApplication {
 
     if (this.notifier) {
       await this.notifier.publish({
+        recipientId: project.creatorId,
         type: 'APPLICATION_WITHDRAWN',
+        title: 'Application Withdrawn',
+        body: `A student withdrew from "${project.title}".`,
         projectId: project.id,
         creatorId: project.creatorId,
         studentId,

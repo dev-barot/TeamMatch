@@ -29,7 +29,10 @@ export class RespondToInvitation {
 
       if (this.notifier) {
         await this.notifier.publish({
+          recipientId: project.creatorId,
           type: 'INVITATION_ACCEPTED',
+          title: 'Invitation Accepted',
+          body: `A student accepted your invitation to "${project.title}".`,
           projectId: project.id,
           creatorId: project.creatorId,
           studentId: application.studentId,
@@ -42,7 +45,10 @@ export class RespondToInvitation {
 
       if (this.notifier) {
         await this.notifier.publish({
+          recipientId: project.creatorId,
           type: 'INVITATION_DECLINED',
+          title: 'Invitation Declined',
+          body: `A student declined your invitation to "${project.title}".`,
           projectId: project.id,
           creatorId: project.creatorId,
           studentId: application.studentId,

@@ -73,7 +73,10 @@ export class ApplyToProject {
     // 7. Publish notification
     if (this.notifier) {
       await this.notifier.publish({
+        recipientId: project.creatorId,
         type: 'APPLICATION_SUBMITTED',
+        title: 'New Application',
+        body: `A student applied to "${project.title}".`,
         projectId,
         creatorId: project.creatorId,
         studentId,

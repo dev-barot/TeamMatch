@@ -72,7 +72,10 @@ export class InviteStudent {
     // 7. Publish notification
     if (this.notifier) {
       await this.notifier.publish({
+        recipientId: studentId,
         type: 'INVITATION_RECEIVED',
+        title: 'Project Invitation',
+        body: `You were invited to join "${project.title}".`,
         projectId,
         studentId,
         applicationId,
