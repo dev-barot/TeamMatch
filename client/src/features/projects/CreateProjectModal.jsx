@@ -19,7 +19,6 @@ export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
   const [term, setTerm] = useState('');
 
   const [skills, setSkills] = useState([]);
-  const [skillInput, setSkillInput] = useState('');
 
   const [positions, setPositions] = useState([
     { specialty: 'Backend', headcount: 1 },
@@ -29,18 +28,6 @@ export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
   const [errorMessage, setErrorMessage] = useState('');
 
   const isVerified = Boolean(currentUser?.isEmailVerified);
-
-  const handleAddSkill = () => {
-    const trimmed = skillInput.trim();
-    if (trimmed && !skills.includes(trimmed)) {
-      setSkills([...skills, trimmed]);
-      setSkillInput('');
-    }
-  };
-
-  const handleRemoveSkill = (skillToRemove) => {
-    setSkills(skills.filter(s => s !== skillToRemove));
-  };
 
   const handleAddPosition = () => {
     setPositions([...positions, { specialty: 'Frontend', headcount: 1 }]);

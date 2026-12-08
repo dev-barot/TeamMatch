@@ -13,7 +13,6 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
     bio: '',
   });
 
-  const [skillInput, setSkillInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -45,27 +44,6 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
       loadProfile();
     }
   }, [currentUser]);
-
-  const handleAddSkill = (e) => {
-    e.preventDefault();
-    const clean = skillInput.trim();
-    if (!clean) return;
-    const lower = clean.toLowerCase();
-    if (!profile.skills.includes(lower)) {
-      setProfile({
-        ...profile,
-        skills: [...profile.skills, lower],
-      });
-    }
-    setSkillInput('');
-  };
-
-  const handleRemoveSkill = (skillToRemove) => {
-    setProfile({
-      ...profile,
-      skills: profile.skills.filter((s) => s !== skillToRemove),
-    });
-  };
 
   const handleSave = async (e) => {
     e.preventDefault();

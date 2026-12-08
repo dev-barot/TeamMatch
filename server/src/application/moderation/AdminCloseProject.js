@@ -1,5 +1,5 @@
 import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
-import { UnauthorizedAdminActionError, AccountNotFoundError } from '../../domain/moderation/errors.js';
+import { UnauthorizedAdminActionError } from '../../domain/moderation/errors.js';
 import { ProjectNotFoundError } from '../../domain/projects/errors.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 
@@ -18,7 +18,7 @@ export class AdminCloseProject {
     this.notifier = notificationPublisher;
   }
 
-  async execute({ projectId, adminId, requesterAccountType }) {
+  async execute({ projectId, adminId: _adminId, requesterAccountType }) {
     // Domain-level R2 check
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
       throw new UnauthorizedAdminActionError('Only an Admin can forcibly close a Project (R2).');

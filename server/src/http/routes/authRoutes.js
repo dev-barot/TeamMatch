@@ -127,7 +127,7 @@ export function createAuthRouter({
     try {
       const result = await requestPasswordResetUseCase.execute(parse.data);
       res.status(200).json(result);
-    } catch (err) {
+    } catch {
       res.status(500).json({ error: 'Request password reset failed.' });
     }
   });

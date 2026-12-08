@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { REPORT_TARGET_TYPE } from '../../domain/moderation/Report.js';
 
 /**
  * Zod DTOs for Admin & Moderation (M6) HTTP routes.

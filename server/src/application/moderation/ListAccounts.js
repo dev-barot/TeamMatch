@@ -13,7 +13,7 @@ export class ListAccounts {
     this.studentRepo = studentRepository;
   }
 
-  async execute({ requesterId, requesterAccountType, filters = {} }) {
+  async execute({ requesterId: _requesterId, requesterAccountType, filters = {} }) {
     // Domain-level R2 check (not trusting middleware alone)
     if (requesterAccountType !== ACCOUNT_TYPES.ADMIN) {
       throw new UnauthorizedAdminActionError('Only an Admin can list all Accounts (R2).');
