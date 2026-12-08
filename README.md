@@ -8,11 +8,11 @@ TeamMatch connects **Students** looking to form project teams across campuses. *
 
 ## Key Features
 
-- **Account & Campus Trust:** Email PIN verification (Rule R5), **Campus Verified** badges for institutional domains, and structured **Student Profiles** (Skills, Specialty, Weekly Availability, Working Style).
-- **Projects & Strict Team Capacity:** Create, browse, filter, and close **Projects** with atomic **Position** headcount enforcement (Rule R3). Projects automatically transition `open ↔ filled` as seats fill or members withdraw, and closing a project rejects pending **Applications** with `project_closed`.
-- **Explainable Matching Engine:** Pluggable **Scoring Rules** with centralized **Scoring Weights** (`0–100` **Match Score**) and up to 5 human-readable **Match Reasons** (Rule R4) for both student-to-project discovery and creator-to-student recommendations.
-- **Realtime Messaging & Notifications:** One-to-one **Conversations**, **Messages**, and instant **Notifications** powered by Socket.IO.
-- **Moderation & Admin Governance:** Student-submitted **Reports** on Students or Conversations, plus an **Admin** dashboard for account verification/deactivation, project closure, report review, and pagination (Rule R2).
+- **Verified Accounts & Campus Trust:** Quick 4-digit email verification for every student, **Campus Verified** badges for recognized university domains, and structured profiles highlighting skills, specialty, weekly availability, working style, and personal bio.
+- **Project Discovery & Smart Team Formation:** Post projects with open seats, filter campus opportunities, invite recommended collaborators or review incoming applicants, and keep team capacity balanced automatically as members join or leave.
+- **Explainable AI Matching:** Ranks project matches and teammate recommendations on a `0–100` score with clear, plain-English reasons (up to 5 top insights) explaining skill overlap, missing team skill gaps, availability, and working style fit.
+- **Real-Time Messaging & Alerts:** Direct 1-on-1 conversations with teammates and project leads, paired with instant in-app notifications and click-to-open routing for messages, invitations, and application updates.
+- **Moderation & Platform Governance:** Built-in safety reporting on student accounts, projects, and conversations, backed by an admin workspace to verify or suspend accounts, close policy-violating projects, review reports, and export persisted audit logs.
 
 ---
 

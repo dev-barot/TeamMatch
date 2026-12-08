@@ -30,7 +30,7 @@ The words this product is about. If a word is not here, it will not appear in co
 | **Member** | A Student with an Accepted Application on a Project. | Confirmed member, Teammate, Team member | `server/src/domain/applications/Application.js` |
 | **Team** | All Members of one Project. | Group, Squad | `server/src/domain/projects/Team.js` |
 | **Match** | A scored pairing of one Student and one Project, with Reasons. Computed on request, never stored. | Recommendation, Suggestion, Fit | `server/src/domain/matching/MatchingEngine.js` |
-| **Match Score** | The sum of points from Scoring Rules for a Match. Soft cap ~100. | Percentage, Rating | `server/src/domain/matching/MatchingEngine.js` |
+| **Match Score** | The sum of points from Scoring Rules for a Match. Bounded strictly within 0–100. | Percentage, Rating | `server/src/domain/matching/MatchingEngine.js` |
 | **Match Reason** | One human-readable sentence + points explaining a part of a Match Score. Top 5 shown, highest points first. | Explanation, Justification, Tooltip | `server/src/domain/matching/MatchingEngine.js` |
 | **Scoring Rule** | One pluggable rule that awards points and a Reason (skill overlap, gap-fill, specialty, availability, style). | Bonus, Heuristic, Factor | `server/src/domain/matching/rules/index.js` |
 | **Scoring Weights** | The single config object holding every point value. | Constants, Magic numbers | `server/src/domain/matching/weights.js` |
@@ -39,6 +39,7 @@ The words this product is about. If a word is not here, it will not appear in co
 | **Message** | One text sent inside a Conversation (≤ 2000 chars). | DM, Chat text | `server/src/domain/messaging/Message.js` |
 | **Notification** | A short in-app notice triggered by a new Message, Application, or Application decision. | Alert, Push | `server/src/domain/messaging/Notification.js` |
 | **Report** | A Student's complaint about a Student or Conversation, queued for Admin review. | Flag, Complaint | `server/src/domain/moderation/Report.js` |
+| **Feedback** | Rating (1–5), topic category, and comment submitted by a Student for platform evaluation. | Survey, Review note | `server/src/domain/feedback/Feedback.js` |
 | **Email Verification** | Proof an Account owns its email via 4-digit PIN; required before creating Projects or applying (Rule R5). | Activation, Confirmation | `server/src/domain/identity/Account.js` (`server/src/application/identity/VerifyEmail.js`) |
 | **Campus Verified** | A Student with Email Verification on a recognized institutional domain (`.edu`, `.edu.in`, `.ac.in`, `.in`), badged publicly without blocking other PIN-verified colleges. | Institutional badge, University verified | `server/src/domain/identity/campusDomains.js` (`client/src/components/ui/VerificationBadge.jsx`) |
 

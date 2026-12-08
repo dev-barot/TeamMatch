@@ -14,19 +14,19 @@ Uses only terms from [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Every `fi
 - **Principle:** Single Responsibility Principle (SRP) & Aggregate Boundary.
 - **Where:** `server/src/domain/applications/Application.js:8` and `server/src/infrastructure/mongo/schemas/ApplicationModel.js:24`.
 - **Before:** Storing an `applicants[]` array directly inside each `Project` document.
-- **Why changed:** MongoDB cannot enforce a partial unique constraint inside an embedded array under concurrent requests, risking duplicate live Applications. Moving `Application` into its own aggregate lets the database enforce Rule R1 atomically via a partial unique index on `(projectId, studentId)` and keeps Project documents small and clean.
+- **Why changed:** MongoDB cannot enforce a partial unique constraint inside an embedded array under concurrent requests, risking duplicate live Applications. Moving `Application` into its own aggregate (`6379588`, `e509064`) lets the database enforce Rule R1 atomically via a partial unique index on `(projectId, studentId)` and keeps Project documents small and clean.
 
 ### D2 — Pluggable Scoring Rules with centralized Scoring Weights (OCP)
 - **Principle:** Open/Closed Principle (OCP).
 - **Where:** `server/src/domain/matching/MatchingEngine.js:27`, `server/src/domain/matching/weights.js:10`, and `server/src/domain/matching/rules/index.js:20`.
-- **Before:** One scoring function with nested `if` chains and hardcoded point values scattered inside branches.
-- **Why changed:** Adding, removing, or tuning a rule (for example, removing timezone matching or adjusting skill weights) used to require editing the engine itself. Isolating each rule into its own file and keeping all numbers in `weights.js` lets us plug in or remove rules without changing `MatchingEngine` — guarded by `server/test/unit/rules.test.js:17` and `server/test/unit/matching.test.js:170`.
+- **Before:** One scoring function with nested `if` chains and hardcoded point values scattered inside branches (and early unbounded `+15` per skill gap math).
+- **Why changed:** Adding, removing, or tuning a rule (for example, removing timezone matching or scaling skill-gap and availability weights in `08e9e4c` / `e4a5b9b`) used to require editing the engine itself. Isolating each rule into its own file and keeping all numbers in `weights.js` lets us plug in or remove rules without changing `MatchingEngine` — guarded by `server/test/unit/rules.test.js:17` and `server/test/unit/matching.test.js:170`.
 
 ### D3 — Domain and Use Cases depend only on Ports / Seams (DIP)
 - **Principle:** Dependency Inversion Principle (DIP) & Testability Object Seams.
 - **Where:** `server/src/ports/PasswordHasher.js:5`, `server/src/application/identity/LogIn.js:4`, `server/src/ports/RealtimePublisher.js:5`, and `server/src/infrastructure/socket/SocketGateway.js:11`.
-- **Before:** Business logic imported `bcrypt`, `jsonwebtoken`, `nodemailer`, or `socket.io` directly.
-- **Why changed:** Direct infrastructure imports forced tests to hit real databases, networks, or clocks. Defining ports (`StudentRepository`, `Mailer`, `PasswordHasher`, `RealtimePublisher`, `Clock`) and passing fakes/stubs via constructors lets core rules run fast and deterministically with zero external servers.
+- **Before:** Business logic imported `bcrypt`, `jsonwebtoken`, `nodemailer`, or `socket.io` directly, and `app.js` / `AdminDashboard.jsx` wired dependencies inline.
+- **Why changed:** Direct infrastructure imports forced tests to hit real databases, networks, or clocks. Defining ports (`StudentRepository`, `Mailer`, `PasswordHasher`, `RealtimePublisher`, `Clock`), extracting composition wiring (`f7aaab6`, `6b04988`), and passing fakes/stubs via constructors lets core rules run fast and deterministically with zero external servers.
 
 ## Boundary
 Core business logic (`server/src/domain/` and `server/src/application/`) stops at `server/src/ports/`. Everything outside — Express routes (`server/src/http/`), MongoDB/Mongoose, Socket.IO, SMTP/Brevo email, `bcrypt`, and JWT — lives in `infrastructure/` or `http/`.
@@ -35,7 +35,7 @@ Core business logic (`server/src/domain/` and `server/src/application/`) stops a
 
 ## AI use
 - **Tools & Usage:** Used Antigravity AI to scaffold the clean-architecture skeleton, implement rule tests and boundary checks, build the React dashboard views and standardized `SkillSelector`, audit code smells and test gaps (Phase 0), and check documentation line citations.
-- **Rejected AI suggestions (tracked in [docs/AI-LOG.md](docs/AI-LOG.md)):**
+- **Rejected AI suggestions (tracked in [docs/AI-LOG.md](docs/AI-LOG.md) and [docs/REJECTED-DECISIONS-AND-EVOLUTION.md](docs/REJECTED-DECISIONS-AND-EVOLUTION.md)):**
   - Rejected embedding `applicants[]` inside Project (kept separate `Application` aggregate for R1 safety).
   - Rejected refactoring large UI files (`App.jsx`, `AdminDashboard.jsx`) before building a Phase 0 test safety net.
   - Rejected module-level test monkeypatching (`vi.mock` / patching global `fetch`) and TCP socket tests inside `npm run test:unit`; chose explicit Object Seams and socket-free unit/usecase runs instead.
