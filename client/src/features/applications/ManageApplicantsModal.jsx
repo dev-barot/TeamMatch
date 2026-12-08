@@ -25,26 +25,37 @@ export function ManageApplicantsModal({
   const [reportTarget, setReportTarget] = useState(null);
   const [rejectingRemaining, setRejectingRemaining] = useState(false);
 
+  const isAcceptedApp = (app) => String(app?.status || '').toLowerCase() === 'accepted';
+  const isPendingApp = (app) => String(app?.status || '').toLowerCase() === 'pending';
+  const isInvitedOrigin = (app) =>
+    String(app?.origin || (app?.initiatedBy === 'creator' ? 'invited' : 'applied')).toLowerCase() === 'invited';
+
+  const computedPositions = (project?.positions || []).map((pos) => {
+    const headcount = pos.headcount || 1;
+    const acceptedInList = applications.filter(
+      (a) => isAcceptedApp(a) && a.specialty === pos.specialty,
+    ).length;
+    const baseFilled = pos.filledCount !== undefined
+      ? pos.filledCount
+      : pos.remaining !== undefined
+        ? Math.max(0, headcount - pos.remaining)
+        : 0;
+    const filledCount = Math.max(baseFilled, acceptedInList);
+    const remaining = Math.max(0, headcount - filledCount);
+    return { ...pos, headcount, filledCount, remaining };
+  });
+
   const filledPositionSpecialties = new Set(
-    (project?.positions || [])
-      .filter((pos) => {
-        const acceptedInList = applications.filter((a) => a.status === 'Accepted' && a.specialty === pos.specialty).length;
-        const filled = Math.max(pos.filledCount || 0, acceptedInList);
-        return filled >= (pos.headcount || 1);
-      })
-      .map((pos) => pos.specialty),
+    computedPositions.filter((pos) => pos.remaining === 0).map((pos) => pos.specialty),
   );
 
-  const acceptedMembers = applications.filter((a) => a.status === 'Accepted');
+  const acceptedMembers = applications.filter(isAcceptedApp);
 
   const pendingForFilledPositions = applications.filter(
-    (a) => a.status === 'Pending' && filledPositionSpecialties.has(a.specialty),
+    (a) => isPendingApp(a) && !isInvitedOrigin(a) && filledPositionSpecialties.has(a.specialty),
   );
 
-  const openPositions = (project?.positions || []).filter((pos) => {
-    const remaining = pos.remaining !== undefined ? pos.remaining : (pos.headcount || 0) - (pos.filledCount || 0);
-    return remaining > 0;
-  });
+  const openPositions = computedPositions.filter((pos) => pos.remaining > 0);
 
   const fetchApplicants = useCallback(async () => {
     if (!project?.id) return;
@@ -269,7 +280,7 @@ export function ManageApplicantsModal({
 
         {/* Positions Fill Overview */}
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
-          {project?.positions?.map((pos) => (
+          {computedPositions.map((pos) => (
             <span
               key={pos.specialty}
               className="geo-tag"
@@ -458,7 +469,20 @@ export function ManageApplicantsModal({
                       <span>Report</span>
                     </button>
 
-                    {app.status === 'Pending' && (
+                    {isPendingApp(app) && isInvitedOrigin(app) && (
+                      <span
+                        className="geo-tag"
+                        style={{
+                          background: '#FFFBEB',
+                          borderColor: '#FDE68A',
+                          color: '#B45309',
+                        }}
+                      >
+                        Awaiting Invite Response
+                      </span>
+                    )}
+
+                    {isPendingApp(app) && !isInvitedOrigin(app) && (
                       <>
                         <button
                           onClick={() => handleDecision(app.id, 'reject')}

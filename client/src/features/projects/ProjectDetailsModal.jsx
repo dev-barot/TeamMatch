@@ -14,9 +14,12 @@ export function ProjectDetailsModal({
   onOpenApply,
   onOpenManageApplicants,
   onMessageCreator,
+  applicationService = applicationApi,
+  projectService = projectApi,
 }) {
   const [closing, setClosing] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [responding, setResponding] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
   const [existingApp, setExistingApp] = useState(null);
@@ -30,7 +33,7 @@ export function ProjectDetailsModal({
         return;
       }
       try {
-        const res = await applicationApi.getProjectApplications(project.id, { status: 'Accepted' });
+        const res = await applicationService.getProjectApplications(project.id, { status: 'Accepted' });
         if (!ignore) setTeamMembers(res?.applications || []);
       } catch {
         if (!ignore) setTeamMembers([]);
@@ -40,7 +43,7 @@ export function ProjectDetailsModal({
     return () => {
       ignore = true;
     };
-  }, [project?.id, project?.creatorId, currentUser?.id]);
+  }, [project?.id, project?.creatorId, currentUser?.id, applicationService]);
 
   useEffect(() => {
     let ignore = false;
@@ -50,12 +53,21 @@ export function ProjectDetailsModal({
         return;
       }
       try {
-        const res = await applicationApi.getMyApplications();
+        const res = await applicationService.getMyApplications();
         if (ignore) return;
-        const active = (res?.applications || []).find(
-          (a) => a.projectId === project.id && (a.status === 'Pending' || a.status === 'Accepted'),
+        const active = (res?.applications || []).find((a) => {
+          const s = String(a.status || '').toLowerCase();
+          return a.projectId === project.id && (s === 'pending' || s === 'accepted');
+        });
+        setExistingApp(
+          active
+            ? {
+                id: active.id,
+                status: active.status,
+                origin: active.origin || (active.initiatedBy === 'creator' ? 'invited' : 'applied'),
+              }
+            : null,
         );
-        setExistingApp(active ? { id: active.id, status: active.status } : null);
       } catch {
         if (!ignore) setExistingApp(null);
       }
@@ -64,16 +76,19 @@ export function ProjectDetailsModal({
     return () => {
       ignore = true;
     };
-  }, [project?.id, project?.creatorId, currentUser?.id]);
+  }, [project?.id, project?.creatorId, currentUser?.id, applicationService]);
 
   if (!project) return null;
 
   const isCreator = currentUser && project.creatorId === currentUser.id;
   const isClosed = project.status === 'closed';
+  const appStatusNorm = String(existingApp?.status || '').toLowerCase();
+  const isInvitedPending =
+    appStatusNorm === 'pending' && String(existingApp?.origin || '').toLowerCase() === 'invited';
 
   const handleWithdraw = async () => {
     if (!existingApp?.id) return;
-    const isAccepted = existingApp.status === 'Accepted';
+    const isAccepted = appStatusNorm === 'accepted';
     const confirmMsg = isAccepted
       ? 'Leave this team? Your seat will reopen for other applicants.'
       : 'Withdraw your application from this project?';
@@ -82,13 +97,34 @@ export function ProjectDetailsModal({
     setWithdrawing(true);
     setErrorMessage('');
     try {
-      await applicationApi.withdrawApplication(existingApp.id);
+      const res = await applicationService.withdrawApplication(existingApp.id);
       setExistingApp(null);
-      if (onProjectUpdated) onProjectUpdated(project);
+      const updatedProject = res?.project ? { ...project, ...res.project } : project;
+      if (onProjectUpdated) onProjectUpdated(updatedProject);
     } catch (err) {
       setErrorMessage(err.message || 'Failed to withdraw.');
     } finally {
       setWithdrawing(false);
+    }
+  };
+
+  const handleRespondInvitation = async (decision) => {
+    if (!existingApp?.id) return;
+    setResponding(true);
+    setErrorMessage('');
+    try {
+      const res = await applicationService.respondToInvitation(existingApp.id, decision);
+      if (decision === 'accept') {
+        setExistingApp((prev) => (prev ? { ...prev, status: 'Accepted' } : null));
+      } else {
+        setExistingApp(null);
+      }
+      const updatedProject = res?.project ? { ...project, ...res.project } : project;
+      if (onProjectUpdated) onProjectUpdated(updatedProject);
+    } catch (err) {
+      setErrorMessage(err.message || `Failed to ${decision === 'accept' ? 'accept' : 'decline'} invitation.`);
+    } finally {
+      setResponding(false);
     }
   };
 
@@ -100,8 +136,8 @@ export function ProjectDetailsModal({
     setClosing(true);
     setErrorMessage('');
     try {
-      const updated = await projectApi.closeProject(project.id);
-      onProjectUpdated(updated);
+      const updated = await projectService.closeProject(project.id);
+      if (onProjectUpdated) onProjectUpdated(updated ? { ...project, ...updated } : project);
     } catch (err) {
       setErrorMessage(err.message || 'Failed to close project.');
     } finally {
@@ -430,7 +466,11 @@ export function ProjectDetailsModal({
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ fontSize: '0.85rem', color: '#475569' }}>
-                {isClosed ? 'This project is closed.' : 'Ready to collaborate? Apply for an open position.'}
+                {isClosed
+                  ? 'This project is closed.'
+                  : isInvitedPending
+                    ? 'You have been invited to join this team.'
+                    : 'Ready to collaborate? Apply for an open position.'}
               </div>
               <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                 {currentUser && project.creatorId && (
@@ -476,7 +516,7 @@ export function ProjectDetailsModal({
                     </button>
                   </>
                 )}
-                {existingApp?.status === 'Accepted' ? (
+                {appStatusNorm === 'accepted' ? (
                   <>
                     <span
                       style={{
@@ -509,7 +549,53 @@ export function ProjectDetailsModal({
                       {withdrawing ? 'Leaving...' : 'Leave Team'}
                     </button>
                   </>
-                ) : existingApp?.status === 'Pending' ? (
+                ) : isInvitedPending ? (
+                  <>
+                    <span
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#FFFBEB',
+                        border: '1px solid #FDE68A',
+                        color: '#B45309',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    >
+                      Invited
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRespondInvitation('accept')}
+                      disabled={responding}
+                      className="btn-primary"
+                      style={{
+                        padding: '0.65rem 1.1rem',
+                        fontSize: '0.85rem',
+                        cursor: responding ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {responding ? 'Responding...' : 'Accept Invite'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRespondInvitation('reject')}
+                      disabled={responding}
+                      style={{
+                        padding: '0.65rem 1rem',
+                        fontSize: '0.85rem',
+                        fontWeight: '700',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#DC2626',
+                        borderRadius: 'var(--radius-md)',
+                        cursor: responding ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      Decline Invite
+                    </button>
+                  </>
+                ) : appStatusNorm === 'pending' ? (
                   <>
                     <span
                       style={{

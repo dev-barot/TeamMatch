@@ -12,6 +12,7 @@ export function MyProjectsView({
   onSelectProject,
   onOpenManageApplicants,
   onNavigateTab,
+  onApplicationChanged = null,
   refreshTrigger = 0,
   projectService = projectApi,
   applicationService = applicationApi,
@@ -66,6 +67,7 @@ export function MyProjectsView({
     try {
       await applicationService.withdrawApplication(applicationId);
       await loadData();
+      if (onApplicationChanged) onApplicationChanged();
     } finally {
       setWithdrawingId(null);
     }

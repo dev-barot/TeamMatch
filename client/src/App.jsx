@@ -206,6 +206,7 @@ export function App({
           onOpenAdmin={() => setAdminPortalOpen(true)}
           navigationRequest={dashboardNavRequest}
           galleryRefreshKey={galleryRefreshKey}
+          onDataChanged={() => setGalleryRefreshKey((k) => k + 1)}
           dashboardPin={dashboardPin}
           setDashboardPin={setDashboardPin}
           handleVerifyDashboardPin={handleVerifyDashboardPin}

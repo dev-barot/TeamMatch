@@ -41,6 +41,7 @@ export function DashboardShell({
   notificationApi = messagingApi,
   socketChangeSubscribe = onSocketChange,
   galleryRefreshKey,
+  onDataChanged = null,
   // PIN Verification props
   dashboardPin,
   setDashboardPin,
@@ -956,11 +957,18 @@ export function DashboardShell({
               onSelectProject={onSelectProject}
               onOpenManageApplicants={onOpenManageApplicants}
               onNavigateTab={(tab) => setActiveTab(tab)}
+              onApplicationChanged={onDataChanged}
               refreshTrigger={galleryRefreshKey}
             />
           )}
 
-          {activeTab === 'applications' && <ApplicationsView onSelectProject={onSelectProject} />}
+          {activeTab === 'applications' && (
+            <ApplicationsView
+              onSelectProject={onSelectProject}
+              onApplicationChanged={onDataChanged}
+              refreshTrigger={galleryRefreshKey}
+            />
+          )}
 
           {activeTab === 'messages' && (
             <MessagesView

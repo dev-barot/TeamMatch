@@ -5,7 +5,12 @@ import { applicationApi } from '../../api/applicationApi.js';
 import { SPECIALTIES } from '../../constants/projectOptions.js';
 import { usePagination, PaginationBar } from '../../components/ui/PaginationBar.jsx';
 
-export function ApplicationsView({ api = applicationApi, onSelectProject = null } = {}) {
+export function ApplicationsView({
+  api = applicationApi,
+  onSelectProject = null,
+  onApplicationChanged = null,
+  refreshTrigger = 0,
+} = {}) {
   const [activeTab, setActiveTab] = useState('sent'); // 'sent' | 'invited' | 'accepted' | 'declined'
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
@@ -51,7 +56,7 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
     return () => {
       ignore = true;
     };
-  }, [api]);
+  }, [api, refreshTrigger]);
 
   const counts = {
     sent: applications.filter((a) => a.status === 'Sent').length,
@@ -69,6 +74,7 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: decision === 'accept' ? 'Accepted' : 'Declined' } : app))
       );
+      if (onApplicationChanged) onApplicationChanged();
     } catch (err) {
       setActionError(err.message || 'Failed to respond to invitation.');
     } finally {
@@ -85,7 +91,10 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
     setDecidingId(id);
     try {
       await api.withdrawApplication(id);
-      setApplications((prev) => prev.filter((app) => app.id !== id));
+      setApplications((prev) =>
+        prev.map((app) => (app.id === id ? { ...app, status: 'Declined' } : app))
+      );
+      if (onApplicationChanged) onApplicationChanged();
     } catch (err) {
       setActionError(err.message || 'Failed to withdraw.');
     } finally {
@@ -120,7 +129,7 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
     pagedItems: pagedApps,
     setPage,
     setPageSize,
-  } = usePagination(filteredApps, 10);
+  } = usePagination(filteredApps, 10, `${activeTab}|${searchQuery}|${roleFilter}|${sortOrder}`);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', width: '100%' }}>

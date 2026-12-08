@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { ApplicationsView } from '../features/dashboard/ApplicationsView.jsx';
 import { MessagesView } from '../features/dashboard/MessagesView.jsx';
+import { ProjectDetailsModal } from '../features/projects/ProjectDetailsModal.jsx';
 
 describe('ApplicationsView — Persisted Invitation Decisions', () => {
   it('calls backend respondToInvitation and moves accepted invitation into Accepted', async () => {
@@ -108,6 +109,148 @@ describe('ApplicationsView — Persisted Invitation Decisions', () => {
     fireEvent.click(screen.getByText('Accepted').closest('div[style]'));
     expect(screen.getByText('Joined Core App')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '...' })).not.toBeInTheDocument();
+  });
+
+  it('moves withdrawn application to Declined locally and notifies parent refresh callback', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const onApplicationChanged = vi.fn();
+    const stubApi = {
+      getMyApplications: vi.fn().mockResolvedValue({
+        applications: [
+          {
+            id: 'app-w1',
+            origin: 'applied',
+            status: 'Pending',
+            specialty: 'Backend',
+            project: { id: 'p-w1', title: 'Withdrawable Project', requiredSkills: ['node.js'] },
+          },
+        ],
+      }),
+      withdrawApplication: vi.fn().mockResolvedValue({ application: { id: 'app-w1', status: 'Withdrawn' } }),
+    };
+
+    render(<ApplicationsView api={stubApi} onApplicationChanged={onApplicationChanged} />);
+    await waitFor(() => expect(screen.getByText('Withdrawable Project')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdraw' }));
+
+    await waitFor(() => expect(stubApi.withdrawApplication).toHaveBeenCalledWith('app-w1'));
+    expect(onApplicationChanged).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('Declined').closest('div[style]'));
+    expect(screen.getByText('Withdrawable Project')).toBeInTheDocument();
+    confirmSpy.mockRestore();
+  });
+});
+
+describe('ProjectDetailsModal — Invitation Response & Updated Project Sync', () => {
+  it('shows Accept/Decline Invite for pending invitations instead of Already Applied and forwards updated project', async () => {
+    const initialProject = {
+      id: 'proj-inv-modal',
+      title: 'AI Security Sandbox',
+      description: 'Security testing suite.',
+      status: 'open',
+      creatorId: 'creator-1',
+      creator: { id: 'creator-1', name: 'Alice Creator' },
+      positions: [{ specialty: 'Backend', headcount: 1, filledCount: 0 }],
+      requiredSkills: ['python'],
+    };
+    const updatedFromServer = {
+      id: 'proj-inv-modal',
+      status: 'filled',
+      positions: [{ specialty: 'Backend', headcount: 1, filledCount: 1 }],
+    };
+    const onProjectUpdated = vi.fn();
+    const applicationService = {
+      getMyApplications: vi.fn().mockResolvedValue({
+        applications: [
+          { id: 'app-inv-modal', projectId: 'proj-inv-modal', origin: 'invited', status: 'Pending', specialty: 'Backend' },
+        ],
+      }),
+      respondToInvitation: vi.fn().mockResolvedValue({
+        application: { id: 'app-inv-modal', status: 'Accepted' },
+        project: updatedFromServer,
+      }),
+      withdrawApplication: vi.fn(),
+    };
+
+    render(
+      <ProjectDetailsModal
+        project={initialProject}
+        currentUser={{ id: 'stu-inv-1' }}
+        onClose={vi.fn()}
+        onProjectUpdated={onProjectUpdated}
+        applicationService={applicationService}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Accept Invite' })).toBeInTheDocument());
+    expect(screen.queryByText(/Already Applied/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Withdraw Application/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept Invite' }));
+
+    await waitFor(() => {
+      expect(applicationService.respondToInvitation).toHaveBeenCalledWith('app-inv-modal', 'accept');
+    });
+    expect(onProjectUpdated).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'proj-inv-modal',
+      status: 'filled',
+      creator: initialProject.creator,
+      positions: updatedFromServer.positions,
+    }));
+  });
+
+  it('forwards updated project returned by withdrawApplication when leaving a team', async () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const initialProject = {
+      id: 'proj-leave-modal',
+      title: 'Compiler Lab',
+      description: 'JIT compiler project.',
+      status: 'filled',
+      creatorId: 'creator-2',
+      creator: { id: 'creator-2', name: 'Bob Creator' },
+      positions: [{ specialty: 'Systems', headcount: 1, filledCount: 1 }],
+      requiredSkills: ['rust'],
+    };
+    const reopenedFromServer = {
+      id: 'proj-leave-modal',
+      status: 'open',
+      positions: [{ specialty: 'Systems', headcount: 1, filledCount: 0 }],
+    };
+    const onProjectUpdated = vi.fn();
+    const applicationService = {
+      getMyApplications: vi.fn().mockResolvedValue({
+        applications: [
+          { id: 'app-acc-modal', projectId: 'proj-leave-modal', origin: 'applied', status: 'Accepted', specialty: 'Systems' },
+        ],
+      }),
+      withdrawApplication: vi.fn().mockResolvedValue({
+        application: { id: 'app-acc-modal', status: 'Withdrawn' },
+        project: reopenedFromServer,
+      }),
+    };
+
+    render(
+      <ProjectDetailsModal
+        project={initialProject}
+        currentUser={{ id: 'stu-leave-1' }}
+        onClose={vi.fn()}
+        onProjectUpdated={onProjectUpdated}
+        applicationService={applicationService}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Leave Team' })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Leave Team' }));
+
+    await waitFor(() => expect(applicationService.withdrawApplication).toHaveBeenCalledWith('app-acc-modal'));
+    expect(onProjectUpdated).toHaveBeenCalledWith(expect.objectContaining({
+      id: 'proj-leave-modal',
+      status: 'open',
+      positions: reopenedFromServer.positions,
+    }));
+    confirmSpy.mockRestore();
   });
 });
 
