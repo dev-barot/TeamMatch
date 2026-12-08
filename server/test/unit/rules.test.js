@@ -73,17 +73,30 @@ describe('Domain: Scoring Rules Isolation & Weights Cleanliness', () => {
   describe('fillsSkillGap Rule', () => {
     const project = { requiredSkills: ['React', 'Docker', 'Kubernetes'] };
 
-    it('returns points and reason for skills missing across existing team members', () => {
+    it('returns proportional points and reason for skills missing across existing team members', () => {
       const teamMembers = [
         { profile: { skills: ['React'] } },
       ];
-      // Team only has React; Docker and Kubernetes are gaps
+      // Team only has React; Docker and Kubernetes are 2 gaps -> filling 1/2 gives round(15 * 0.5) = 8
       const student = { profile: { skills: ['Docker', 'AWS'] } };
       const result = fillsSkillGap.evaluate(student, project, teamMembers);
 
       expect(result).not.toBeNull();
-      expect(result.points).toBe(SCORING_WEIGHTS.FILLS_SKILL_GAP);
+      expect(result.points).toBe(Math.round(SCORING_WEIGHTS.FILLS_SKILL_GAP * 0.5));
       expect(result.reason).toBe('Fills skill gap: Docker');
+    });
+
+    it('awards maximum 15 points when candidate covers all missing team skill gaps even on large stacks', () => {
+      const largeProject = {
+        requiredSkills: ['Node.js', 'Express.js', 'Django', 'FastAPI', 'Python', 'MongoDB'],
+      };
+      const student = {
+        profile: { skills: ['Node.js', 'Express.js', 'Django', 'FastAPI', 'Python', 'MongoDB'] },
+      };
+      const result = fillsSkillGap.evaluate(student, largeProject, []);
+
+      expect(result).not.toBeNull();
+      expect(result.points).toBe(SCORING_WEIGHTS.FILLS_SKILL_GAP);
     });
 
     it('returns null if existing team already covers all required skills', () => {

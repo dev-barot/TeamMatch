@@ -2,7 +2,8 @@ import { SCORING_WEIGHTS } from '../weights.js';
 
 /**
  * Scoring Rule: Fills Skill Gap
- * +15 points per missing project required skill that existing accepted Members lack.
+ * 0 to 15 points proportional to how many missing project skills (gaps across
+ * existing accepted Members) the candidate covers, keeping total match scores <= 100.
  * Rule R4: Skill Gaps are judged only against Members, never Applicants.
  * Reason text example: "Fills skill gap: Docker"
  */
@@ -45,7 +46,12 @@ export const fillsSkillGap = {
       return null;
     }
 
-    const points = filledGaps.length * SCORING_WEIGHTS.FILLS_SKILL_GAP;
+    const ratio = filledGaps.length / skillGaps.length;
+    const points = Math.round(SCORING_WEIGHTS.FILLS_SKILL_GAP * ratio);
+
+    if (points <= 0) {
+      return null;
+    }
 
     return {
       points,
