@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export const PAGE_SIZE_OPTIONS = [5, 10, 15];
 
 /**
  * Shared client-side pagination hook (default 10 records, auto-clamped page).
+ * Resets to page 1 when optional resetKey changes (e.g. search/filter/tab switches).
  */
-export function usePagination(items = [], defaultPageSize = 10) {
+export function usePagination(items = [], defaultPageSize = 10, resetKey) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  const prevResetKeyRef = useRef(resetKey);
+
+  useEffect(() => {
+    if (prevResetKeyRef.current !== resetKey) {
+      prevResetKeyRef.current = resetKey;
+      setPage(1);
+    }
+  }, [resetKey]);
 
   const totalItems = items.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));

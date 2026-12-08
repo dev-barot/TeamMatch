@@ -17,7 +17,11 @@ export function AdminAccountsTab({
   onReactivateStudent,
   actionLoadingId = null,
 }) {
-  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(accounts, 10);
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(
+    accounts,
+    10,
+    `${search}|${statusFilter}|${typeFilter}`,
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

@@ -429,4 +429,37 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
     expect(screen.getByText('Explore Project 12')).toBeInTheDocument();
   });
+
+  it('resets pagination to page 1 when search filter changes', async () => {
+    const manyProjects = Array.from({ length: 15 }, (_, idx) => ({
+      id: `proj-r-${idx + 1}`,
+      title: `Filterable Project ${idx + 1}`,
+      description: 'Campus project.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      creatorId: 'other-1',
+      requiredSkills: ['react'],
+      positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
+    }));
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: manyProjects }) }}
+        matchingService={{ getMatchedProjects: async () => ({ matches: [] }) }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Filterable Project 1')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+
+    const searchInput = screen.getByPlaceholderText(/Search projects/i);
+    fireEvent.change(searchInput, { target: { value: 'Filterable Project 1' } });
+
+    await waitFor(() => expect(screen.getByText('Page 1 of 1')).toBeInTheDocument());
+    expect(screen.getByText('Filterable Project 1')).toBeInTheDocument();
+  });
 });

@@ -3,7 +3,11 @@ import { IconCheck } from '../../../components/ui/Icons.jsx';
 import { useAdminPagination, AdminPagination } from './AdminPagination.jsx';
 
 export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, onReviewReport, actionLoadingId = null }) {
-  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(reports, 10);
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(
+    reports,
+    10,
+    reportFilter,
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

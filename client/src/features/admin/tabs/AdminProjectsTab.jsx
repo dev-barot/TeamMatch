@@ -15,7 +15,11 @@ export function AdminProjectsTab({
   onInspectProject,
   onRequestForceClose,
 }) {
-  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(projects, 10);
+  const { page, pageSize, totalPages, totalItems, pagedItems, setPage, setPageSize } = useAdminPagination(
+    projects,
+    10,
+    `${search}|${categoryFilter}|${statusFilter}`,
+  );
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>

@@ -147,7 +147,11 @@ export function ExploreView({
     pagedItems: pagedProjects,
     setPage,
     setPageSize,
-  } = usePagination(filteredProjects, 10);
+  } = usePagination(
+    filteredProjects,
+    10,
+    `${tabMode}|${searchQuery}|${selectedSpecialty}|${selectedWorkload}|${selectedCategory}`,
+  );
 
   const topMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
   const topMatchScore = topMatch?.match?.totalScore ?? topMatch?.match?.score ?? 0;
