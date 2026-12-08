@@ -219,6 +219,7 @@ export function createApp(customDeps = {}) {
 
   const getStudentApplicationsUseCase = new GetStudentApplications({
     applicationRepository: applicationRepo,
+    projectRepository: projectRepo,
   });
 
   // Application use cases: Matching Engine (M4)

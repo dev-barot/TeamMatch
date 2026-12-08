@@ -55,8 +55,9 @@ export function OverviewView({
           setApplications(appRes.value.applications);
         }
 
-        if (convRes.status === 'fulfilled' && convRes.value?.conversations) {
-          setConversations(convRes.value.conversations);
+        if (convRes.status === 'fulfilled' && convRes.value) {
+          const convList = Array.isArray(convRes.value) ? convRes.value : (convRes.value.conversations || []);
+          setConversations(convList);
         }
 
         if (projRes.status === 'fulfilled' && projRes.value?.projects) {
@@ -97,8 +98,8 @@ export function OverviewView({
   }, [currentUser]);
 
   const strongMatchesCount = matches.filter((m) => m.score >= 70).length;
-  const applicationsCount = applications.filter((a) => a.initiatedBy === 'student').length;
-  const invitationsCount = applications.filter((a) => a.initiatedBy === 'creator').length;
+  const applicationsCount = applications.filter((a) => a.origin === 'applied' || a.initiatedBy === 'student').length;
+  const invitationsCount = applications.filter((a) => a.origin === 'invited' || a.initiatedBy === 'creator').length;
   const acceptedCount = applications.filter((a) => a.status === 'accepted').length;
   const newMessagesCount = conversations.filter((c) => c.unread).length;
 

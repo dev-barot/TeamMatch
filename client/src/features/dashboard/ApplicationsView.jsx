@@ -3,7 +3,7 @@ import { IsometricBuilding, CardCornerBrackets } from './ArchitecturalGraphics.j
 import { IconSearch, IconSpark, IconCode, IconUsers } from '../../components/ui/Icons.jsx';
 import { applicationApi } from '../../api/applicationApi.js';
 
-export function ApplicationsView() {
+export function ApplicationsView({ api = applicationApi } = {}) {
   const [activeTab, setActiveTab] = useState('sent'); // 'sent' | 'invited' | 'accepted' | 'declined'
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
@@ -11,22 +11,33 @@ export function ApplicationsView() {
 
   // Live applications loaded from API
   const [applications, setApplications] = useState([]);
+  const [actionError, setActionError] = useState('');
+  const [decidingId, setDecidingId] = useState(null);
 
   useEffect(() => {
     let ignore = false;
     async function loadApps() {
       try {
-        const data = await applicationApi.getMyApplications();
+        const data = await api.getMyApplications();
         if (!ignore && data?.applications) {
-          const mapped = data.applications.map((app) => ({
-            id: app.id,
-            title: app.project?.title || 'Project Application',
-            role: app.specialty || 'General',
-            time: app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'Recent',
-            tags: app.project?.requiredSkills || [],
-            status: app.status === 'accepted' ? 'Accepted' : app.status === 'rejected' ? 'Declined' : app.initiatedBy === 'creator' ? 'Invited' : 'Sent',
-            iconType: 'code',
-          }));
+          const mapped = data.applications.map((app) => {
+            const isInvite = app.origin === 'invited' || app.initiatedBy === 'creator';
+            let displayStatus = 'Sent';
+            if (app.status === 'accepted') displayStatus = 'Accepted';
+            else if (app.status === 'rejected') displayStatus = 'Declined';
+            else if (app.status === 'withdrawn') displayStatus = 'Declined';
+            else if (isInvite) displayStatus = 'Invited';
+
+            return {
+              id: app.id,
+              title: app.project?.title || 'Project Application',
+              role: app.specialty || 'General',
+              time: app.createdAt ? new Date(app.createdAt).toLocaleDateString() : 'Recent',
+              tags: app.project?.requiredSkills || [],
+              status: displayStatus,
+              iconType: 'code',
+            };
+          });
           setApplications(mapped);
         }
       } catch {
@@ -37,7 +48,7 @@ export function ApplicationsView() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [api]);
 
   const counts = {
     sent: applications.filter((a) => a.status === 'Sent').length,
@@ -46,10 +57,20 @@ export function ApplicationsView() {
     declined: applications.filter((a) => a.status === 'Declined').length,
   };
 
-  const handleDecision = (id, decision) => {
-    setApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: decision === 'accept' ? 'Accepted' : 'Declined' } : app))
-    );
+  const handleDecision = async (id, decision) => {
+    setActionError('');
+    setDecidingId(id);
+    const apiDecision = decision === 'accept' ? 'accept' : 'reject';
+    try {
+      await api.respondToInvitation(id, apiDecision);
+      setApplications((prev) =>
+        prev.map((app) => (app.id === id ? { ...app, status: decision === 'accept' ? 'Accepted' : 'Declined' } : app))
+      );
+    } catch (err) {
+      setActionError(err.message || 'Failed to respond to invitation.');
+    } finally {
+      setDecidingId(null);
+    }
   };
 
   const filteredApps = applications.filter((app) => {
@@ -380,6 +401,22 @@ export function ApplicationsView() {
         </select>
       </div>
 
+      {actionError && (
+        <div
+          role="alert"
+          style={{
+            padding: '0.75rem 1rem',
+            backgroundColor: '#FEF2F2',
+            border: '1.5px solid #DC2626',
+            color: '#991B1B',
+            fontWeight: '700',
+            fontSize: '0.86rem',
+          }}
+        >
+          {actionError}
+        </div>
+      )}
+
       {/* Applications List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         {filteredApps.length === 0 ? (
@@ -524,6 +561,7 @@ export function ApplicationsView() {
                     </span>
                     <button
                       onClick={() => handleDecision(app.id, 'accept')}
+                      disabled={decidingId === app.id}
                       type="button"
                       style={{
                         backgroundColor: '#1F4FE0',
@@ -540,6 +578,7 @@ export function ApplicationsView() {
                     </button>
                     <button
                       onClick={() => handleDecision(app.id, 'decline')}
+                      disabled={decidingId === app.id}
                       type="button"
                       style={{
                         backgroundColor: '#FFFFFF',
