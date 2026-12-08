@@ -2,11 +2,11 @@
 Uses only terms from [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Every `file:line` below is verified by `npm run check:docs`.
 
 ## Five rules the product enforces
-1. **R1 — One live Application.** A Student has at most one Pending or Accepted Application per Project. They may apply again only after a Rejection, and that creates a new Application.
-2. **R2 — Only the owner acts.** A Student edits only their own Profile; only a Project's Creator can edit it, close it, invite, accept, or reject Applicants; only an Admin can reach admin routes.
-3. **R3 — Positions never overfill.** Accepted Members in a Position never exceed its headcount. A Project becomes Filled when every Position is full and reopens to Open when a Member withdraws. Closing a Project rejects all Pending Applications with reason `project_closed`.
+1. **R1 — One live Application.** A Student has at most one Pending or Accepted Application per Project. They may apply again only after a Rejection or Withdrawal, and that creates a new Application.
+2. **R2 — Only the owner acts.** A Student edits only their own Profile; only a Project's Creator can edit it, close it, invite Applicants, or decide on Applications (`applied`); only an invited Student can respond to an Invitation (`invited`); only an Admin can reach admin routes.
+3. **R3 — Positions never overfill.** Accepted Members in a Position never exceed its headcount. A Project becomes Filled when every Position is full and reopens to Open when a Member withdraws. Closing a Project (by Creator or Admin) rejects all Pending Applications with reason `project_closed`.
 4. **R4 — Every Match is explained.** Each point in a Match Score has a Match Reason; at most five Reasons are shown, highest points first; equal scores are ordered deterministically. Skill Gaps and Working Style fit are judged only against Members, never Applicants.
-5. **R5 — Verify before acting.** A Student without Email Verification can browse Projects, but cannot create a Project or submit an Application.
+5. **R5 — Verify before acting.** A Student without Email Verification can browse Projects, but cannot create a Project, submit an Application, start a Conversation, or file a Report.
 
 ## Three design decisions
 
