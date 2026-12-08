@@ -240,7 +240,7 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     );
   });
 
-  it('uses CSS subgrid tracks with identical row bands across cards for horizontal alignment', async () => {
+  it('uses CSS subgrid tracks dynamically, omits static metadata, hides card +points in All projects, and shows all summing points in AI matches', async () => {
     const longMatchedProject = {
       id: 'proj-align-1',
       title: 'Playtube',
@@ -273,7 +273,15 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
             matches: [
               {
                 project: longMatchedProject,
-                match: { totalScore: 65, reasons: [{ points: 25, text: 'Has 1 of 2 required skills (react)' }] },
+                match: {
+                  totalScore: 65,
+                  reasons: [
+                    { points: 25, text: 'Has 1 of 2 required skills (react)' },
+                    { points: 15, text: 'Fills skill gap: react' },
+                    { points: 15, text: 'Fills open Frontend position' },
+                    { points: 10, text: 'Available 10h/week for a medium commitment' },
+                  ],
+                },
               },
             ],
           }),
@@ -283,18 +291,39 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
 
     await waitFor(() => expect(screen.getByTestId('project-card-proj-align-1')).toBeInTheDocument());
 
+    // Static Semester and Campus / Remote metadata are removed
+    expect(screen.queryByText('Semester')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Campus \/ Remote/i)).not.toBeInTheDocument();
+
     const card1 = screen.getByTestId('project-card-proj-align-1');
     const card2 = screen.getByTestId('project-card-proj-align-2');
 
+    // All projects tab keeps subgrid rows aligned and hides per-card +points reason chips
     expect(card1.style.display).toBe('grid');
     expect(card1.style.gridTemplateRows).toBe('subgrid');
-    expect(card1.style.gridRow).toBe('span 9');
+    expect(card1.style.gridRow).toBe('span 7');
     expect(card2.style.gridTemplateRows).toBe('subgrid');
-    expect(card2.style.gridRow).toBe('span 9');
+    expect(card2.style.gridRow).toBe('span 7');
 
     const getCardRows = (el) => Array.from(el.querySelectorAll('[data-card-row]')).map((n) => n.getAttribute('data-card-row'));
-    const expectedRows = ['badge', 'title', 'creator', 'description', 'positions', 'skills', 'reasons', 'meta', 'footer'];
-    expect(getCardRows(card1)).toEqual(expectedRows);
-    expect(getCardRows(card2)).toEqual(expectedRows);
+    const allTabRows = ['badge', 'title', 'creator', 'description', 'positions', 'skills', 'footer'];
+    expect(getCardRows(card1)).toEqual(allTabRows);
+    expect(getCardRows(card2)).toEqual(allTabRows);
+    expect(card1.querySelector('[data-card-row="reasons"]')).toBeNull();
+
+    // Switching to AI matches displays ALL contributing reasons adding up to 65 (25 + 15 + 15 + 10)
+    fireEvent.click(screen.getByRole('button', { name: 'AI matches' }));
+
+    await waitFor(() => expect(screen.getByTestId('project-card-proj-align-1').querySelector('[data-card-row="reasons"]')).toBeInTheDocument());
+    const aiCard1 = screen.getByTestId('project-card-proj-align-1');
+    expect(aiCard1.style.gridRow).toBe('span 8');
+    expect(getCardRows(aiCard1)).toEqual(['badge', 'title', 'creator', 'description', 'positions', 'skills', 'reasons', 'footer']);
+
+    const reasonsRow = aiCard1.querySelector('[data-card-row="reasons"]');
+    expect(reasonsRow).toHaveTextContent('+25');
+    expect(reasonsRow).toHaveTextContent('+15');
+    expect(reasonsRow).toHaveTextContent('Fills open Frontend position');
+    expect(reasonsRow).toHaveTextContent('+10');
+    expect(reasonsRow).toHaveTextContent('Available 10h/week for a medium commitment');
   });
 });

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { CardCornerBrackets, GeometricAccents } from './ArchitecturalGraphics.jsx';
-import { IconCalendar, IconLocation, IconPlus } from '../../components/ui/Icons.jsx';
+import { IconCalendar, IconPlus } from '../../components/ui/Icons.jsx';
 import { projectApi } from '../../api/projectApi.js';
 import { applicationApi } from '../../api/applicationApi.js';
 import { formatCommitment } from '../../constants/projectOptions.js';
@@ -329,9 +329,6 @@ export function MyProjectsView({
                       <div style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', marginBottom: '1rem', alignItems: 'center' }}>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                           <IconCalendar size={13} color="#64748B" /> {formatCommitment(p.commitmentLevel)}
-                        </span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <IconLocation size={13} color="#64748B" /> CAMPUS / REMOTE
                         </span>
                       </div>
                     </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
-import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
+import { IconSearch } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 import { SPECIALTIES, COMMITMENT_LEVELS, formatCommitment } from '../../constants/projectOptions.js';
 
@@ -259,10 +259,10 @@ export function ExploreView({
               </div>
             )}
 
-            {/* Reason chips */}
-            {Array.isArray(bestMatch.match?.reasons) && (
+            {/* Reason chips (all contributing reasons so points sum to totalScore) */}
+            {Array.isArray(bestMatch.match?.reasons) && bestMatch.match.reasons.length > 0 && (
               <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-                {bestMatch.match.reasons.slice(0, 3).map((r, idx) => (
+                {bestMatch.match.reasons.map((r, idx) => (
                   <span
                     key={idx}
                     style={{
@@ -273,9 +273,15 @@ export function ExploreView({
                       border: '1px solid #BFDBFE',
                       color: '#1E40AF',
                       borderRadius: '999px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
                     }}
                   >
-                    {typeof r === 'string' ? r : (r.text || r.reason)}
+                    {typeof r !== 'string' && typeof r.points === 'number' && (
+                      <span style={{ color: '#1F4FE0', fontWeight: '900' }}>+{r.points}</span>
+                    )}
+                    <span>{typeof r === 'string' ? r : (r.text || r.reason)}</span>
                   </span>
                 ))}
               </div>
@@ -526,8 +532,8 @@ export function ExploreView({
         </div>
       ) : (() => {
         const showCreatorRow = filteredProjects.some((p) => Boolean(p.creator));
-        const showReasonsRow = filteredProjects.some((p) => Array.isArray(p.reasons) && p.reasons.length > 0);
-        const cardTrackCount = 7 + (showCreatorRow ? 1 : 0) + (showReasonsRow ? 1 : 0);
+        const showReasonsRow = tabMode === 'ai_matches' && filteredProjects.some((p) => Array.isArray(p.reasons) && p.reasons.length > 0);
+        const cardTrackCount = 6 + (showCreatorRow ? 1 : 0) + (showReasonsRow ? 1 : 0);
 
         return filteredProjects.map((p) => (
           <div
@@ -668,10 +674,10 @@ export function ExploreView({
               );
             })()}
 
-            {/* Row 7: AI Matching Reason Badges */}
+            {/* Row 7: AI Matching Reason Badges — shown in AI matches tab only, with all contributing points */}
             {showReasonsRow && (
               <div data-card-row="reasons" style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', alignItems: 'flex-start', alignSelf: 'start' }}>
-                {p.reasons && p.reasons.length > 0 && p.reasons.slice(0, 2).map((r, idx) => (
+                {p.reasons && p.reasons.length > 0 && p.reasons.map((r, idx) => (
                   <span
                     key={idx}
                     style={{
@@ -693,17 +699,7 @@ export function ExploreView({
               </div>
             )}
 
-            {/* Row 8: Meta */}
-            <div data-card-row="meta" style={{ fontSize: '0.74rem', color: '#475569', fontWeight: '700', display: 'flex', gap: '0.85rem', alignItems: 'center', alignSelf: 'end' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <IconCalendar size={13} color="#64748B" /> {p.duration || p.timeline || 'Semester'}
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <IconLocation size={13} color="#64748B" /> {p.location || 'Campus / Remote'}
-              </span>
-            </div>
-
-            {/* Row 9: Footer */}
+            {/* Footer */}
             <div
               data-card-row="footer"
               style={{
