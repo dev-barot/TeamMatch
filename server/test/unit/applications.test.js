@@ -125,6 +125,26 @@ describe('Domain: Application Authorization (R2)', () => {
     expect(() => app.assertCanRespond('random-student')).toThrow(UnauthorizedApplicationActionError);
   });
 
+  it('R2: rejects decide on an invitation and respond on a student application', () => {
+    const invitation = new Application({
+      id: 'app-inv',
+      projectId: 'proj-1',
+      studentId: 'invited-student',
+      specialty: 'Backend',
+      origin: Origin.INVITED,
+    });
+    expect(() => invitation.assertCanDecide('creator-id', 'creator-id')).toThrow(UnauthorizedApplicationActionError);
+
+    const studentApp = new Application({
+      id: 'app-stu',
+      projectId: 'proj-1',
+      studentId: 'applicant-student',
+      specialty: 'Backend',
+      origin: Origin.APPLIED,
+    });
+    expect(() => studentApp.assertCanRespond('applicant-student')).toThrow(UnauthorizedApplicationActionError);
+  });
+
   it('only the applicant can withdraw their application', () => {
     const app = new Application({
       id: 'app-1',

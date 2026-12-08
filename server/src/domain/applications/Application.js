@@ -53,7 +53,10 @@ export class Application {
    * Rule R2: For student-initiated applications, only the Project's Creator can decide.
    */
   assertCanDecide(requesterId, projectCreatorId) {
-    if (this.origin === Origin.APPLIED && String(requesterId) !== String(projectCreatorId)) {
+    if (this.origin !== Origin.APPLIED) {
+      throw new UnauthorizedApplicationActionError('Only student-initiated Applications can be decided by the Creator.');
+    }
+    if (String(requesterId) !== String(projectCreatorId)) {
       throw new UnauthorizedApplicationActionError('Only the Project Creator can decide on Applications (R2).');
     }
   }
@@ -62,7 +65,10 @@ export class Application {
    * For invitations, only the invited Student can respond (accept or reject).
    */
   assertCanRespond(requesterId) {
-    if (this.origin === Origin.INVITED && String(requesterId) !== this.studentId) {
+    if (this.origin !== Origin.INVITED) {
+      throw new UnauthorizedApplicationActionError('Only Invitations can be responded to by the Student.');
+    }
+    if (String(requesterId) !== this.studentId) {
       throw new UnauthorizedApplicationActionError('Only the invited Student can respond to this Invitation.');
     }
   }
