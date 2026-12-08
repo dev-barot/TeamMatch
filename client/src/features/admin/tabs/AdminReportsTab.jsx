@@ -1,7 +1,7 @@
 import React from 'react';
 import { IconCheck } from '../../../components/ui/Icons.jsx';
 
-export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, onReviewReport }) {
+export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, onReviewReport, actionLoadingId = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
@@ -74,10 +74,10 @@ export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, o
                           border: `1px solid ${isPending ? '#FED7AA' : '#A7F3D0'}`,
                         }}
                       >
-                        {r.status.toUpperCase()}
+                        {String(r.status || 'pending').toUpperCase()}
                       </span>
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: '#475569', fontWeight: '700' }}>
-                        #{r.id.slice(-8)}
+                        #{String(r.id || '').slice(-8)}
                       </span>
                       <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#1F4FE0', backgroundColor: '#EFF6FF', padding: '1px 8px' }}>
                         Target: {r.targetType}
@@ -96,6 +96,7 @@ export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, o
                   {isPending && (
                     <button
                       onClick={() => onReviewReport(r.id)}
+                      disabled={actionLoadingId === r.id}
                       type="button"
                       style={{
                         padding: '0.55rem 1.15rem',
@@ -104,10 +105,11 @@ export function AdminReportsTab({ reports, reportFilter, onReportFilterChange, o
                         border: '1.5px solid #A7F3D0',
                         fontWeight: '800',
                         fontSize: '0.84rem',
-                        cursor: 'pointer',
+                        cursor: actionLoadingId === r.id ? 'not-allowed' : 'pointer',
+                        opacity: actionLoadingId === r.id ? 0.6 : 1,
                       }}
                     >
-                      ✓ Mark Reviewed
+                      {actionLoadingId === r.id ? 'Saving...' : '✓ Mark Reviewed'}
                     </button>
                   )}
                 </div>

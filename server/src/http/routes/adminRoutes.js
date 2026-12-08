@@ -11,7 +11,11 @@ import {
   AccountNotFoundError,
   AccountAlreadyDeactivatedError,
 } from '../../domain/moderation/errors.js';
-import { ProjectNotFoundError } from '../../domain/projects/errors.js';
+import {
+  ProjectNotFoundError,
+  InvalidProjectStatusTransitionError,
+} from '../../domain/projects/errors.js';
+import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 
 /**
  * Admin & Moderation Routes (M6)
@@ -89,12 +93,18 @@ export function createAdminRouter({
   // PATCH /admin/accounts/:id/activate — Admin reactivates a student account
   router.patch('/accounts/:id/activate', async (req, res) => {
     try {
+      if (req.user.accountType !== ACCOUNT_TYPES.ADMIN) {
+        return res.status(403).json({ error: 'Only an Admin can reactivate an Account.', rule: 'R2' });
+      }
       if (!studentRepository) {
         return res.status(500).json({ error: 'Student repository not available.' });
       }
       const student = await studentRepository.findById(req.params.id);
       if (!student) {
         return res.status(404).json({ error: 'Student account not found.' });
+      }
+      if (student.account.isActive) {
+        return res.status(409).json({ error: 'Account is already active.' });
       }
       student.account.activate();
       await studentRepository.save(student);
@@ -110,12 +120,18 @@ export function createAdminRouter({
   // PATCH /admin/accounts/:id/verify — Admin manually verifies a student profile (Rule R5)
   router.patch('/accounts/:id/verify', async (req, res) => {
     try {
+      if (req.user.accountType !== ACCOUNT_TYPES.ADMIN) {
+        return res.status(403).json({ error: 'Only an Admin can verify an Account.', rule: 'R2' });
+      }
       if (!studentRepository) {
         return res.status(500).json({ error: 'Student repository not available.' });
       }
       const student = await studentRepository.findById(req.params.id);
       if (!student) {
         return res.status(404).json({ error: 'Student account not found.' });
+      }
+      if (student.account.isEmailVerified) {
+        return res.status(409).json({ error: 'Account is already verified.' });
       }
       student.account.markVerified();
       await studentRepository.save(student);
@@ -151,6 +167,9 @@ export function createAdminRouter({
       }
       if (err instanceof ProjectNotFoundError) {
         return res.status(404).json({ error: err.message });
+      }
+      if (err instanceof InvalidProjectStatusTransitionError) {
+        return res.status(409).json({ error: err.message });
       }
       res.status(500).json({ error: err.message || 'Failed to close project.' });
     }

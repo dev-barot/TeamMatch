@@ -19,8 +19,8 @@ export class ListAccounts {
       throw new UnauthorizedAdminActionError('Only an Admin can list all Accounts.');
     }
 
-    const limit = Math.min(Number(filters.limit) || 50, 100);
-    const offset = Number(filters.offset) || 0;
+    const limit = Math.max(1, Math.min(Number(filters.limit) || 50, 100));
+    const offset = Math.max(0, Number(filters.offset) || 0);
 
     const students = await this.studentRepo.findAll({ limit, offset });
 

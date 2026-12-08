@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { adminApi } from '../../api/adminApi.js';
 import { projectApi } from '../../api/projectApi.js';
 import {
@@ -49,6 +49,8 @@ export function AdminDashboard({
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
+  const [actionLoadingId, setActionLoadingId] = useState(null);
+  const toastTimerRef = useRef(null);
 
   const [accountSearch, setAccountSearch] = useState('');
   const [accountStatusFilter, setAccountStatusFilter] = useState('All');
@@ -100,8 +102,9 @@ export function AdminDashboard({
   }, []);
 
   const showToast = useCallback((msg, type = 'success') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ msg, type });
-    setTimeout(() => setToast(null), 3800);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3800);
   }, []);
 
   const fetchAllData = useCallback(async () => {
@@ -113,11 +116,21 @@ export function AdminDashboard({
     return { accRes, projRes, repRes };
   }, [adminService, projectService]);
 
-  const applyFetchedData = ({ accRes, projRes, repRes }) => {
+  const applyFetchedData = useCallback(({ accRes, projRes, repRes }) => {
+    const failures = [];
     if (accRes.status === 'fulfilled' && accRes.value?.accounts) setAccounts(accRes.value.accounts);
+    else if (accRes.status === 'rejected') failures.push(accRes.reason?.message || 'accounts');
+
     if (projRes.status === 'fulfilled' && projRes.value?.projects) setProjects(projRes.value.projects);
+    else if (projRes.status === 'rejected') failures.push(projRes.reason?.message || 'projects');
+
     if (repRes.status === 'fulfilled' && repRes.value?.reports) setReports(repRes.value.reports);
-  };
+    else if (repRes.status === 'rejected') failures.push(repRes.reason?.message || 'reports');
+
+    if (failures.length > 0) {
+      showToast(`Failed to load: ${failures.join(', ')}`, 'error');
+    }
+  }, [showToast]);
 
   const loadPlatformData = useCallback(async () => {
     setLoading(true);
@@ -146,7 +159,7 @@ export function AdminDashboard({
     return () => {
       ignore = true;
     };
-  }, [fetchAllData, showToast]);
+  }, [fetchAllData, applyFetchedData, showToast]);
 
   const metrics = useMemo(
     () => computeAdminMetrics({ accounts, projects, reports }),
@@ -154,18 +167,26 @@ export function AdminDashboard({
   );
 
   const handleVerifyStudent = async (studentId, studentName) => {
+    setActionLoadingId(studentId);
     try {
-      await adminService.verifyAccount(studentId);
+      const res = await adminService.verifyAccount(studentId);
       showToast(`Student "${studentName}" has been manually verified.`);
       addAuditLog('Student Verified', `Manual verification approved for ${studentName} (${studentId}).`, 'user');
-      setAccounts((prev) => prev.map((a) => (a.id === studentId ? { ...a, isEmailVerified: true } : a)));
+      setAccounts((prev) => prev.map((a) => (
+        a.id === studentId
+          ? { ...a, isEmailVerified: true, isCampusVerified: res?.student?.isCampusVerified ?? a.isCampusVerified }
+          : a
+      )));
     } catch (err) {
       showToast(err.message || 'Failed to verify account.', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
   const handleDeactivateStudent = async (studentId, studentName) => {
     if (!confirmFn(`Deactivate student "${studentName}"? They will be locked out immediately.`)) return;
+    setActionLoadingId(studentId);
     try {
       await adminService.deactivateAccount(studentId);
       showToast(`Account for "${studentName}" deactivated.`);
@@ -173,10 +194,13 @@ export function AdminDashboard({
       setAccounts((prev) => prev.map((a) => (a.id === studentId ? { ...a, isActive: false } : a)));
     } catch (err) {
       showToast(err.message || 'Failed to deactivate account.', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
   const handleReactivateStudent = async (studentId, studentName) => {
+    setActionLoadingId(studentId);
     try {
       await adminService.activateAccount(studentId);
       showToast(`Account for "${studentName}" reactivated.`);
@@ -184,6 +208,8 @@ export function AdminDashboard({
       setAccounts((prev) => prev.map((a) => (a.id === studentId ? { ...a, isActive: true } : a)));
     } catch (err) {
       showToast(err.message || 'Failed to reactivate account.', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -209,15 +235,18 @@ export function AdminDashboard({
   };
 
   const handleReviewReport = async (reportId) => {
+    setActionLoadingId(reportId);
     try {
       await adminService.markReportReviewed(reportId);
       showToast('Report marked as reviewed and resolved.');
-      addAuditLog('Report Reviewed', `Report #${reportId.slice(-8)} resolved by admin.`, 'safety');
+      addAuditLog('Report Reviewed', `Report #${String(reportId || '').slice(-8)} resolved by admin.`, 'safety');
       setReports((prev) =>
         prev.map((r) => (r.id === reportId ? { ...r, status: 'reviewed', reviewedAt: new Date().toISOString() } : r)),
       );
     } catch (err) {
       showToast(err.message || 'Failed to review report.', 'error');
+    } finally {
+      setActionLoadingId(null);
     }
   };
 
@@ -385,7 +414,7 @@ export function AdminDashboard({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 10px', backgroundColor: '#FFFFFF', border: '1.5px solid #0F1B33' }}>
             <div style={{ width: '30px', height: '30px', backgroundColor: '#F59E0B', border: '1.5px solid #0F1B33', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900', fontSize: '0.82rem', color: '#0F1B33' }}>
-              PA
+              {(currentUser?.name || 'Platform Admin').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'PA'}
             </div>
             <div style={{ textAlign: 'left' }}>
               <div style={{ fontWeight: '800', fontSize: '0.84rem', color: '#0F1B33', lineHeight: 1.1 }}>
@@ -565,6 +594,7 @@ export function AdminDashboard({
               onVerifyStudent={handleVerifyStudent}
               onDeactivateStudent={handleDeactivateStudent}
               onReactivateStudent={handleReactivateStudent}
+              actionLoadingId={actionLoadingId}
             />
           )}
 
@@ -574,6 +604,7 @@ export function AdminDashboard({
               reportFilter={reportFilter}
               onReportFilterChange={setReportFilter}
               onReviewReport={handleReviewReport}
+              actionLoadingId={actionLoadingId}
             />
           )}
 

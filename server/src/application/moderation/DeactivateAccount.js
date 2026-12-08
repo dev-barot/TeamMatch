@@ -25,9 +25,17 @@ export class DeactivateAccount {
       throw new UnauthorizedAdminActionError('Only an Admin can deactivate an Account.');
     }
 
+    if (String(targetStudentId) === String(adminId)) {
+      throw new UnauthorizedAdminActionError('Admins cannot deactivate their own account.');
+    }
+
     const student = await this.studentRepo.findById(targetStudentId);
     if (!student) {
       throw new AccountNotFoundError(targetStudentId);
+    }
+
+    if (student.account.accountType === ACCOUNT_TYPES.ADMIN) {
+      throw new UnauthorizedAdminActionError('Admin accounts cannot be deactivated.');
     }
 
     if (!student.account.isActive) {

@@ -24,8 +24,8 @@ export class ListReports {
       ? filters.status
       : undefined;
 
-    const limit = Math.min(Number(filters.limit) || 50, 100);
-    const offset = Number(filters.offset) || 0;
+    const limit = Math.max(1, Math.min(Number(filters.limit) || 50, 100));
+    const offset = Math.max(0, Number(filters.offset) || 0);
 
     const reports = await this.reportRepo.findAll({
       status: statusFilter,

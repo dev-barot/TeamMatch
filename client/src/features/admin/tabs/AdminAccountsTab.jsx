@@ -14,6 +14,7 @@ export function AdminAccountsTab({
   onVerifyStudent,
   onDeactivateStudent,
   onReactivateStudent,
+  actionLoadingId = null,
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
@@ -227,8 +228,9 @@ export function AdminAccountsTab({
                         {!isAccAdmin && !acc.isEmailVerified && (
                           <button
                             onClick={() => onVerifyStudent(acc.id, acc.name)}
+                            disabled={actionLoadingId === acc.id}
                             type="button"
-                            style={{ padding: '3px 8px', backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', fontSize: '0.76rem', fontWeight: '800', cursor: 'pointer' }}
+                            style={{ padding: '3px 8px', backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', fontSize: '0.76rem', fontWeight: '800', cursor: actionLoadingId === acc.id ? 'not-allowed' : 'pointer', opacity: actionLoadingId === acc.id ? 0.6 : 1 }}
                           >
                             Verify
                           </button>
@@ -236,8 +238,9 @@ export function AdminAccountsTab({
                         {!isAccAdmin && acc.isActive && (
                           <button
                             onClick={() => onDeactivateStudent(acc.id, acc.name)}
+                            disabled={actionLoadingId === acc.id}
                             type="button"
-                            style={{ padding: '3px 8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', fontSize: '0.76rem', fontWeight: '800', cursor: 'pointer' }}
+                            style={{ padding: '3px 8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', fontSize: '0.76rem', fontWeight: '800', cursor: actionLoadingId === acc.id ? 'not-allowed' : 'pointer', opacity: actionLoadingId === acc.id ? 0.6 : 1 }}
                           >
                             Deactivate
                           </button>
@@ -245,8 +248,9 @@ export function AdminAccountsTab({
                         {!isAccAdmin && !acc.isActive && (
                           <button
                             onClick={() => onReactivateStudent(acc.id, acc.name)}
+                            disabled={actionLoadingId === acc.id}
                             type="button"
-                            style={{ padding: '3px 8px', backgroundColor: '#EFF6FF', color: '#1F4FE0', border: '1px solid #BFDBFE', fontSize: '0.76rem', fontWeight: '800', cursor: 'pointer' }}
+                            style={{ padding: '3px 8px', backgroundColor: '#EFF6FF', color: '#1F4FE0', border: '1px solid #BFDBFE', fontSize: '0.76rem', fontWeight: '800', cursor: actionLoadingId === acc.id ? 'not-allowed' : 'pointer', opacity: actionLoadingId === acc.id ? 0.6 : 1 }}
                           >
                             Reactivate
                           </button>

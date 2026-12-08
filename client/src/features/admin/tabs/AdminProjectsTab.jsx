@@ -131,6 +131,7 @@ export function AdminProjectsTab({
         >
           <option value="All">All Statuses</option>
           <option value="Open">Open</option>
+          <option value="Filled">Filled</option>
           <option value="Closed">Closed</option>
         </select>
       </div>
@@ -143,6 +144,7 @@ export function AdminProjectsTab({
         ) : (
           projects.map((p) => {
             const isOpen = p.status === 'open';
+            const canForceClose = p.status === 'open' || p.status === 'filled';
             const pSkills = getEntitySkills(p);
             return (
               <div
@@ -175,7 +177,7 @@ export function AdminProjectsTab({
                       {p.status}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: '#475569', fontWeight: '700', fontFamily: 'var(--font-mono)' }}>
-                      #{p.id.slice(-8)}
+                      #{String(p.id || '').slice(-8)}
                     </span>
                     <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#1F4FE0', backgroundColor: '#EFF6FF', padding: '1px 8px' }}>
                       {p.category}
@@ -228,7 +230,7 @@ export function AdminProjectsTab({
                     Inspect Details
                   </button>
 
-                  {isOpen && (
+                  {canForceClose && (
                     <button
                       onClick={() => onRequestForceClose(p)}
                       type="button"

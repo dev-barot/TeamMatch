@@ -10,7 +10,8 @@ export const adminApi = {
     const qs = new URLSearchParams();
     if (params.limit) qs.set('limit', params.limit);
     if (params.offset) qs.set('offset', params.offset);
-    return apiRequest(`/admin/accounts?${qs}`);
+    const query = qs.toString();
+    return apiRequest(`/admin/accounts${query ? `?${query}` : ''}`);
   },
 
   /** Deactivate a student account */
@@ -29,10 +30,18 @@ export const adminApi = {
   adminCloseProject: (projectId) =>
     apiRequest(`/admin/projects/${projectId}/close`, { method: 'POST', body: {} }),
 
-  /** List all reports (optionally filter by status=pending|reviewed) */
-  listReports: (status) => {
-    const qs = status ? `?status=${status}` : '';
-    return apiRequest(`/admin/reports${qs}`);
+  /** List all reports (optionally filter by status=pending|reviewed and pagination) */
+  listReports: (filters) => {
+    const qs = new URLSearchParams();
+    if (typeof filters === 'string' && filters) {
+      qs.set('status', filters);
+    } else if (filters && typeof filters === 'object') {
+      if (filters.status) qs.set('status', filters.status);
+      if (filters.limit) qs.set('limit', filters.limit);
+      if (filters.offset) qs.set('offset', filters.offset);
+    }
+    const query = qs.toString();
+    return apiRequest(`/admin/reports${query ? `?${query}` : ''}`);
   },
 
   /** Mark a report as reviewed */

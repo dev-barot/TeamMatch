@@ -177,7 +177,7 @@ export function InspectProjectModal({ project, onClose }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1rem', backgroundColor: '#F8FAFC', padding: '1rem', border: '1px solid #E2E8F0', marginBottom: '1.25rem' }}>
           <div>
             <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>WORKLOAD</span>
-            <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#0F1B33' }}>{project.workload || 'MEDIUM'}</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#0F1B33' }}>{(project.commitmentLevel || project.workload || 'medium').toUpperCase()}</span>
           </div>
           <div>
             <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>STATUS</span>
@@ -186,15 +186,17 @@ export function InspectProjectModal({ project, onClose }) {
             </span>
           </div>
           <div>
-            <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>CREATOR ID</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>CREATOR</span>
             <span style={{ fontSize: '0.85rem', fontFamily: 'var(--font-mono)', color: '#0F1B33' }}>
-              {project.creatorId || 'admin_seed_001'}
+              {project.creator?.name || project.creatorId || 'Unknown'}
             </span>
           </div>
           <div>
-            <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>APPLICATION COUNT</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748B', display: 'block' }}>SEATS FILLED</span>
             <span style={{ fontSize: '0.9rem', fontWeight: '800', color: '#0F1B33' }}>
-              {project.applicantCount || 0}
+              {Array.isArray(project.positions)
+                ? `${project.positions.reduce((s, p) => s + (p.filledCount || 0), 0)} / ${project.positions.reduce((s, p) => s + (p.headcount || 0), 0)}`
+                : (project.applicantCount || 0)}
             </span>
           </div>
         </div>

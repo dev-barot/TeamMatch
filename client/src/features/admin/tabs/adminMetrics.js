@@ -32,6 +32,7 @@ export function computeAdminMetrics({ accounts = [], projects = [], reports = []
 
   const totalProjects = projects.length;
   const openProjects = projects.filter((p) => p.status === 'open').length;
+  const filledProjects = projects.filter((p) => p.status === 'filled').length;
   const closedProjects = projects.filter((p) => p.status === 'closed').length;
 
   const totalReports = reports.length;
@@ -70,6 +71,7 @@ export function computeAdminMetrics({ accounts = [], projects = [], reports = []
     adminCount,
     totalProjects,
     openProjects,
+    filledProjects,
     closedProjects,
     totalReports,
     pendingReports,
@@ -106,8 +108,12 @@ export function filterAdminProjects(projects, { categoryFilter, statusFilter, se
     if (q) {
       const matchTitle = (p.title || '').toLowerCase().includes(q);
       const matchDesc = (p.description || '').toLowerCase().includes(q);
+      const matchCreator =
+        (p.creator?.name || '').toLowerCase().includes(q) ||
+        (p.creator?.email || '').toLowerCase().includes(q) ||
+        (p.creatorId || '').toLowerCase().includes(q);
       const matchSkills = getEntitySkills(p).some((s) => typeof s === 'string' && s.toLowerCase().includes(q));
-      if (!matchTitle && !matchDesc && !matchSkills) return false;
+      if (!matchTitle && !matchDesc && !matchCreator && !matchSkills) return false;
     }
     return true;
   });

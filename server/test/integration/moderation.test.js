@@ -231,6 +231,28 @@ describe('Integration: Admin & Moderation HTTP (M6)', () => {
         .send({});
       expect(res.status).toBe(409);
     });
+
+    it('prevents an admin from deactivating their own account (403)', async () => {
+      const res = await supertest(app)
+        .patch(`/admin/accounts/${adminStudent.id}/deactivate`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+      expect(res.status).toBe(403);
+    });
+
+    it('returns 409 when activating an already-active or verifying an already-verified account', async () => {
+      const activeRes = await supertest(app)
+        .patch(`/admin/accounts/${regularStudent.id}/activate`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+      expect(activeRes.status).toBe(409);
+
+      const verifyRes = await supertest(app)
+        .patch(`/admin/accounts/${regularStudent.id}/verify`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+      expect(verifyRes.status).toBe(409);
+    });
   });
 
   // ─── Admin: Close Project — rejects Pending with 'project_closed' ─────────
@@ -276,6 +298,22 @@ describe('Integration: Admin & Moderation HTTP (M6)', () => {
         .set('Authorization', `Bearer ${adminToken}`)
         .send({});
       expect(res.status).toBe(404);
+    });
+
+    it('returns 409 when force-closing an already-closed project', async () => {
+      const project = makeProjectEntity('proj_closed_001', creatorStudent.id);
+      await projectRepo.save(project);
+
+      await supertest(app)
+        .post('/admin/projects/proj_closed_001/close')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+
+      const res = await supertest(app)
+        .post('/admin/projects/proj_closed_001/close')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({});
+      expect(res.status).toBe(409);
     });
   });
 

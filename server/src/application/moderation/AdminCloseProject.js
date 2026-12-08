@@ -1,6 +1,8 @@
+
 import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 import { UnauthorizedAdminActionError } from '../../domain/moderation/errors.js';
-import { ProjectNotFoundError } from '../../domain/projects/errors.js';
+import { ProjectNotFoundError, InvalidProjectStatusTransitionError } from '../../domain/projects/errors.js';
+import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 
 /**
@@ -27,6 +29,10 @@ export class AdminCloseProject {
     const project = await this.projectRepo.findById(projectId);
     if (!project) {
       throw new ProjectNotFoundError(projectId);
+    }
+
+    if (project.status === ProjectStatus.CLOSED) {
+      throw new InvalidProjectStatusTransitionError(project.status, ProjectStatus.CLOSED);
     }
 
     // Fetch all pending applications for this project

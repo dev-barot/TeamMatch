@@ -42,8 +42,8 @@ export function createModerationRouter({
     }
   });
 
-  // POST /moderation/reports/conversations — report a Conversation (requires auth)
-  router.post('/reports/conversations', requireAuth, async (req, res) => {
+  // POST /moderation/reports/conversations — report a Conversation (requires auth + verified)
+  router.post('/reports/conversations', requireAuth, requireVerified, async (req, res) => {
     const parse = ReportConversationDto.safeParse(req.body);
     if (!parse.success) {
       return res.status(400).json({ error: parse.error.errors[0].message });

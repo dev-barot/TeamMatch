@@ -36,7 +36,8 @@ export class Report {
   }) {
     if (!id) throw new Error('Report id is required.');
     if (!reporterId) throw new Error('Report reporterId is required.');
-    if (!REPORT_TARGET_TYPE[targetType?.toUpperCase()] && !Object.values(REPORT_TARGET_TYPE).includes(targetType)) {
+    const normalizedTargetType = typeof targetType === 'string' ? targetType.trim().toLowerCase() : '';
+    if (!Object.values(REPORT_TARGET_TYPE).includes(normalizedTargetType)) {
       throw new Error(`Invalid Report targetType: "${targetType}". Must be one of: ${Object.values(REPORT_TARGET_TYPE).join(', ')}.`);
     }
     if (!targetId) throw new Error('Report targetId is required.');
@@ -52,7 +53,7 @@ export class Report {
 
     this.id = String(id);
     this.reporterId = String(reporterId);
-    this.targetType = targetType;
+    this.targetType = normalizedTargetType;
     this.targetId = String(targetId);
     this.reason = reason.trim();
     this.status = status;
