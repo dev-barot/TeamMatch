@@ -31,13 +31,7 @@ export function App() {
   const [userProfile, setUserProfile] = useState(() => currentUser?.profile || null);
   const [galleryRefreshKey, setGalleryRefreshKey] = useState(0);
 
-  const isAdmin = Boolean(
-    currentUser && (
-      currentUser.accountType === 'admin' ||
-      currentUser.email?.toLowerCase() === 'admin@teammatch.edu' ||
-      currentUser.email?.toLowerCase() === 'admin@teammatch.app'
-    )
-  );
+  const isAdmin = currentUser?.accountType === 'admin';
   // Hash-synced landing slide (0 = #intro, 1 = #how, 2 = #about)
   const getInitialSlide = () => {
     if (typeof window === 'undefined') return 0;
@@ -2194,7 +2188,7 @@ export function App() {
       )}
 
       {/* Admin Moderation Portal — only accessible for admin accounts */}
-      {adminPortalOpen && (currentUser?.accountType === 'admin' || currentUser?.email?.toLowerCase() === 'admin@teammatch.edu' || currentUser?.email?.toLowerCase() === 'admin@teammatch.app') && (
+      {adminPortalOpen && isAdmin && (
         <AdminPortal
           currentUser={currentUser}
           onClose={() => setAdminPortalOpen(false)}

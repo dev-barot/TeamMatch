@@ -59,9 +59,7 @@ export function DashboardShell({
   const unreadNotifs = notifications.filter((n) => !n.isRead);
 
   const name = currentUser?.name || 'Dev Barot';
-  const isAdmin = currentUser?.accountType === 'admin' ||
-    currentUser?.email?.toLowerCase() === 'admin@teammatch.edu' ||
-    currentUser?.email?.toLowerCase() === 'admin@teammatch.app';
+  const isAdmin = currentUser?.accountType === 'admin';
   const initials = name
     .split(' ')
     .map((n) => n[0])
