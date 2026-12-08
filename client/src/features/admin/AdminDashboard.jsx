@@ -107,7 +107,7 @@ export function AdminDashboard({
   const fetchAllData = useCallback(async () => {
     const [accRes, projRes, repRes] = await Promise.allSettled([
       adminService.listAccounts(),
-      projectService.browseProjects({ limit: 100, status: '' }),
+      projectService.browseProjects({ limit: 50, status: 'all' }),
       adminService.listReports(),
     ]);
     return { accRes, projRes, repRes };
