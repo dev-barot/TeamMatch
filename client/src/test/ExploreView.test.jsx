@@ -326,4 +326,43 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     expect(reasonsRow).toHaveTextContent('+10');
     expect(reasonsRow).toHaveTextContent('Available 10h/week for a medium commitment');
   });
+
+  it('excludes projects created by the signed-in user from Explore All projects', async () => {
+    const ownProject = {
+      id: 'proj-own-1',
+      title: 'Team Match — Explainable AI Team Formation',
+      description: 'Campus team formation platform.',
+      category: 'Open Source',
+      commitmentLevel: 'medium',
+      creatorId: 'dev-1',
+      creator: { id: 'dev-1', name: 'DEV' },
+      requiredSkills: ['node.js'],
+      positions: [{ specialty: 'Backend', headcount: 1, filledCount: 0 }],
+    };
+
+    const otherProject = {
+      id: 'proj-other-1',
+      title: 'Playtube',
+      description: 'Video streaming platform.',
+      category: 'Class Project',
+      commitmentLevel: 'medium',
+      creatorId: 'ayush-1',
+      creator: { id: 'ayush-1', name: 'Ayush' },
+      requiredSkills: ['react'],
+      positions: [{ specialty: 'Frontend', headcount: 1, filledCount: 0 }],
+    };
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'dev-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: [ownProject, otherProject] }) }}
+        matchingService={{ getMatchedProjects: async () => ({ matches: [] }) }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Playtube')).toBeInTheDocument());
+    expect(screen.queryByText('Team Match — Explainable AI Team Formation')).not.toBeInTheDocument();
+  });
 });

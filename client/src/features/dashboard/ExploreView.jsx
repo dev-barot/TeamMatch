@@ -113,6 +113,7 @@ export function ExploreView({
         });
 
     return source.filter((p) => {
+      if (currentUser?.id && (p.creatorId === currentUser.id || p.creator?.id === currentUser.id)) return false;
       if (tabMode === 'ai_matches' && (p.score ?? 0) < MIN_AI_MATCH_SCORE) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -134,11 +135,14 @@ export function ExploreView({
       if (selectedCategory !== 'Any' && p.category !== selectedCategory) return false;
       return true;
     });
-  }, [tabMode, projects, matchedProjects, matchMap, searchQuery, selectedSpecialty, selectedWorkload, selectedCategory]);
+  }, [tabMode, projects, matchedProjects, matchMap, searchQuery, selectedSpecialty, selectedWorkload, selectedCategory, currentUser?.id]);
 
   const topMatch = matchedProjects.length > 0 ? matchedProjects[0] : null;
   const topMatchScore = topMatch?.match?.totalScore ?? topMatch?.match?.score ?? 0;
-  const bestMatch = topMatch && topMatchScore >= MIN_AI_MATCH_SCORE ? topMatch : null;
+  const isOwnTopMatch = Boolean(
+    currentUser?.id && (topMatch?.project?.creatorId === currentUser.id || topMatch?.project?.creator?.id === currentUser.id)
+  );
+  const bestMatch = topMatch && !isOwnTopMatch && topMatchScore >= MIN_AI_MATCH_SCORE ? topMatch : null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
