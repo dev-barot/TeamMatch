@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { messagingApi } from '../../api/messagingApi.js';
 import { getSocket } from '../../api/socketClient.js';
-import { IconMessages, IconClose } from '../../components/ui/Icons.jsx';
+import { IconMessages, IconClose, IconFlag } from '../../components/ui/Icons.jsx';
+import { ReportModal } from '../moderation/ReportModal.jsx';
 
 export function ChatModal({
   isOpen,
@@ -17,6 +18,7 @@ export function ChatModal({
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -286,24 +288,46 @@ export function ChatModal({
                     {activeConversation.otherParticipant?.specialty} · Live Encrypted Channel
                   </div>
                 </div>
-                <button
-                  onClick={onClose}
-                  style={{
-                    background: '#f8fafc',
-                    border: '1.5px solid var(--border)',
-                    borderRadius: 'var(--radius-sm)',
-                    color: '#64748b',
-                    width: '32px',
-                    height: '32px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  title="Close chat"
-                >
-                  <IconClose size={16} />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setReportOpen(true)}
+                    style={{
+                      background: '#FEF2F2',
+                      border: '1px solid #FECACA',
+                      borderRadius: 'var(--radius-sm)',
+                      color: '#DC2626',
+                      padding: '5px 10px',
+                      fontSize: '0.76rem',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                    title="Report conversation"
+                  >
+                    <IconFlag size={13} /> Report
+                  </button>
+                  <button
+                    onClick={onClose}
+                    style={{
+                      background: '#f8fafc',
+                      border: '1.5px solid var(--border)',
+                      borderRadius: 'var(--radius-sm)',
+                      color: '#64748b',
+                      width: '32px',
+                      height: '32px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    title="Close chat"
+                  >
+                    <IconClose size={16} />
+                  </button>
+                </div>
               </div>
 
               {/* Messages Thread */}
@@ -452,6 +476,14 @@ export function ChatModal({
           )}
         </div>
       </div>
+
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="conversation"
+        targetId={activeConversation?.id}
+        targetLabel={activeConversation?.otherParticipant?.name || 'Conversation'}
+      />
     </div>
   );
 }

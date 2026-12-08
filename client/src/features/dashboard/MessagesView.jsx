@@ -3,6 +3,7 @@ import { IsometricBuilding, GeometricAccents, CardCornerBrackets } from './Archi
 import { IconPaperclip } from '../../components/ui/Icons.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
 import { getSocket, onSocketChange } from '../../api/socketClient.js';
+import { ReportModal } from '../moderation/ReportModal.jsx';
 
 function formatMessageRecord(msg, currentUserId) {
   return {
@@ -48,6 +49,7 @@ export function MessagesView({
   const [conversations, setConversations] = useState([]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -392,6 +394,7 @@ export function MessagesView({
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <button
                 type="button"
+                onClick={() => setReportOpen(true)}
                 style={{
                   padding: '5px 12px',
                   backgroundColor: '#FFFFFF',
@@ -572,6 +575,14 @@ export function MessagesView({
         </div>
       </div>
       )}
+
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="conversation"
+        targetId={activeConv?.id}
+        targetLabel={activeConv?.name || 'Conversation'}
+      />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { projectApi } from '../../api/projectApi.js';
-import { IconCourse, IconClose, IconCrown, IconUsers, IconMessages } from '../../components/ui/Icons.jsx';
+import { IconCourse, IconClose, IconCrown, IconUsers, IconMessages, IconFlag } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+import { ReportModal } from '../moderation/ReportModal.jsx';
 import { formatCommitment } from '../../constants/projectOptions.js';
 
 export function ProjectDetailsModal({
@@ -15,6 +16,7 @@ export function ProjectDetailsModal({
 }) {
   const [closing, setClosing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [reportOpen, setReportOpen] = useState(false);
 
   if (!project) return null;
 
@@ -326,25 +328,47 @@ export function ProjectDetailsModal({
               </div>
               <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                 {currentUser && project.creatorId && (
-                  <button
-                    type="button"
-                    onClick={() => onMessageCreator && onMessageCreator({
-                      id: project.creatorId,
-                      name: project.creator?.name || 'Project Creator',
-                      specialty: project.creator?.specialty || 'Creator',
-                    })}
-                    className="btn-secondary"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '0.65rem 1.25rem',
-                      fontSize: '0.85rem',
-                    }}
-                  >
-                    <IconMessages size={15} color="var(--primary)" />
-                    <span>Message Creator</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onMessageCreator && onMessageCreator({
+                        id: project.creatorId,
+                        name: project.creator?.name || 'Project Creator',
+                        specialty: project.creator?.specialty || 'Creator',
+                      })}
+                      className="btn-secondary"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '0.65rem 1.25rem',
+                        fontSize: '0.85rem',
+                      }}
+                    >
+                      <IconMessages size={15} color="var(--primary)" />
+                      <span>Message Creator</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReportOpen(true)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        padding: '0.65rem 1rem',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        borderRadius: 'var(--radius-md)',
+                        color: '#DC2626',
+                        fontWeight: '700',
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <IconFlag size={14} />
+                      <span>Report Creator</span>
+                    </button>
+                  </>
                 )}
                 {!isClosed && (
                   <button
@@ -380,6 +404,14 @@ export function ProjectDetailsModal({
           )}
         </div>
       </div>
+
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="student"
+        targetId={project.creatorId}
+        targetLabel={project.creator?.name || 'Project Creator'}
+      />
     </div>
   );
 }

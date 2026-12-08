@@ -2,8 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { applicationApi } from '../../api/applicationApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 import { MatchScoreBadge } from '../matching/MatchScoreBadge.jsx';
-import { IconClose, IconUsers, IconSpark, IconMessages, IconCheck, IconEmptyDraft } from '../../components/ui/Icons.jsx';
+import { IconClose, IconUsers, IconSpark, IconMessages, IconCheck, IconEmptyDraft, IconFlag } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+import { ReportModal } from '../moderation/ReportModal.jsx';
 
 export function ManageApplicantsModal({
   project,
@@ -21,6 +22,7 @@ export function ManageApplicantsModal({
   const [actionLoading, setActionLoading] = useState(null);
   const [inviteSuccessMsg, setInviteSuccessMsg] = useState(null);
   const [selectedPositions, setSelectedPositions] = useState({});
+  const [reportTarget, setReportTarget] = useState(null);
 
   const openPositions = (project?.positions || []).filter((pos) => {
     const remaining = pos.remaining !== undefined ? pos.remaining : (pos.headcount || 0) - (pos.filledCount || 0);
@@ -338,6 +340,26 @@ export function ManageApplicantsModal({
                         <span>Message</span>
                       </button>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setReportTarget({ id: app.studentId, name: app.applicant?.name || 'Applicant' })}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '0.45rem 0.75rem',
+                        borderRadius: 'var(--radius-sm)',
+                        background: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#DC2626',
+                        fontSize: '0.8rem',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <IconFlag size={13} />
+                      <span>Report</span>
+                    </button>
 
                     {app.status === 'Pending' && (
                       <>
@@ -554,6 +576,14 @@ export function ManageApplicantsModal({
           )
         )}
       </div>
+
+      <ReportModal
+        isOpen={Boolean(reportTarget)}
+        onClose={() => setReportTarget(null)}
+        targetType="student"
+        targetId={reportTarget?.id}
+        targetLabel={reportTarget?.name || 'Applicant'}
+      />
     </div>
   );
 }
