@@ -23,6 +23,21 @@ export function ManageApplicantsModal({
   const [inviteSuccessMsg, setInviteSuccessMsg] = useState(null);
   const [selectedPositions, setSelectedPositions] = useState({});
   const [reportTarget, setReportTarget] = useState(null);
+  const [rejectingRemaining, setRejectingRemaining] = useState(false);
+
+  const filledPositionSpecialties = new Set(
+    (project?.positions || [])
+      .filter((pos) => {
+        const acceptedInList = applications.filter((a) => a.status === 'Accepted' && a.specialty === pos.specialty).length;
+        const filled = Math.max(pos.filledCount || 0, acceptedInList);
+        return filled >= (pos.headcount || 1);
+      })
+      .map((pos) => pos.specialty),
+  );
+
+  const pendingForFilledPositions = applications.filter(
+    (a) => a.status === 'Pending' && filledPositionSpecialties.has(a.specialty),
+  );
 
   const openPositions = (project?.positions || []).filter((pos) => {
     const remaining = pos.remaining !== undefined ? pos.remaining : (pos.headcount || 0) - (pos.filledCount || 0);
@@ -75,6 +90,25 @@ export function ManageApplicantsModal({
       setError(err.message || `Failed to ${decision} application.`);
     } finally {
       setActionLoading(null);
+    }
+  };
+
+  const handleRejectRemaining = async () => {
+    if (pendingForFilledPositions.length === 0) return;
+    setRejectingRemaining(true);
+    setError(null);
+    try {
+      await Promise.all(
+        pendingForFilledPositions.map((a) =>
+          applicationService.decideApplication(a.id, 'reject', 'position_filled'),
+        ),
+      );
+      await fetchApplicants();
+      if (onApplicantDecided) onApplicantDecided();
+    } catch (err) {
+      setError(err.message || 'Failed to reject remaining applications.');
+    } finally {
+      setRejectingRemaining(false);
     }
   };
 
@@ -238,7 +272,45 @@ export function ManageApplicantsModal({
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {applications.map((app) => (
+              {pendingForFilledPositions.length > 0 && (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '0.75rem',
+                    padding: '0.75rem 1rem',
+                    background: '#FFFBEB',
+                    border: '1px solid #FDE68A',
+                    borderRadius: 'var(--radius-sm)',
+                  }}
+                >
+                  <span style={{ fontSize: '0.84rem', color: '#92400E', fontWeight: '600' }}>
+                    {pendingForFilledPositions.length} pending application{pendingForFilledPositions.length === 1 ? '' : 's'} for filled position(s).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRejectRemaining}
+                    disabled={rejectingRemaining}
+                    style={{
+                      padding: '0.4rem 0.9rem',
+                      borderRadius: '6px',
+                      background: '#FEF2F2',
+                      border: '1px solid #FECACA',
+                      color: '#B91C1C',
+                      fontSize: '0.8rem',
+                      fontWeight: '700',
+                      cursor: rejectingRemaining ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    {rejectingRemaining ? 'Rejecting...' : `Reject Remaining Pending (${pendingForFilledPositions.length})`}
+                  </button>
+                </div>
+              )}
+              {applications.map((app) => {
+                const isPosFull = filledPositionSpecialties.has(app.specialty);
+                return (
                 <div
                   key={app.id}
                   style={{
@@ -381,26 +453,27 @@ export function ManageApplicantsModal({
                         </button>
                         <button
                           onClick={() => handleDecision(app.id, 'accept')}
-                          disabled={actionLoading === app.id}
+                          disabled={actionLoading === app.id || isPosFull}
                           style={{
                             padding: '0.45rem 1.1rem',
                             borderRadius: '6px',
-                            background: '#059669',
+                            background: isPosFull ? '#E2E8F0' : '#059669',
                             border: 'none',
-                            color: '#ffffff',
+                            color: isPosFull ? '#64748B' : '#ffffff',
                             fontSize: '0.85rem',
                             fontWeight: '700',
-                            cursor: 'pointer',
-                            boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)',
+                            cursor: actionLoading === app.id || isPosFull ? 'not-allowed' : 'pointer',
+                            boxShadow: isPosFull ? 'none' : '0 2px 6px rgba(5, 150, 105, 0.25)',
                           }}
                         >
-                          Accept Member
+                          {isPosFull ? 'Position Full' : 'Accept Member'}
                         </button>
                       </>
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )
         )}

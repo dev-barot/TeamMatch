@@ -76,6 +76,23 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
     }
   };
 
+  const handleWithdraw = async (id, isAccepted = false) => {
+    const msg = isAccepted
+      ? 'Leave this team? Your seat will reopen for other applicants.'
+      : 'Withdraw this application?';
+    if (!window.confirm(msg)) return;
+    setActionError('');
+    setDecidingId(id);
+    try {
+      await api.withdrawApplication(id);
+      setApplications((prev) => prev.filter((app) => app.id !== id));
+    } catch (err) {
+      setActionError(err.message || 'Failed to withdraw.');
+    } finally {
+      setDecidingId(null);
+    }
+  };
+
   const filteredApps = applications.filter((app) => {
     if (activeTab === 'sent' && app.status !== 'Sent') return false;
     if (activeTab === 'invited' && app.status !== 'Invited') return false;
@@ -527,22 +544,43 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
               {/* Right Action Trigger & Status */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
                 {app.status === 'Sent' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '6px 14px',
-                      backgroundColor: '#EFF6FF',
-                      border: '1px solid #BFDBFE',
-                      color: '#1E40AF',
-                      fontWeight: '800',
-                      fontSize: '0.82rem',
-                      borderRadius: '999px',
-                    }}
-                  >
-                    <span>↗</span> Sent
-                  </span>
+                  <>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 14px',
+                        backgroundColor: '#EFF6FF',
+                        border: '1px solid #BFDBFE',
+                        color: '#1E40AF',
+                        fontWeight: '800',
+                        fontSize: '0.82rem',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      <span>↗</span> Sent
+                    </span>
+                    <button
+                      type="button"
+                      disabled={decidingId === app.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleWithdraw(app.id, false);
+                      }}
+                      style={{
+                        padding: '0.45rem 0.9rem',
+                        backgroundColor: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#B91C1C',
+                        fontWeight: '800',
+                        fontSize: '0.8rem',
+                        cursor: decidingId === app.id ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {decidingId === app.id ? 'Withdrawing...' : 'Withdraw'}
+                    </button>
+                  </>
                 )}
 
                 {app.status === 'Invited' && (
@@ -607,22 +645,43 @@ export function ApplicationsView({ api = applicationApi, onSelectProject = null 
                 )}
 
                 {app.status === 'Accepted' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '6px 14px',
-                      backgroundColor: '#ECFDF5',
-                      border: '1px solid #A7F3D0',
-                      color: '#065F46',
-                      fontWeight: '800',
-                      fontSize: '0.82rem',
-                      borderRadius: '999px',
-                    }}
-                  >
-                    ✓ Accepted
-                  </span>
+                  <>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '6px 14px',
+                        backgroundColor: '#ECFDF5',
+                        border: '1px solid #A7F3D0',
+                        color: '#065F46',
+                        fontWeight: '800',
+                        fontSize: '0.82rem',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      ✓ Accepted
+                    </span>
+                    <button
+                      type="button"
+                      disabled={decidingId === app.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleWithdraw(app.id, true);
+                      }}
+                      style={{
+                        padding: '0.45rem 0.9rem',
+                        backgroundColor: '#FEF2F2',
+                        border: '1px solid #FECACA',
+                        color: '#B91C1C',
+                        fontWeight: '800',
+                        fontSize: '0.8rem',
+                        cursor: decidingId === app.id ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {decidingId === app.id ? 'Leaving...' : 'Leave Team'}
+                    </button>
+                  </>
                 )}
 
                 {app.status === 'Declined' && (

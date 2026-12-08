@@ -20,6 +20,7 @@ export function MyProjectsView({
   const [createdProjects, setCreatedProjects] = useState([]);
   const [joinedProjects, setJoinedProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [withdrawingId, setWithdrawingId] = useState(null);
 
   const createdPagination = usePagination(createdProjects, 10);
   const joinedPagination = usePagination(joinedProjects, 10);
@@ -41,6 +42,7 @@ export function MyProjectsView({
           .filter((a) => String(a.status || '').toLowerCase() === 'accepted' && a.project)
           .map((a) => ({
             ...a.project,
+            applicationId: a.id,
             appliedRole: a.specialty || 'Member',
             joinedAt: a.updatedAt || a.createdAt,
           }));
@@ -56,6 +58,18 @@ export function MyProjectsView({
   useEffect(() => {
     loadData();
   }, [loadData, refreshTrigger, currentUser?.id]);
+
+  const handleLeaveTeam = async (applicationId) => {
+    if (!applicationId) return;
+    if (!window.confirm('Leave this team? Your seat will reopen for other applicants.')) return;
+    setWithdrawingId(applicationId);
+    try {
+      await applicationService.withdrawApplication(applicationId);
+      await loadData();
+    } finally {
+      setWithdrawingId(null);
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%' }}>
@@ -502,24 +516,44 @@ export function MyProjectsView({
                     <span style={{ color: '#1F4FE0', fontWeight: '800' }}>{p.appliedRole}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onSelectProject) onSelectProject(p);
-                    }}
-                    style={{
-                      width: '100%',
-                      padding: '0.55rem',
-                      backgroundColor: '#FFFFFF',
-                      color: '#0F1B33',
-                      border: '1.5px solid #0F1B33',
-                      fontWeight: '800',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    View Project Details
-                  </button>
+                  <div style={{ display: 'flex', gap: '0.6rem' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onSelectProject) onSelectProject(p);
+                      }}
+                      style={{
+                        flex: 1,
+                        padding: '0.55rem',
+                        backgroundColor: '#FFFFFF',
+                        color: '#0F1B33',
+                        border: '1.5px solid #0F1B33',
+                        fontWeight: '800',
+                        fontSize: '0.82rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      View Project Details
+                    </button>
+                    {p.applicationId && (
+                      <button
+                        type="button"
+                        disabled={withdrawingId === p.applicationId}
+                        onClick={() => handleLeaveTeam(p.applicationId)}
+                        style={{
+                          padding: '0.55rem 0.9rem',
+                          backgroundColor: '#FEF2F2',
+                          color: '#DC2626',
+                          border: '1.5px solid #FECACA',
+                          fontWeight: '800',
+                          fontSize: '0.82rem',
+                          cursor: withdrawingId === p.applicationId ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        {withdrawingId === p.applicationId ? 'Leaving...' : 'Leave Team'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
