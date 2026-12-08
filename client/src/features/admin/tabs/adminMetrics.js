@@ -26,6 +26,7 @@ export function computeAdminMetrics({ accounts = [], projects = [], reports = []
   const totalAccounts = accounts.length;
   const activeAccounts = accounts.filter((a) => a.isActive).length;
   const verifiedAccounts = accounts.filter((a) => a.isEmailVerified && a.accountType !== 'admin').length;
+  const campusVerifiedAccounts = accounts.filter((a) => a.isCampusVerified && a.accountType !== 'admin').length;
   const unverifiedAccounts = accounts.filter((a) => !a.isEmailVerified && a.accountType !== 'admin').length;
   const adminCount = accounts.filter((a) => a.accountType === 'admin').length;
 
@@ -64,6 +65,7 @@ export function computeAdminMetrics({ accounts = [], projects = [], reports = []
     totalAccounts,
     activeAccounts,
     verifiedAccounts,
+    campusVerifiedAccounts,
     unverifiedAccounts,
     adminCount,
     totalProjects,

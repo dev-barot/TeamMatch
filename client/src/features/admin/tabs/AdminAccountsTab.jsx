@@ -1,5 +1,6 @@
 import React from 'react';
 import { IconSearch } from '../../../components/ui/Icons.jsx';
+import { VerificationBadge } from '../../../components/ui/VerificationBadge.jsx';
 
 export function AdminAccountsTab({
   accounts,
@@ -180,7 +181,10 @@ export function AdminAccountsTab({
                         >
                           {(acc.name || 'U').slice(0, 1)}
                         </div>
-                        {acc.name}
+                        <span>{acc.name}</span>
+                        {!isAccAdmin && acc.isCampusVerified && (
+                          <VerificationBadge isCampusVerified={acc.isCampusVerified} compact />
+                        )}
                       </div>
                     </td>
                     <td style={{ padding: '0.85rem 1rem', color: '#475569', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
+import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 import { projectApi } from '../../api/projectApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 
@@ -212,9 +213,20 @@ export function ExploreView({
               </span>
             </div>
 
-            <h2 style={{ fontSize: '1.45rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.85rem 0', letterSpacing: '-0.01em' }}>
+            <h2 style={{ fontSize: '1.45rem', fontWeight: '900', color: '#0F1B33', margin: '0 0 0.55rem 0', letterSpacing: '-0.01em' }}>
               {bestMatch.project?.title || 'Matched Project'}
             </h2>
+
+            {bestMatch.project?.creator && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.75rem', fontSize: '0.8rem', color: '#475569', fontWeight: '700' }}>
+                <span>Posted by {bestMatch.project.creator.name}</span>
+                <VerificationBadge
+                  isCampusVerified={bestMatch.project.creator.isCampusVerified}
+                  isEmailVerified={bestMatch.project.creator.isEmailVerified}
+                  compact
+                />
+              </div>
+            )}
 
             {/* Reason chips */}
             {Array.isArray(bestMatch.match?.reasons) && (
@@ -544,9 +556,20 @@ export function ExploreView({
               </div>
 
               {/* Title */}
-              <h3 style={{ fontSize: '1rem', fontWeight: '900', color: '#0F1B33', lineHeight: 1.3, margin: '0 0 0.5rem 0' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: '900', color: '#0F1B33', lineHeight: 1.3, margin: '0 0 0.45rem 0' }}>
                 {p.title}
               </h3>
+
+              {p.creator && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', marginBottom: '0.55rem', fontSize: '0.75rem', color: '#475569', fontWeight: '700' }}>
+                  <span>By {p.creator.name}</span>
+                  <VerificationBadge
+                    isCampusVerified={p.creator.isCampusVerified}
+                    isEmailVerified={p.creator.isEmailVerified}
+                    compact
+                  />
+                </div>
+              )}
 
               {/* Description */}
               <p style={{ fontSize: '0.78rem', color: '#475569', margin: '0 0 0.85rem 0', lineHeight: 1.4 }}>

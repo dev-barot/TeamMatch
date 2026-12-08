@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { projectApi } from '../../api/projectApi.js';
 import { IconCourse, IconClose, IconCrown, IconUsers, IconMessages } from '../../components/ui/Icons.jsx';
+import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
 export function ProjectDetailsModal({
   project,
@@ -77,6 +78,16 @@ export function ProjectDetailsModal({
             <h1 style={{ fontSize: '1.75rem', fontWeight: '900', lineHeight: 1.25, color: '#0f172a', letterSpacing: '-0.02em' }}>
               {project.title}
             </h1>
+            {project.creator && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.45rem', flexWrap: 'wrap', fontSize: '0.82rem', color: '#475569', fontWeight: '600' }}>
+                <span>Posted by <strong style={{ color: '#0f172a' }}>{project.creator.name}</strong></span>
+                <VerificationBadge
+                  isCampusVerified={project.creator.isCampusVerified}
+                  isEmailVerified={project.creator.isEmailVerified}
+                  compact
+                />
+              </div>
+            )}
           </div>
 
           <button

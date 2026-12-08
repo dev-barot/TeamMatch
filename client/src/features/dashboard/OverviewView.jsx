@@ -4,6 +4,7 @@ import { matchingApi } from '../../api/matchingApi.js';
 import { applicationApi } from '../../api/applicationApi.js';
 import { messagingApi } from '../../api/messagingApi.js';
 import { projectApi } from '../../api/projectApi.js';
+import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
 export function OverviewView({
   currentUser,
@@ -472,8 +473,15 @@ export function OverviewView({
 
                 {/* Match Info */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: '800', fontSize: '0.96rem', color: '#0F1B33', marginBottom: '0.35rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {item.title}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
+                    <div style={{ fontWeight: '800', fontSize: '0.96rem', color: '#0F1B33', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {item.title}
+                    </div>
+                    <VerificationBadge
+                      isCampusVerified={item.rawProject?.creator?.isCampusVerified}
+                      isEmailVerified={item.rawProject?.creator?.isEmailVerified}
+                      compact
+                    />
                   </div>
                   <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                     {item.tags.map((t, idx) => (

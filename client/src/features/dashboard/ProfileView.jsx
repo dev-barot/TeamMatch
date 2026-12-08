@@ -8,6 +8,7 @@ import {
   IconCode,
   IconFileText,
 } from '../../components/ui/Icons.jsx';
+import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
 export function ProfileView({
   currentUser,
@@ -139,22 +140,11 @@ export function ProfileView({
               </span>
 
               {/* Verification Badge */}
-              <div
-                style={{
-                  padding: '4px 12px',
-                  border: '1.5px solid #0F1B33',
-                  borderRadius: '2px',
-                  backgroundColor: '#FFFFFF',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.78rem',
-                  fontWeight: '800',
-                  color: '#0F1B33',
-                }}
-              >
-                <span style={{ color: '#F59E0B' }}>◆</span> Verified
-              </div>
+              <VerificationBadge
+                isCampusVerified={currentUser?.isCampusVerified}
+                isEmailVerified={currentUser?.isEmailVerified}
+                showUnverified
+              />
             </div>
 
             {/* Right: Circular Completeness Gauge side-by-side */}

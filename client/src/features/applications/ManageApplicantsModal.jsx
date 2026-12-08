@@ -3,6 +3,7 @@ import { applicationApi } from '../../api/applicationApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 import { MatchScoreBadge } from '../matching/MatchScoreBadge.jsx';
 import { IconClose, IconUsers, IconSpark, IconMessages, IconCheck, IconEmptyDraft } from '../../components/ui/Icons.jsx';
+import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
 export function ManageApplicantsModal({ project, onClose, onApplicantDecided, onMessageApplicant }) {
   const [activeTab, setActiveTab] = useState('applicants'); // 'applicants' | 'recommendations'
@@ -239,8 +240,20 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
-                      <span style={{ fontWeight: '800', fontSize: '0.95rem', color: 'var(--ink)' }}>Position: {app.specialty}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem', flexWrap: 'wrap' }}>
+                      {app.applicant?.name && (
+                        <span style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--ink)' }}>
+                          {app.applicant.name}
+                        </span>
+                      )}
+                      {app.applicant && (
+                        <VerificationBadge
+                          isCampusVerified={app.applicant.isCampusVerified}
+                          isEmailVerified={app.applicant.isEmailVerified}
+                          compact
+                        />
+                      )}
+                      <span style={{ fontWeight: '700', fontSize: '0.88rem', color: 'var(--ink-muted)' }}>Position: {app.specialty}</span>
                       <span className="geo-tag" style={{
                         background: app.status === 'Accepted' ? '#ecfdf5' : '#fffbeb',
                         color: app.status === 'Accepted' ? '#059669' : '#b45309',
@@ -267,7 +280,7 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                         type="button"
                         onClick={() => onMessageApplicant({
                           id: app.studentId,
-                          name: 'Applicant',
+                          name: app.applicant?.name || 'Applicant',
                           specialty: app.specialty,
                         })}
                         style={{
@@ -365,6 +378,11 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                   <div style={{ flex: 1, minWidth: '240px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem', flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: '800', fontSize: '1.05rem', color: 'var(--ink)' }}>{cand.name}</span>
+                      <VerificationBadge
+                        isCampusVerified={cand.isCampusVerified}
+                        isEmailVerified={cand.isEmailVerified}
+                        compact
+                      />
                       <MatchScoreBadge match={match} />
                     </div>
 
