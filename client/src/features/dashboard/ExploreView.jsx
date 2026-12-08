@@ -2,6 +2,23 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+
+export function summarizeProjectSeats(project) {
+  const positions = Array.isArray(project?.positions) ? project.positions : [];
+  if (positions.length > 0) {
+    const total = positions.reduce((acc, pos) => acc + (pos.headcount ?? 1), 0);
+    const filled = positions.reduce((acc, pos) => acc + (pos.filledCount ?? 0), 0);
+    return {
+      total,
+      filled,
+      open: Math.max(0, total - filled),
+    };
+  }
+  const total = project?.rolesTotal ?? 1;
+  const filled = project?.rolesFilled ?? 0;
+  const open = project?.openSpots ?? Math.max(0, total - filled);
+  return { total, filled, open };
+}
 import { projectApi } from '../../api/projectApi.js';
 import { matchingApi } from '../../api/matchingApi.js';
 
@@ -126,7 +143,7 @@ export function ExploreView({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <span style={{ color: '#F59E0B', fontSize: '0.85rem' }}>◆</span>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', fontWeight: '700', letterSpacing: '0.08em', color: '#1F4FE0' }}>
-              02 / EXPLORE OU
+              02 / EXPLORE PROJECTS
             </span>
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: '900', color: '#0F1B33', letterSpacing: '-0.02em', margin: 0 }}>
@@ -576,23 +593,22 @@ export function ExploreView({
                 {p.description}
               </p>
 
-              {/* Roles indicator */}
+              {/* Positions indicator */}
               {(() => {
-                const totalRoles = (p.positions || []).reduce((acc, pos) => acc + (pos.headcount || 1), p.rolesTotal || 1);
-                const filledRoles = (p.positions || []).reduce((acc, pos) => acc + (pos.filledCount || 0), p.rolesFilled || 0);
+                const { total: totalPositions, filled: filledPositions } = summarizeProjectSeats(p);
                 return (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.85rem' }}>
                     <span style={{ fontSize: '0.76rem', fontWeight: '800', color: '#0F1B33' }}>
-                      Roles ({filledRoles}/{totalRoles})
+                      Positions ({filledPositions}/{totalPositions})
                     </span>
                     <div style={{ display: 'flex', gap: '3px' }}>
-                      {Array.from({ length: Math.min(8, totalRoles) }).map((_, i) => (
+                      {Array.from({ length: Math.min(8, totalPositions) }).map((_, i) => (
                         <div
                           key={i}
                           style={{
                             width: '10px',
                             height: '10px',
-                            backgroundColor: i < filledRoles ? '#1F4FE0' : '#FFFFFF',
+                            backgroundColor: i < filledPositions ? '#1F4FE0' : '#FFFFFF',
                             border: '1.5px solid #1F4FE0',
                           }}
                         />
@@ -674,7 +690,7 @@ export function ExploreView({
               }}
             >
               <span style={{ fontSize: '0.72rem', fontWeight: '800', letterSpacing: '0.04em', color: '#475569' }}>
-                {p.workload || (p.commitmentLevel ? p.commitmentLevel.toUpperCase() : 'MEDIUM')} • {p.openSpots || (p.positions ? p.positions.length : 1)} OPEN
+                {p.workload || (p.commitmentLevel ? p.commitmentLevel.toUpperCase() : 'MEDIUM')} • {summarizeProjectSeats(p).open} OPEN
               </span>
               {p.score > 0 ? (
                 <div

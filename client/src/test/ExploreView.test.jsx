@@ -91,4 +91,34 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     expect(screen.getByText(/VIEW/i)).toBeInTheDocument();
     expect(screen.queryByText('50')).not.toBeInTheDocument();
   });
+
+  it('displays accurate Positions (filled/total), real open seat counts, and 02 / EXPLORE PROJECTS heading', async () => {
+    const projectWithTwoSeats = {
+      id: 'proj-seats-1',
+      title: 'Distributed Cache',
+      description: 'In-memory key-value engine.',
+      category: 'Class Project',
+      commitmentLevel: 'high',
+      requiredSkills: ['go'],
+      positions: [
+        { specialty: 'Backend', headcount: 2, filledCount: 1 },
+        { specialty: 'DevOps', headcount: 1, filledCount: 0 },
+      ],
+    };
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: [projectWithTwoSeats] }) }}
+        matchingService={{ getMatchedProjects: async () => ({ matches: [] }) }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('Distributed Cache')).toBeInTheDocument());
+    expect(screen.getByText('02 / EXPLORE PROJECTS')).toBeInTheDocument();
+    expect(screen.getByText('Positions (1/3)')).toBeInTheDocument();
+    expect(screen.getByText('HIGH • 2 OPEN')).toBeInTheDocument();
+  });
 });
