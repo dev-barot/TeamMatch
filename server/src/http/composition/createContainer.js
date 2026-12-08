@@ -9,6 +9,7 @@ import { InMemoryMessageRepository } from '../../infrastructure/mongo/InMemoryMe
 import { InMemoryNotificationRepository } from '../../infrastructure/mongo/InMemoryNotificationRepository.js';
 import { InMemoryReportRepository } from '../../infrastructure/mongo/InMemoryReportRepository.js';
 import { InMemoryAuditLogRepository } from '../../infrastructure/mongo/InMemoryAuditLogRepository.js';
+import { InMemoryFeedbackRepository } from '../../infrastructure/mongo/InMemoryFeedbackRepository.js';
 import { RealtimeNotificationPublisher } from '../../infrastructure/notifications/RealtimeNotificationPublisher.js';
 import { Clock } from '../../ports/Clock.js';
 
@@ -29,6 +30,11 @@ export function createContainer(customDeps = {}) {
     notificationRepository,
     reportRepository: customDeps.reportRepository || new InMemoryReportRepository(),
     auditLogRepository: customDeps.auditLogRepository || new InMemoryAuditLogRepository(),
+    feedbackRepository: customDeps.feedbackRepository || new InMemoryFeedbackRepository(),
+    internalTeamEmails: customDeps.internalTeamEmails ||
+      (process.env.INTERNAL_TEAM_EMAILS
+        ? process.env.INTERNAL_TEAM_EMAILS.split(',').map((s) => s.trim()).filter(Boolean)
+        : []),
     realtimePublisher,
     notificationPublisher: customDeps.notificationPublisher || new RealtimeNotificationPublisher({
       notificationRepository,

@@ -17,7 +17,7 @@ describe('HTTP Composition Root (Phase 4)', () => {
     expect(deps.tokenSigner).toBeDefined();
   });
 
-  it('buildModuleRoutes mounts all 9 API route prefixes in order', () => {
+  it('buildModuleRoutes mounts all 10 API route prefixes in order', () => {
     const deps = createContainer();
     const noop = (_req, _res, next) => next();
 
@@ -37,6 +37,7 @@ describe('HTTP Composition Root (Phase 4)', () => {
       '/notifications',
       '/admin',
       '/moderation',
+      '/feedback',
     ]);
   });
 

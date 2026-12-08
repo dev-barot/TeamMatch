@@ -7,6 +7,7 @@ import { createMessagingRouter } from '../routes/messagingRoutes.js';
 import { createNotificationRouter } from '../routes/notificationRoutes.js';
 import { createAdminRouter } from '../routes/adminRoutes.js';
 import { createModerationRouter } from '../routes/moderationRoutes.js';
+import { createFeedbackRouter } from '../routes/feedbackRoutes.js';
 
 import { SignUp } from '../../application/identity/SignUp.js';
 import { VerifyEmail } from '../../application/identity/VerifyEmail.js';
@@ -43,6 +44,10 @@ import { ListReports } from '../../application/moderation/ListReports.js';
 import { MarkReportReviewed } from '../../application/moderation/MarkReportReviewed.js';
 import { ReportStudent } from '../../application/moderation/ReportStudent.js';
 import { ReportConversation } from '../../application/moderation/ReportConversation.js';
+import { GetPlatformEvidence } from '../../application/moderation/GetPlatformEvidence.js';
+import { SubmitFeedback } from '../../application/feedback/SubmitFeedback.js';
+import { GetMyFeedback } from '../../application/feedback/GetMyFeedback.js';
+import { ListFeedback } from '../../application/feedback/ListFeedback.js';
 
 import { GetOrCreateConversation } from '../../application/messaging/GetOrCreateConversation.js';
 import { SendMessage } from '../../application/messaging/SendMessage.js';
@@ -139,7 +144,17 @@ function buildMessagingRoutes(deps, { requireAuth, requireVerified }) {
 }
 
 function buildModerationRoutes(deps, { requireAuth, requireVerified, requireAdmin }) {
-  const { studentRepository, projectRepository, applicationRepository, conversationRepository, reportRepository, auditLogRepository, notificationPublisher } = deps;
+  const {
+    studentRepository,
+    projectRepository,
+    applicationRepository,
+    conversationRepository,
+    reportRepository,
+    auditLogRepository,
+    feedbackRepository,
+    internalTeamEmails = [],
+    notificationPublisher,
+  } = deps;
   return [
     ['/admin', createAdminRouter({
       listAccountsUseCase: new ListAccounts({ studentRepository }),
@@ -147,6 +162,16 @@ function buildModerationRoutes(deps, { requireAuth, requireVerified, requireAdmi
       adminCloseProjectUseCase: new AdminCloseProject({ projectRepository, applicationRepository, notificationPublisher }),
       listReportsUseCase: new ListReports({ reportRepository }),
       markReportReviewedUseCase: new MarkReportReviewed({ reportRepository }),
+      listFeedbackUseCase: feedbackRepository
+        ? new ListFeedback({ feedbackRepository, studentRepository, internalEmails: internalTeamEmails })
+        : null,
+      getPlatformEvidenceUseCase: new GetPlatformEvidence({
+        studentRepository,
+        projectRepository,
+        applicationRepository,
+        feedbackRepository,
+        internalEmails: internalTeamEmails,
+      }),
       studentRepository,
       auditLogRepository,
       requireAuth,
@@ -158,6 +183,13 @@ function buildModerationRoutes(deps, { requireAuth, requireVerified, requireAdmi
       requireAuth,
       requireVerified,
     })],
+    ...(feedbackRepository
+      ? [['/feedback', createFeedbackRouter({
+          submitFeedbackUseCase: new SubmitFeedback({ feedbackRepository, studentRepository }),
+          getMyFeedbackUseCase: new GetMyFeedback({ feedbackRepository }),
+          requireAuth,
+        })]]
+      : []),
   ];
 }
 

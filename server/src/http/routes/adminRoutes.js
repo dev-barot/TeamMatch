@@ -30,6 +30,8 @@ export function createAdminRouter({
   adminCloseProjectUseCase,
   listReportsUseCase,
   markReportReviewedUseCase,
+  listFeedbackUseCase = null,
+  getPlatformEvidenceUseCase = null,
   studentRepository,
   auditLogRepository = null,
   requireAuth,
@@ -259,6 +261,42 @@ export function createAdminRouter({
       res.status(200).json({ auditLogs, count: auditLogs.length });
     } catch (err) {
       res.status(500).json({ error: err.message || 'Failed to list audit logs.' });
+    }
+  });
+
+  // GET /admin/feedback — list student feedback (M9)
+  router.get('/feedback', async (req, res) => {
+    try {
+      const feedback = listFeedbackUseCase
+        ? await listFeedbackUseCase.execute({
+            requesterAccountType: req.user.accountType,
+            limit: req.query.limit,
+            offset: req.query.offset,
+          })
+        : [];
+      res.status(200).json({ feedback, count: feedback.length });
+    } catch (err) {
+      if (err instanceof UnauthorizedAdminActionError) {
+        return res.status(403).json({ error: err.message, rule: 'R2' });
+      }
+      res.status(500).json({ error: err.message || 'Failed to list feedback.' });
+    }
+  });
+
+  // GET /admin/evidence — dynamic outside-user & adoption evidence metrics (M9)
+  router.get('/evidence', async (req, res) => {
+    try {
+      const evidence = getPlatformEvidenceUseCase
+        ? await getPlatformEvidenceUseCase.execute({
+            requesterAccountType: req.user.accountType,
+          })
+        : null;
+      res.status(200).json({ evidence });
+    } catch (err) {
+      if (err instanceof UnauthorizedAdminActionError) {
+        return res.status(403).json({ error: err.message, rule: 'R2' });
+      }
+      res.status(500).json({ error: err.message || 'Failed to compute evidence metrics.' });
     }
   });
 
