@@ -2,13 +2,7 @@ import React, { useState } from 'react';
 import { projectApi } from '../../api/projectApi.js';
 import { IconClose } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
-
-const SPECIALTIES = ['Frontend', 'Backend', 'ML', 'DevOps', 'UI/UX', 'Other'];
-const COMMITMENT_LEVELS = [
-  { value: 'low', label: 'Low (<10 hrs/wk)' },
-  { value: 'medium', label: 'Medium (10-20 hrs/wk)' },
-  { value: 'high', label: 'High (20+ hrs/wk)' },
-];
+import { SPECIALTIES, COMMITMENT_LEVELS } from '../../constants/projectOptions.js';
 
 export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
   const [title, setTitle] = useState('');
@@ -239,7 +233,7 @@ export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
                 }}
               >
                 {COMMITMENT_LEVELS.map(c => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
+                  <option key={c.value} value={c.value}>{c.detailLabel}</option>
                 ))}
               </select>
             </div>

@@ -57,6 +57,10 @@ describe('ApplicationsView — Persisted Invitation Decisions', () => {
     render(<ApplicationsView api={stubApi} />);
     await waitFor(() => expect(screen.getByText('Invited')).toBeInTheDocument());
 
+    for (const specialty of ['Frontend', 'Backend', 'ML', 'DevOps', 'UI/UX', 'Other']) {
+      expect(screen.getByRole('option', { name: specialty })).toBeInTheDocument();
+    }
+
     fireEvent.click(screen.getByText('Invited').closest('div[style]'));
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { projectApi } from '../../api/projectApi.js';
 import { IconCourse, IconClose, IconCrown, IconUsers, IconMessages } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+import { formatCommitment } from '../../constants/projectOptions.js';
 
 export function ProjectDetailsModal({
   project,
@@ -138,15 +139,20 @@ export function ProjectDetailsModal({
         }}>
           <div>
             <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700' }}>Commitment</span>
-            <p style={{ fontSize: '0.95rem', fontWeight: '700', marginTop: '2px', textTransform: 'capitalize', color: '#0f172a' }}>
-              {project.commitmentLevel} Workload
+            <p style={{ fontSize: '0.95rem', fontWeight: '700', marginTop: '2px', color: '#0f172a' }}>
+              {formatCommitment(project.commitmentLevel)}
             </p>
           </div>
           <div>
             <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700' }}>Positions Open</span>
-            <p style={{ fontSize: '0.95rem', fontWeight: '700', marginTop: '2px', color: '#059669' }}>
-              {(project.positions || []).reduce((acc, p) => acc + ((p.headcount || 0) - (p.filledCount || 0)), 0)} seats available
-            </p>
+            {(() => {
+              const openSeats = (project.positions || []).reduce((acc, p) => acc + ((p.headcount || 0) - (p.filledCount || 0)), 0);
+              return (
+                <p style={{ fontSize: '0.95rem', fontWeight: '700', marginTop: '2px', color: '#059669' }}>
+                  {openSeats} {openSeats === 1 ? 'seat' : 'seats'} available
+                </p>
+              );
+            })()}
           </div>
           <div>
             <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: '700' }}>Posted</span>

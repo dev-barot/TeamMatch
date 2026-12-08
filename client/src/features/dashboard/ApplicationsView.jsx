@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { IsometricBuilding, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch, IconSpark, IconCode, IconUsers } from '../../components/ui/Icons.jsx';
 import { applicationApi } from '../../api/applicationApi.js';
+import { SPECIALTIES } from '../../constants/projectOptions.js';
 
 export function ApplicationsView({ api = applicationApi } = {}) {
   const [activeTab, setActiveTab] = useState('sent'); // 'sent' | 'invited' | 'accepted' | 'declined'
@@ -371,9 +372,9 @@ export function ApplicationsView({ api = applicationApi } = {}) {
           }}
         >
           <option value="All">All Roles</option>
-          <option value="Frontend">Frontend</option>
-          <option value="Backend">Backend</option>
-          <option value="ML">ML</option>
+          {SPECIALTIES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
 
         <select

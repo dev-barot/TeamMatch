@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { CircularGauge, GeometricAccents, CardCornerBrackets } from './ArchitecturalGraphics.jsx';
 import { IconSearch, IconCalendar, IconLocation } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
+import { SPECIALTIES, COMMITMENT_LEVELS, formatCommitment } from '../../constants/projectOptions.js';
 
 export const MIN_AI_MATCH_SCORE = 25;
 
@@ -283,7 +284,7 @@ export function ExploreView({
             {/* Meta line */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', fontSize: '0.82rem', fontWeight: '700', color: '#475569' }}>
               <span>Category: {bestMatch.project?.category || 'General'}</span>
-              <span>Commitment: {bestMatch.project?.commitmentLevel || 'Flexible'}</span>
+              <span>Weekly Commitment: {bestMatch.project?.commitmentLevel ? formatCommitment(bestMatch.project.commitmentLevel) : 'Flexible'}</span>
             </div>
           </div>
 
@@ -413,9 +414,9 @@ export function ExploreView({
           }}
         >
           <option value="Any">Any specialty</option>
-          <option value="Frontend">Frontend</option>
-          <option value="Backend">Backend</option>
-          <option value="ML">ML</option>
+          {SPECIALTIES.map((s) => (
+            <option key={s} value={s}>{s}</option>
+          ))}
         </select>
 
         <select
@@ -438,10 +439,10 @@ export function ExploreView({
             boxSizing: 'border-box',
           }}
         >
-          <option value="Any">Any workload</option>
-          <option value="LOW">Low workload</option>
-          <option value="MEDIUM">Medium workload</option>
-          <option value="HIGH">High workload</option>
+          <option value="Any">Any time</option>
+          {COMMITMENT_LEVELS.map((c) => (
+            <option key={c.filterValue} value={c.filterValue}>{c.filterLabel}</option>
+          ))}
         </select>
 
         <select
@@ -697,7 +698,7 @@ export function ExploreView({
               }}
             >
               <span style={{ fontSize: '0.72rem', fontWeight: '800', letterSpacing: '0.04em', color: '#475569' }}>
-                {p.workload || (p.commitmentLevel ? p.commitmentLevel.toUpperCase() : 'MEDIUM')} • {summarizeProjectSeats(p).open} OPEN
+                {p.workload || formatCommitment(p.commitmentLevel, 'short')} • {summarizeProjectSeats(p).open} OPEN
               </span>
               {p.score > 0 ? (
                 <div

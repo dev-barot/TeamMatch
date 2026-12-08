@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { studentApi } from '../../api/studentApi.js';
 import { IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
+import { SPECIALTIES } from '../../constants/projectOptions.js';
 
 export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
   const [profile, setProfile] = useState({
@@ -156,12 +157,9 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
                   fontSize: '0.92rem',
                 }}
               >
-                <option value="Frontend">Frontend</option>
-                <option value="Backend">Backend</option>
-                <option value="ML">ML</option>
-                <option value="DevOps">DevOps</option>
-                <option value="UI/UX">UI/UX</option>
-                <option value="Other">Other</option>
+                {SPECIALTIES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
               </select>
             </div>
 

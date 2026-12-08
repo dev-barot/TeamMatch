@@ -119,7 +119,14 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     await waitFor(() => expect(screen.getByText('Distributed Cache')).toBeInTheDocument());
     expect(screen.getByText('02 / EXPLORE PROJECTS')).toBeInTheDocument();
     expect(screen.getByText('Positions (1/3)')).toBeInTheDocument();
-    expect(screen.getByText('HIGH • 2 OPEN')).toBeInTheDocument();
+    expect(screen.getByText('20+h/wk • 2 OPEN')).toBeInTheDocument();
+
+    for (const specialty of ['Frontend', 'Backend', 'ML', 'DevOps', 'UI/UX', 'Other']) {
+      expect(screen.getByRole('option', { name: specialty })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('option', { name: '<10 hrs/wk (Light)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '10–20 hrs/wk (Moderate)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '20+ hrs/wk (Intensive)' })).toBeInTheDocument();
   });
 
   it('excludes weak <25 matches from AI matches and Best Match banner while passing full project objects on click', async () => {
@@ -218,6 +225,7 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
 
     await waitFor(() => expect(screen.getByText(/BEST MATCH FOR YOU/i)).toBeInTheDocument());
     expect(screen.getAllByText('Playtube').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Weekly Commitment: 10–20 hrs\/wk \(Moderate\)/i)).toBeInTheDocument();
     expect(screen.queryByText('Task Board')).not.toBeInTheDocument();
 
     screen.getByText(/BEST MATCH FOR YOU/i).click();

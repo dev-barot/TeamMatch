@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { authApi } from '../../api/authApi.js';
 import { IconMail, IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
+import { SPECIALTIES } from '../../constants/projectOptions.js';
 
 export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup' | 'verify'
@@ -476,12 +477,9 @@ export function AuthModal({ initialMode = 'login', onClose, onSuccess }) {
                       fontSize: '0.92rem',
                     }}
                   >
-                    <option value="Frontend">Frontend</option>
-                    <option value="Backend">Backend</option>
-                    <option value="ML">ML</option>
-                    <option value="DevOps">DevOps</option>
-                    <option value="UI/UX">UI/UX</option>
-                    <option value="Other">Other</option>
+                    {SPECIALTIES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
                   </select>
                 </div>
 

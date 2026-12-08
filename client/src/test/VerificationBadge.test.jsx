@@ -91,5 +91,7 @@ describe('Campus Verified Creator Indicator in Project Views', () => {
 
     expect(screen.getByText('Priya Campus')).toBeInTheDocument();
     expect(screen.getByText('Campus Verified')).toBeInTheDocument();
+    expect(screen.getByText('10–20 hrs/wk (Moderate)')).toBeInTheDocument();
+    expect(screen.getByText('1 seat available')).toBeInTheDocument();
   });
 });
