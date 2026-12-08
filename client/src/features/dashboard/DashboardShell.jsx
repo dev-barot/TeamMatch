@@ -6,6 +6,7 @@ import { MessagesView } from './MessagesView.jsx';
 import { ProfileView } from './ProfileView.jsx';
 import { MyProjectsView } from './MyProjectsView.jsx';
 import { IconWarning, IconCheck } from '../../components/ui/Icons.jsx';
+import { FeedbackWidget } from '../../components/ui/FeedbackWidget.jsx';
 import { messagingApi } from '../../api/messagingApi.js';
 import { onSocketChange } from '../../api/socketClient.js';
 
@@ -988,6 +989,8 @@ export function DashboardShell({
           )}
         </main>
       </div>
+
+      <FeedbackWidget onOpenFeedback={() => setActiveTab('profile')} />
     </div>
   );
 }

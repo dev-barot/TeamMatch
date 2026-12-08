@@ -10,12 +10,20 @@ const FEEDBACK_URL =
   import.meta.env.VITE_FEEDBACK_URL ||
   'mailto:feedback@teammatch.app?subject=TeamMatch Feedback';
 
-export function FeedbackWidget() {
+export function FeedbackWidget({ onOpenFeedback = null } = {}) {
   const [expanded, setExpanded] = useState(false);
+
+  const handleToggle = () => {
+    if (onOpenFeedback) {
+      onOpenFeedback();
+      return;
+    }
+    setExpanded((v) => !v);
+  };
 
   return (
     <div className="feedback-widget">
-      {expanded && (
+      {!onOpenFeedback && expanded && (
         <div style={{
           marginBottom: '0.75rem',
           background: '#ffffff',
@@ -48,8 +56,9 @@ export function FeedbackWidget() {
         </div>
       )}
       <button
-        onClick={() => setExpanded((v) => !v)}
+        onClick={handleToggle}
         id="feedback-toggle"
+        type="button"
         aria-label={expanded ? 'Close feedback panel' : 'Give feedback'}
         aria-expanded={expanded}
         style={{
