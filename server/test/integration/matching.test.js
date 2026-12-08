@@ -197,5 +197,31 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
       // Only Bob remains as a fresh candidate
       expect(results.map(r => r.student.id)).toEqual([candidate2.id]);
     });
+
+    it('excludes platform admin accounts from candidate recommendations', async () => {
+      const adminUser = new Student({
+        id: 'admin-99',
+        name: 'Platform Admin',
+        account: new Account({
+          email: 'admin@dau.ac.in',
+          passwordHash: 'hash_secret',
+          accountType: 'admin',
+          isEmailVerified: true,
+        }),
+        profile: new Profile({
+          skills: ['React', 'Node.js'],
+          specialty: 'Backend',
+          weeklyAvailability: 10,
+        }),
+      });
+      await studentRepo.save(adminUser);
+
+      const results = await findMatchedStudents.execute({
+        projectId: project1.id,
+        requesterId: creator.id,
+      });
+
+      expect(results.map(r => r.student.id)).not.toContain('admin-99');
+    });
   });
 });

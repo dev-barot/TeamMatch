@@ -1,4 +1,5 @@
 import { ProjectNotFoundError } from '../../domain/projects/errors.js';
+import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 import { MatchingEngine } from '../../domain/matching/MatchingEngine.js';
 import { rankStudentsForProject } from '../../domain/matching/ranker.js';
@@ -43,11 +44,12 @@ export class FindMatchedStudentsForProject {
       ...activeApps.map(a => a.studentId),
     ]);
 
-    // Query candidate verified students (Rule R5)
-    const candidates = await this.studentRepo.findAllVerified({
+    // Query candidate verified non-admin students (Rule R5)
+    const rawCandidates = await this.studentRepo.findAllVerified({
       excludeIds: Array.from(excludedStudentIds),
       limit: 100,
     });
+    const candidates = rawCandidates.filter(s => s?.account?.accountType !== ACCOUNT_TYPES.ADMIN);
 
     return rankStudentsForProject(project, teamMembers, candidates, limit, this.matchingEngine).map(
       ({ student, match }) => ({

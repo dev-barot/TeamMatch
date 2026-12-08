@@ -1,4 +1,5 @@
 import { StudentRepository } from '../../ports/StudentRepository.js';
+import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 
 export class InMemoryStudentRepository extends StudentRepository {
   constructor() {
@@ -47,7 +48,11 @@ export class InMemoryStudentRepository extends StudentRepository {
     const excludeIds = new Set((filters.excludeIds || []).map(String));
 
     for (const student of this.students.values()) {
-      if (student.account.isEmailVerified && student.account.isActive) {
+      if (
+        student.account.isEmailVerified &&
+        student.account.isActive &&
+        student.account.accountType !== ACCOUNT_TYPES.ADMIN
+      ) {
         if (!excludeIds.has(String(student.id))) {
           results.push(student);
         }

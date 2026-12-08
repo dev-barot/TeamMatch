@@ -1,6 +1,6 @@
 import { StudentRepository } from '../../ports/StudentRepository.js';
 import { Student } from '../../domain/identity/Student.js';
-import { Account } from '../../domain/identity/Account.js';
+import { Account, ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 import { Profile } from '../../domain/identity/Profile.js';
 import { StudentModel } from './schemas/StudentModel.js';
 
@@ -75,7 +75,11 @@ export class MongooseStudentRepository extends StudentRepository {
   }
 
   async findAllVerified(filters = {}) {
-    const query = { isEmailVerified: true, isActive: true };
+    const query = {
+      isEmailVerified: true,
+      isActive: true,
+      accountType: { $ne: ACCOUNT_TYPES.ADMIN },
+    };
     if (filters.excludeIds && filters.excludeIds.length > 0) {
       query._id = { $nin: filters.excludeIds };
     }
