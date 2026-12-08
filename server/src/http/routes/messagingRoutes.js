@@ -6,6 +6,7 @@ import {
   InvalidMessageContentError,
   ConversationNotFoundError,
 } from '../../domain/messaging/errors.js';
+import { StudentNotFoundError } from '../../domain/identity/errors.js';
 
 export function createMessagingRouter({
   getOrCreateConversationUseCase,
@@ -46,6 +47,9 @@ export function createMessagingRouter({
     } catch (err) {
       if (err instanceof InvalidConversationParticipantsError) {
         return res.status(400).json({ error: err.message });
+      }
+      if (err instanceof StudentNotFoundError) {
+        return res.status(404).json({ error: err.message });
       }
       res.status(500).json({ error: err.message || 'Internal server error' });
     }

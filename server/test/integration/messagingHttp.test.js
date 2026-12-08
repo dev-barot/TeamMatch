@@ -109,6 +109,15 @@ describe('Integration: Messaging & Notifications HTTP Endpoints (M5)', () => {
       expect(res.status).toBe(400);
     });
 
+    it('returns 404 when starting a conversation with an unknown student', async () => {
+      const res = await request(app)
+        .post('/conversations')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ counterpartyId: 'non-existent-student-id' });
+
+      expect(res.status).toBe(404);
+    });
+
     it('lists conversations for authenticated student with counterparty info', async () => {
       await request(app)
         .post('/conversations')

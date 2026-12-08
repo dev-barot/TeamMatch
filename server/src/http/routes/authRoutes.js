@@ -114,6 +114,9 @@ export function createAuthRouter({
       if (err instanceof InvalidTokenError || err instanceof TokenExpiredError) {
         return res.status(401).json({ error: err.message });
       }
+      if (err instanceof AccountDeactivatedError) {
+        return res.status(403).json({ error: err.message });
+      }
       res.status(500).json({ error: 'Refresh failed.' });
     }
   });
