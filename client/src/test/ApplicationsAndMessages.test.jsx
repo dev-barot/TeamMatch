@@ -51,7 +51,7 @@ describe('ApplicationsView — Persisted Invitation Decisions', () => {
           },
         ],
       }),
-      respondToInvitation: vi.fn().mockRejectedValue(new Error('Position already filled (R3)')),
+      respondToInvitation: vi.fn().mockRejectedValue(new Error('Position with specialty "Backend" is already filled to capacity.')),
     };
 
     render(<ApplicationsView api={stubApi} />);
@@ -65,8 +65,49 @@ describe('ApplicationsView — Persisted Invitation Decisions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Position already filled (R3)');
+      expect(screen.getByRole('alert')).toHaveTextContent('Position with specialty "Backend" is already filled to capacity.');
+      expect(screen.getByRole('alert').textContent).not.toMatch(/\(R\d+\)/);
     });
+  });
+
+  it('opens project details when clicking an invite card, removes dead 3-dots buttons, and handles capitalized Accepted status', async () => {
+    const onSelectProject = vi.fn();
+    const invitedProj = { id: 'p-inv', title: 'Team Match', requiredSkills: ['node.js'] };
+    const acceptedProj = { id: 'p-acc', title: 'Joined Core App', requiredSkills: ['react'] };
+    const sentProj = { id: 'p-sent', title: 'Pending Sent App', requiredSkills: ['go'] };
+
+    const stubApi = {
+      getMyApplications: vi.fn().mockResolvedValue({
+        applications: [
+          { id: 'app-sent', origin: 'applied', status: 'Pending', specialty: 'Backend', project: sentProj },
+          { id: 'app-inv', origin: 'invited', status: 'Pending', specialty: 'Backend', project: invitedProj },
+          { id: 'app-acc', origin: 'applied', status: 'Accepted', specialty: 'Frontend', project: acceptedProj },
+        ],
+      }),
+      respondToInvitation: vi.fn().mockResolvedValue({}),
+    };
+
+    render(<ApplicationsView api={stubApi} onSelectProject={onSelectProject} />);
+    await waitFor(() => expect(screen.getByText('Pending Sent App')).toBeInTheDocument());
+
+    // Dead 3-dot button removed from Sent card
+    expect(screen.queryByRole('button', { name: '...' })).not.toBeInTheDocument();
+
+    // Switch to Invited tab and click card to view project details
+    fireEvent.click(screen.getByText('Invited').closest('div[style]'));
+    expect(screen.getByText('Team Match')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Team Match'));
+    expect(onSelectProject).toHaveBeenCalledWith(invitedProj);
+
+    // Clicking Accept does not open details modal again
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    await waitFor(() => expect(stubApi.respondToInvitation).toHaveBeenCalledWith('app-inv', 'accept'));
+    expect(onSelectProject).toHaveBeenCalledTimes(1);
+
+    // Capitalized 'Accepted' from backend is visible in Accepted tab
+    fireEvent.click(screen.getByText('Accepted').closest('div[style]'));
+    expect(screen.getByText('Joined Core App')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '...' })).not.toBeInTheDocument();
   });
 });
 

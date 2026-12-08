@@ -41,7 +41,7 @@ describe('MyProjectsView — Creator & Joined Teams Workspace', () => {
   it('displays only accepted teams under Teams I\'ve Joined', async () => {
     const joinedApp = {
       id: 'app-1',
-      status: 'accepted',
+      status: 'Accepted',
       specialty: 'Frontend',
       project: { id: 'p-1', title: 'Accepted Robotics Team', description: 'Team robot project', category: 'Research' },
     };

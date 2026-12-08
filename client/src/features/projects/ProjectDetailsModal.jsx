@@ -80,13 +80,20 @@ export function ProjectDetailsModal({
               {project.title}
             </h1>
             {project.creator && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.45rem', flexWrap: 'wrap', fontSize: '0.82rem', color: '#475569', fontWeight: '600' }}>
-                <span>Posted by <strong style={{ color: '#0f172a' }}>{project.creator.name}</strong></span>
-                <VerificationBadge
-                  isCampusVerified={project.creator.isCampusVerified}
-                  isEmailVerified={project.creator.isEmailVerified}
-                  compact
-                />
+              <div style={{ marginTop: '0.45rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', fontSize: '0.82rem', color: '#475569', fontWeight: '600' }}>
+                  <span>Posted by <strong style={{ color: '#0f172a' }}>{project.creator.name}</strong></span>
+                  <VerificationBadge
+                    isCampusVerified={project.creator.isCampusVerified}
+                    isEmailVerified={project.creator.isEmailVerified}
+                    compact
+                  />
+                </div>
+                {project.creator.bio && (
+                  <p style={{ margin: '0.35rem 0 0 0', fontSize: '0.82rem', color: '#475569', lineHeight: 1.45 }}>
+                    {project.creator.bio}
+                  </p>
+                )}
               </div>
             )}
           </div>

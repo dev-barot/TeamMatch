@@ -226,7 +226,7 @@ export function ProfileView({
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ color: '#1F4FE0', fontSize: '1rem', fontWeight: '800' }}>ⓘ</span>
                 <span style={{ fontSize: '0.74rem', color: '#1E40AF', fontWeight: '700' }}>
-                  Complete your bio to improve your matches.
+                  Add a short bio so team leads can get to know you before accepting or inviting.
                 </span>
               </div>
               <button

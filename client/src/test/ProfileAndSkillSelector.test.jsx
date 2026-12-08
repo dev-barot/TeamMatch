@@ -14,7 +14,7 @@ describe('ProfileView — Conditional Bio Prompt', () => {
       />,
     );
 
-    expect(screen.getByText(/Complete your bio to improve your matches/i)).toBeInTheDocument();
+    expect(screen.getByText(/Add a short bio so team leads can get to know you/i)).toBeInTheDocument();
   });
 
   it('hides the Add bio prompt once bio is filled', () => {
@@ -26,7 +26,7 @@ describe('ProfileView — Conditional Bio Prompt', () => {
       />,
     );
 
-    expect(screen.queryByText(/Complete your bio to improve your matches/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Add a short bio so team leads can get to know you/i)).not.toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
   });
 });

@@ -27,7 +27,8 @@ export async function apiRequest(endpoint, { method = 'GET', body, headers = {} 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    const error = new Error(data.error || 'API Request failed');
+    const cleanMsg = String(data.error || 'API Request failed').replace(/\s*\(R\d+\)/gi, '');
+    const error = new Error(cleanMsg);
     error.status = res.status;
     error.data = data;
     throw error;

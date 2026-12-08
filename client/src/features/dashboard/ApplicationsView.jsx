@@ -4,7 +4,7 @@ import { IconSearch, IconSpark, IconCode, IconUsers } from '../../components/ui/
 import { applicationApi } from '../../api/applicationApi.js';
 import { SPECIALTIES } from '../../constants/projectOptions.js';
 
-export function ApplicationsView({ api = applicationApi } = {}) {
+export function ApplicationsView({ api = applicationApi, onSelectProject = null } = {}) {
   const [activeTab, setActiveTab] = useState('sent'); // 'sent' | 'invited' | 'accepted' | 'declined'
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
@@ -22,11 +22,11 @@ export function ApplicationsView({ api = applicationApi } = {}) {
         const data = await api.getMyApplications();
         if (!ignore && data?.applications) {
           const mapped = data.applications.map((app) => {
-            const isInvite = app.origin === 'invited' || app.initiatedBy === 'creator';
+            const statusNorm = String(app.status || '').toLowerCase();
+            const isInvite = String(app.origin || '').toLowerCase() === 'invited' || app.initiatedBy === 'creator';
             let displayStatus = 'Sent';
-            if (app.status === 'accepted') displayStatus = 'Accepted';
-            else if (app.status === 'rejected') displayStatus = 'Declined';
-            else if (app.status === 'withdrawn') displayStatus = 'Declined';
+            if (statusNorm === 'accepted') displayStatus = 'Accepted';
+            else if (statusNorm === 'rejected' || statusNorm === 'withdrawn') displayStatus = 'Declined';
             else if (isInvite) displayStatus = 'Invited';
 
             return {
@@ -37,6 +37,7 @@ export function ApplicationsView({ api = applicationApi } = {}) {
               tags: app.project?.requiredSkills || [],
               status: displayStatus,
               iconType: 'code',
+              rawProject: app.project || null,
             };
           });
           setApplications(mapped);
@@ -438,6 +439,11 @@ export function ApplicationsView({ api = applicationApi } = {}) {
           filteredApps.map((app) => (
             <div
               key={app.id}
+              onClick={() => {
+                if (app.rawProject && onSelectProject) {
+                  onSelectProject(app.rawProject);
+                }
+              }}
               style={{
                 background: '#FFFFFF',
                 border: '1.5px solid #0F1B33',
@@ -449,6 +455,7 @@ export function ApplicationsView({ api = applicationApi } = {}) {
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '1.25rem',
+                cursor: app.rawProject && onSelectProject ? 'pointer' : 'default',
               }}
             >
               {/* Corner brackets */}
@@ -509,37 +516,22 @@ export function ApplicationsView({ api = applicationApi } = {}) {
               {/* Right Action Trigger & Status */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
                 {app.status === 'Sent' && (
-                  <>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        padding: '6px 14px',
-                        backgroundColor: '#EFF6FF',
-                        border: '1px solid #BFDBFE',
-                        color: '#1E40AF',
-                        fontWeight: '800',
-                        fontSize: '0.82rem',
-                        borderRadius: '999px',
-                      }}
-                    >
-                      <span>↗</span> Sent
-                    </span>
-                    <button
-                      type="button"
-                      style={{
-                        background: '#FFFFFF',
-                        border: '1.5px solid #0F1B33',
-                        padding: '6px 12px',
-                        fontWeight: '800',
-                        cursor: 'pointer',
-                        fontSize: '0.85rem',
-                      }}
-                    >
-                      ...
-                    </button>
-                  </>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '6px 14px',
+                      backgroundColor: '#EFF6FF',
+                      border: '1px solid #BFDBFE',
+                      color: '#1E40AF',
+                      fontWeight: '800',
+                      fontSize: '0.82rem',
+                      borderRadius: '999px',
+                    }}
+                  >
+                    <span>↗</span> Sent
+                  </span>
                 )}
 
                 {app.status === 'Invited' && (
@@ -561,7 +553,10 @@ export function ApplicationsView({ api = applicationApi } = {}) {
                       <IconUsers size={13} color="#7C3AED" style={{ marginRight: '4px' }} /> Invited
                     </span>
                     <button
-                      onClick={() => handleDecision(app.id, 'accept')}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDecision(app.id, 'accept');
+                      }}
                       disabled={decidingId === app.id}
                       type="button"
                       style={{
@@ -578,7 +573,10 @@ export function ApplicationsView({ api = applicationApi } = {}) {
                       Accept
                     </button>
                     <button
-                      onClick={() => handleDecision(app.id, 'decline')}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDecision(app.id, 'decline');
+                      }}
                       disabled={decidingId === app.id}
                       type="button"
                       style={{

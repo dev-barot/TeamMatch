@@ -87,7 +87,24 @@ describe('ManageApplicantsModal — Flexible Cross-Specialty Invites', () => {
     };
 
     const applicationService = {
-      getProjectApplications: vi.fn().mockResolvedValue({ applications: [] }),
+      getProjectApplications: vi.fn().mockResolvedValue({
+        applications: [
+          {
+            id: 'app-jay',
+            studentId: 'jay-1',
+            specialty: 'Backend',
+            status: 'Accepted',
+            notes: 'I am the Best',
+            applicant: {
+              id: 'jay-1',
+              name: 'Jay Barot',
+              isCampusVerified: true,
+              bio: 'MSc IT backend developer focusing on Node.js and FastAPI.',
+              skills: ['node.js', 'fastapi'],
+            },
+          },
+        ],
+      }),
       inviteStudent: vi.fn().mockResolvedValue({ application: { id: 'inv-1' } }),
     };
 
@@ -99,7 +116,12 @@ describe('ManageApplicantsModal — Flexible Cross-Specialty Invites', () => {
               id: 'kunal-1',
               name: 'Kunal Prajapat',
               isCampusVerified: true,
-              profile: { specialty: 'ML', weeklyAvailability: 10, skills: ['Node.js', 'Python'] },
+              profile: {
+                specialty: 'ML',
+                weeklyAvailability: 10,
+                skills: ['Node.js', 'Python'],
+                bio: 'ML student experienced with Node and Python APIs.',
+              },
             },
             match: { totalScore: 53, reasons: [{ points: 33, text: 'Has 4 of 6 skills' }] },
           },
@@ -117,9 +139,13 @@ describe('ManageApplicantsModal — Flexible Cross-Specialty Invites', () => {
       />,
     );
 
+    await waitFor(() => expect(screen.getByText('Jay Barot')).toBeInTheDocument());
+    expect(screen.getByText('MSc IT backend developer focusing on Node.js and FastAPI.')).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /AI Recommendations/i }));
 
     await waitFor(() => expect(screen.getByText('Kunal Prajapat')).toBeInTheDocument());
+    expect(screen.getByText('ML student experienced with Node and Python APIs.')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(/specialty is ML.*inviting for open Backend position/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Invite to Team/i }));

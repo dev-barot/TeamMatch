@@ -252,7 +252,7 @@ export function ManageApplicantsModal({
                     boxShadow: 'var(--shadow-geo-sm)',
                   }}
                 >
-                  <div>
+                  <div style={{ flex: 1, minWidth: '240px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem', flexWrap: 'wrap' }}>
                       {app.applicant?.name && (
                         <span style={{ fontWeight: '800', fontSize: '1rem', color: 'var(--ink)' }}>
@@ -279,6 +279,30 @@ export function ManageApplicantsModal({
                     <p style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', margin: '0.2rem 0' }}>
                       Student ID: <code style={{ color: 'var(--primary)', background: '#eff6ff', padding: '1px 6px', borderRadius: '2px', fontFamily: 'var(--font-mono)' }}>{app.studentId}</code>
                     </p>
+
+                    {app.applicant?.bio && (
+                      <p style={{ fontSize: '0.82rem', color: '#475569', margin: '0.4rem 0 0.25rem 0', lineHeight: 1.45 }}>
+                        {app.applicant.bio}
+                      </p>
+                    )}
+
+                    {app.applicant?.skills?.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '0.35rem' }}>
+                        {app.applicant.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="geo-tag"
+                            style={{
+                              background: '#eff6ff',
+                              borderColor: '#bfdbfe',
+                              color: '#1d4ed8',
+                            }}
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
                     {app.notes && (
                       <p style={{ fontSize: '0.85rem', color: 'var(--ink-muted)', marginTop: '0.35rem', fontStyle: 'italic', margin: '0.35rem 0 0 0' }}>
@@ -409,6 +433,12 @@ export function ManageApplicantsModal({
                     <p style={{ fontSize: '0.85rem', color: 'var(--ink-muted)', marginBottom: '0.4rem', margin: '0 0 0.4rem 0' }}>
                       Specialty: <strong style={{ color: 'var(--ink)' }}>{cand.profile?.specialty || 'Generalist'}</strong> · Availability: {cand.profile?.weeklyAvailability || 10}h/w
                     </p>
+
+                    {cand.profile?.bio && (
+                      <p style={{ fontSize: '0.82rem', color: '#475569', margin: '0 0 0.4rem 0', lineHeight: 1.45 }}>
+                        {cand.profile.bio}
+                      </p>
+                    )}
 
                     {cand.profile?.skills?.length > 0 && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '0.35rem' }}>

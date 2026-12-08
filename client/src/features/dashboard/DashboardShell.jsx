@@ -960,7 +960,7 @@ export function DashboardShell({
             />
           )}
 
-          {activeTab === 'applications' && <ApplicationsView />}
+          {activeTab === 'applications' && <ApplicationsView onSelectProject={onSelectProject} />}
 
           {activeTab === 'messages' && (
             <MessagesView

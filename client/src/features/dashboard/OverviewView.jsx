@@ -107,9 +107,9 @@ export function OverviewView({
   const bestMatchesDisplay = qualifiedMatches.slice(0, 2);
 
   const strongMatchesCount = matches.filter((m) => m.score >= 70).length;
-  const applicationsCount = applications.filter((a) => a.origin === 'applied' || a.initiatedBy === 'student').length;
-  const invitationsCount = applications.filter((a) => a.origin === 'invited' || a.initiatedBy === 'creator').length;
-  const acceptedCount = applications.filter((a) => a.status === 'accepted').length;
+  const applicationsCount = applications.filter((a) => String(a.origin || '').toLowerCase() === 'applied' || a.initiatedBy === 'student').length;
+  const invitationsCount = applications.filter((a) => String(a.origin || '').toLowerCase() === 'invited' || a.initiatedBy === 'creator').length;
+  const acceptedCount = applications.filter((a) => String(a.status || '').toLowerCase() === 'accepted').length;
   const newMessagesCount = conversations.filter((c) => c.unread).length;
 
   const allActivities = [

@@ -34,7 +34,7 @@ export function MyProjectsView({
 
       if (appRes.status === 'fulfilled' && appRes.value?.applications) {
         const accepted = appRes.value.applications
-          .filter((a) => a.status === 'accepted' && a.project)
+          .filter((a) => String(a.status || '').toLowerCase() === 'accepted' && a.project)
           .map((a) => ({
             ...a.project,
             appliedRole: a.specialty || 'Member',
