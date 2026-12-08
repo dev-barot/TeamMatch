@@ -39,7 +39,8 @@ The words this product is about. If a word is not here, it will not appear in co
 | **Message** | One text sent inside a Conversation (≤ 2000 chars). | DM, Chat text | `server/src/domain/messaging/Message.js` |
 | **Notification** | A short in-app notice triggered by a new Message, Application, or Application decision. | Alert, Push | `server/src/domain/messaging/Notification.js` |
 | **Report** | A Student's complaint about a Student or Conversation, queued for Admin review. | Flag, Complaint | `server/src/domain/moderation/Report.js` |
-| **Email Verification** | Proof an Account owns its email; required before creating or applying. | Activation, Confirmation | `server/src/domain/identity/Account.js` (`server/src/application/identity/VerifyEmail.js`) |
+| **Email Verification** | Proof an Account owns its email via 4-digit PIN; required before creating Projects or applying (Rule R5). | Activation, Confirmation | `server/src/domain/identity/Account.js` (`server/src/application/identity/VerifyEmail.js`) |
+| **Campus Verified** | A Student with Email Verification on a recognized institutional domain (`.edu`, `.edu.in`, `.ac.in`, `.in`), badged publicly without blocking other PIN-verified colleges. | Institutional badge, University verified | `server/src/domain/identity/campusDomains.js` (`client/src/components/ui/VerificationBadge.jsx`) |
 
 ## Flagged ambiguities
 
