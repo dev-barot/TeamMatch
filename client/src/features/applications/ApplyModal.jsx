@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { applicationApi } from '../../api/applicationApi.js';
 import { IconClose, IconCheck, IconWarning } from '../../components/ui/Icons.jsx';
 
-export function ApplyModal({ project, currentUser, onClose, onSuccess }) {
+export function ApplyModal({ project, currentUser, onClose, onSuccess, api = applicationApi }) {
   const openPositions = project?.positions?.filter(p => (p.remaining !== undefined ? p.remaining > 0 : (p.headcount > (p.filledCount || 0)))) || [];
   const [selectedSpecialty, setSelectedSpecialty] = useState(openPositions[0]?.specialty || '');
   const [notes, setNotes] = useState('');
@@ -22,7 +22,7 @@ export function ApplyModal({ project, currentUser, onClose, onSuccess }) {
     setSuccessMsg(null);
 
     try {
-      const res = await applicationApi.apply(project.id, selectedSpecialty, notes);
+      const res = await api.apply(project.id, selectedSpecialty, notes);
       setSuccessMsg(res.message || 'Application submitted successfully!');
       setTimeout(() => {
         if (onSuccess) onSuccess(res.application);

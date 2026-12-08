@@ -5,11 +5,13 @@ import { Profile } from '../../domain/identity/Profile.js';
 import { AccountAlreadyExistsError } from '../../domain/identity/errors.js';
 
 export class SignUp {
-  constructor({ studentRepository, passwordHasher, mailer, clock }) {
+  constructor({ studentRepository, passwordHasher, mailer, clock, pinGenerator = null, idGenerator = null }) {
     this.studentRepo = studentRepository;
     this.hasher = passwordHasher;
     this.mailer = mailer;
     this.clock = clock;
+    this.pinGenerator = pinGenerator || (() => String(Math.floor(1000 + Math.random() * 9000)));
+    this.idGenerator = idGenerator || (() => crypto.randomUUID());
   }
 
   async execute({ name, email, password, specialty, skills, accountType = ACCOUNT_TYPES.STUDENT }) {
@@ -24,7 +26,7 @@ export class SignUp {
     const effectiveIsVerified = isDedicatedAdmin ? true : false;
 
     // 4-digit PIN for instant email verification & auto-approval
-    const verificationToken = isDedicatedAdmin ? '1234' : String(Math.floor(1000 + Math.random() * 9000));
+    const verificationToken = isDedicatedAdmin ? '1234' : this.pinGenerator();
     const now = this.clock ? this.clock.now() : new Date();
     const tokenExpiresAt = new Date(now.getTime() + 15 * 60 * 1000); // 15 minutes
 
@@ -44,7 +46,7 @@ export class SignUp {
       skills,
     });
 
-    const studentId = crypto.randomUUID();
+    const studentId = this.idGenerator();
     const student = new Student({
       id: studentId,
       name,

@@ -11,6 +11,8 @@ export function MyProjectsView({
   onOpenManageApplicants,
   onNavigateTab,
   refreshTrigger = 0,
+  projectService = projectApi,
+  applicationService = applicationApi,
 }) {
   const [tab, setTab] = useState('created'); // 'created' | 'joined'
   const [createdProjects, setCreatedProjects] = useState([]);
@@ -21,8 +23,8 @@ export function MyProjectsView({
     setLoading(true);
     try {
       const [createdRes, appRes] = await Promise.allSettled([
-        projectApi.getMyCreatedProjects(),
-        applicationApi.getMyApplications(),
+        projectService.getMyCreatedProjects(),
+        applicationService.getMyApplications(),
       ]);
 
       if (createdRes.status === 'fulfilled' && createdRes.value?.projects) {
@@ -44,7 +46,7 @@ export function MyProjectsView({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [projectService, applicationService]);
 
   useEffect(() => {
     loadData();

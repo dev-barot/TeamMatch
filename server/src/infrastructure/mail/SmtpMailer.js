@@ -27,6 +27,7 @@ export class SmtpMailer extends Mailer {
   constructor(options = {}) {
     super();
     this.brevoApiKey = (options.brevoApiKey ?? process.env.BREVO_API_KEY ?? '').trim();
+    this.fetchFn = options.fetchFn || globalThis.fetch;
     this.host = options.host || process.env.SMTP_HOST;
     this.port = parseInt(options.port || process.env.SMTP_PORT || '587', 10);
     this.secure = options.secure ?? (process.env.SMTP_SECURE === 'true' || this.port === 465);
@@ -93,7 +94,7 @@ export class SmtpMailer extends Mailer {
   async _deliverEmail({ to, subject, text, html, label }) {
     if (this.brevoApiKey) {
       try {
-        const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        const res = await this.fetchFn('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
           headers: {
             accept: 'application/json',

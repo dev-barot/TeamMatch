@@ -10,6 +10,8 @@ export function ExploreView({
   onSelectProject,
   onOpenApply,
   refreshTrigger = 0,
+  projectService = projectApi,
+  matchingService = matchingApi,
 }) {
   const [tabMode, setTabMode] = useState('all'); // 'all' | 'ai_matches'
   const [searchQuery, setSearchQuery] = useState('');
@@ -24,8 +26,8 @@ export function ExploreView({
     setLoading(true);
     try {
       const [browseRes, matchRes] = await Promise.allSettled([
-        projectApi.browseProjects({ limit: 100 }),
-        matchingApi.getMatchedProjects(20),
+        projectService.browseProjects({ limit: 100 }),
+        matchingService.getMatchedProjects(20),
       ]);
 
       if (browseRes.status === 'fulfilled' && browseRes.value?.projects) {
@@ -42,7 +44,7 @@ export function ExploreView({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [projectService, matchingService]);
 
   useEffect(() => {
     loadProjects();
