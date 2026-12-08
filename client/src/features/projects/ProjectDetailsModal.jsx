@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { projectApi } from '../../api/projectApi.js';
+import { applicationApi } from '../../api/applicationApi.js';
 import { IconCourse, IconClose, IconCrown, IconUsers, IconMessages, IconFlag } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 import { ReportModal } from '../moderation/ReportModal.jsx';
@@ -17,6 +18,31 @@ export function ProjectDetailsModal({
   const [closing, setClosing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
+  const [existingAppStatus, setExistingAppStatus] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    async function checkExistingApplication() {
+      if (!project?.id || !currentUser?.id || project.creatorId === currentUser.id) {
+        setExistingAppStatus(null);
+        return;
+      }
+      try {
+        const res = await applicationApi.getMyApplications();
+        if (ignore) return;
+        const active = (res?.applications || []).find(
+          (a) => a.projectId === project.id && (a.status === 'Pending' || a.status === 'Accepted'),
+        );
+        setExistingAppStatus(active ? active.status : null);
+      } catch {
+        if (!ignore) setExistingAppStatus(null);
+      }
+    }
+    checkExistingApplication();
+    return () => {
+      ignore = true;
+    };
+  }, [project?.id, project?.creatorId, currentUser?.id]);
 
   if (!project) return null;
 
@@ -370,7 +396,41 @@ export function ProjectDetailsModal({
                     </button>
                   </>
                 )}
-                {!isClosed && (
+                {existingAppStatus === 'Accepted' ? (
+                  <button
+                    type="button"
+                    disabled
+                    style={{
+                      padding: '0.65rem 1.25rem',
+                      fontSize: '0.85rem',
+                      fontWeight: '700',
+                      background: '#ECFDF5',
+                      border: '1px solid #A7F3D0',
+                      color: '#059669',
+                      borderRadius: 'var(--radius-md)',
+                      cursor: 'not-allowed',
+                    }}
+                  >
+                    Team Member
+                  </button>
+                ) : existingAppStatus === 'Pending' ? (
+                  <button
+                    type="button"
+                    disabled
+                    style={{
+                      padding: '0.65rem 1.25rem',
+                      fontSize: '0.85rem',
+                      fontWeight: '700',
+                      background: '#FFFBEB',
+                      border: '1px solid #FDE68A',
+                      color: '#B45309',
+                      borderRadius: 'var(--radius-md)',
+                      cursor: 'not-allowed',
+                    }}
+                  >
+                    Already Applied (Pending)
+                  </button>
+                ) : !isClosed && (
                   <button
                     type="button"
                     onClick={() => onOpenApply && onOpenApply(project)}
