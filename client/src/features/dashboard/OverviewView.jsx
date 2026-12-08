@@ -13,6 +13,10 @@ export function OverviewView({
   onOpenProfile,
   onOpenManageProjects,
   onSelectProject,
+  matchingService = matchingApi,
+  applicationService = applicationApi,
+  messagingService = messagingApi,
+  projectService = projectApi,
 }) {
   const firstName = currentUser?.name ? currentUser.name.split(' ')[0] : 'Student';
   const [matches, setMatches] = useState([]);
@@ -20,16 +24,17 @@ export function OverviewView({
   const [conversations, setConversations] = useState([]);
   const [skillBars, setSkillBars] = useState([]);
   const [myProjectsCount, setMyProjectsCount] = useState(0);
+  const [activityModalOpen, setActivityModalOpen] = useState(false);
 
   useEffect(() => {
     let ignore = false;
     async function loadData() {
       try {
         const [matchRes, appRes, convRes, projRes] = await Promise.allSettled([
-          matchingApi.getMatchedProjects(5),
-          applicationApi.getMyApplications(),
-          messagingApi.listConversations(),
-          projectApi.browseProjects({ limit: 50 }),
+          matchingService.getMatchedProjects(5),
+          applicationService.getMyApplications(),
+          messagingService.listConversations(),
+          projectService.browseProjects({ limit: 50 }),
         ]);
 
         if (ignore) return;
@@ -96,7 +101,10 @@ export function OverviewView({
     return () => {
       ignore = true;
     };
-  }, [currentUser]);
+  }, [currentUser, matchingService, applicationService, messagingService, projectService]);
+
+  const qualifiedMatches = matches.filter((m) => m.score >= 25);
+  const bestMatchesDisplay = qualifiedMatches.slice(0, 2);
 
   const strongMatchesCount = matches.filter((m) => m.score >= 70).length;
   const applicationsCount = applications.filter((a) => a.origin === 'applied' || a.initiatedBy === 'student').length;
@@ -104,22 +112,38 @@ export function OverviewView({
   const acceptedCount = applications.filter((a) => a.status === 'accepted').length;
   const newMessagesCount = conversations.filter((c) => c.unread).length;
 
-  const activities = [
-    ...applications.slice(0, 2).map((a) => ({
+  const allActivities = [
+    ...applications.map((a) => ({
+      id: `app-${a.id}`,
       type: a.initiatedBy === 'creator' ? 'invite' : 'application',
       color: '#1F4FE0',
       filled: true,
       text: a.initiatedBy === 'creator' ? `Invited to project "${a.project?.title || 'Team'}"` : `Applied to "${a.project?.title || 'Project'}"`,
       time: a.createdAt ? new Date(a.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'RECENT',
+      rawProject: a.project || null,
     })),
-    ...matches.slice(0, 2).map((m) => ({
+    ...qualifiedMatches.map((m) => ({
+      id: `match-${m.id}`,
       type: 'match',
       color: '#F59E0B',
       filled: true,
       text: `New ${m.score}-point match: ${m.title}`,
       time: 'RECENT',
+      rawProject: m.rawProject || null,
     })),
   ];
+  const activities = allActivities.slice(0, 3);
+
+  const handleActivityAction = (act) => {
+    setActivityModalOpen(false);
+    if (act.type === 'match' && act.rawProject?.id && onSelectProject) {
+      onSelectProject(act.rawProject);
+    } else if (act.type === 'match') {
+      onNavigateTab('explore', { tabMode: 'ai_matches' });
+    } else {
+      onNavigateTab('applications');
+    }
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', width: '100%' }}>
@@ -398,7 +422,7 @@ export function OverviewView({
               </h2>
             </div>
             <button
-              onClick={() => onNavigateTab('explore')}
+              onClick={() => onNavigateTab('explore', { tabMode: 'ai_matches' })}
               type="button"
               style={{
                 background: 'transparent',
@@ -417,19 +441,19 @@ export function OverviewView({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', flex: 1 }}>
-            {matches.length === 0 ? (
+            {bestMatchesDisplay.length === 0 ? (
               <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.88rem' }}>
-                No project matches found yet. Complete your profile skills or explore campus projects to get matched!
+                No strong AI matches (25+ pts) yet. Complete your profile skills or browse campus projects!
               </div>
             ) : (
-              matches.map((item) => (
+              bestMatchesDisplay.map((item) => (
               <div
                 key={item.id}
                 onClick={() => {
                   if (onSelectProject && item.rawProject?.id) {
                     onSelectProject(item.rawProject);
                   } else {
-                    onNavigateTab('explore');
+                    onNavigateTab('explore', { tabMode: 'ai_matches' });
                   }
                 }}
                 style={{
@@ -530,8 +554,13 @@ export function OverviewView({
                 Activity
               </h2>
             </div>
-            <span
+            <button
+              type="button"
+              onClick={() => setActivityModalOpen(true)}
               style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
                 color: '#1F4FE0',
                 fontWeight: '700',
                 fontSize: '0.88rem',
@@ -539,53 +568,69 @@ export function OverviewView({
               }}
             >
               View all →
-            </span>
+            </button>
           </div>
 
-          {/* Stepped timeline */}
-          <div style={{ position: 'relative', paddingLeft: '1.75rem', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            {/* Vertical timeline line */}
+          {/* Stepped timeline — aligned to top with natural item spacing */}
+          {activities.length === 0 ? (
+            <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.88rem' }}>
+              No recent activity yet. When you receive matches, applications, or messages, they will appear here.
+            </div>
+          ) : (
             <div
-              style={{
-                position: 'absolute',
-                left: '6px',
-                top: '8px',
-                bottom: '16px',
-                width: '1.5px',
-                backgroundColor: '#CBD5E1',
-              }}
-            />
+              data-testid="overview-activity-timeline"
+              style={{ position: 'relative', paddingLeft: '1.75rem', display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
+            >
+              {/* Vertical timeline line bound strictly to the rendered items */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '6px',
+                  top: '8px',
+                  bottom: '10px',
+                  width: '1.5px',
+                  backgroundColor: '#CBD5E1',
+                }}
+              />
 
-            {activities.length === 0 ? (
-              <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.88rem' }}>
-                No recent activity yet. When you receive matches, applications, or messages, they will appear here.
-              </div>
-            ) : (
-              activities.map((act, idx) => (
-              <div key={idx} style={{ position: 'relative', marginBottom: idx !== activities.length - 1 ? '1.1rem' : 0 }}>
-                {/* Stepped diamond marker */}
+              {activities.map((act) => (
                 <div
-                  style={{
-                    position: 'absolute',
-                    left: '-1.75rem',
-                    top: '3px',
-                    width: '13px',
-                    height: '13px',
-                    backgroundColor: act.filled ? act.color : '#FFFFFF',
-                    border: `1.5px solid ${act.color}`,
-                    transform: 'rotate(45deg)',
-                    zIndex: 2,
+                  key={act.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => handleActivityAction(act)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleActivityAction(act);
+                    }
                   }}
-                />
-                <div style={{ fontSize: '0.86rem', fontWeight: '700', color: '#0F1B33', lineHeight: 1.35 }}>
-                  {act.text}
+                  style={{ position: 'relative', cursor: 'pointer' }}
+                >
+                  {/* Stepped diamond marker */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: '-1.75rem',
+                      top: '3px',
+                      width: '13px',
+                      height: '13px',
+                      backgroundColor: act.filled ? act.color : '#FFFFFF',
+                      border: `1.5px solid ${act.color}`,
+                      transform: 'rotate(45deg)',
+                      zIndex: 2,
+                    }}
+                  />
+                  <div style={{ fontSize: '0.86rem', fontWeight: '700', color: '#0F1B33', lineHeight: 1.35 }}>
+                    {act.text}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#8F9FB8', letterSpacing: '0.04em', marginTop: '2px' }}>
+                    {act.time}
+                  </div>
                 </div>
-                <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#8F9FB8', letterSpacing: '0.04em', marginTop: '2px' }}>
-                  {act.time}
-                </div>
-              </div>
-            )))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -825,6 +870,82 @@ export function OverviewView({
           </div>
         </div>
       </div>
+
+      {activityModalOpen && (
+        <div className="modal-overlay" style={{ zIndex: 110 }}>
+          <div
+            className="modal-sheet"
+            style={{
+              maxWidth: '580px',
+              padding: '1.75rem',
+              background: '#FFFFFF',
+              border: '1.5px solid #0F1B33',
+              boxShadow: '4px 4px 0px #0F1B33',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', paddingBottom: '0.75rem', borderBottom: '1px solid #E2E8F0' }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: '900', color: '#0F1B33', margin: 0 }}>
+                All Activity
+              </h2>
+              <button
+                type="button"
+                aria-label="Close activity panel"
+                onClick={() => setActivityModalOpen(false)}
+                style={{
+                  background: '#F8FAFC',
+                  border: '1.5px solid #0F1B33',
+                  padding: '0.35rem 0.7rem',
+                  fontWeight: '800',
+                  fontSize: '0.8rem',
+                  cursor: 'pointer',
+                  color: '#0F1B33',
+                }}
+              >
+                Close
+              </button>
+            </div>
+
+            {allActivities.length === 0 ? (
+              <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.9rem' }}>
+                No activity recorded yet. Apply to projects or complete your profile to get AI match alerts.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '380px', overflowY: 'auto' }}>
+                {allActivities.map((act) => (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => handleActivityAction(act)}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '1rem',
+                      padding: '0.85rem 1rem',
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '0.88rem', fontWeight: '700', color: '#0F1B33' }}>
+                        {act.text}
+                      </div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: '700', color: '#8F9FB8', marginTop: '3px' }}>
+                        {act.time}
+                      </div>
+                    </div>
+                    <span style={{ color: '#1F4FE0', fontWeight: '800', fontSize: '0.82rem', flexShrink: 0 }}>
+                      Open →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

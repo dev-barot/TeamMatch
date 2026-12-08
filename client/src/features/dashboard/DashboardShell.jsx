@@ -57,6 +57,7 @@ export function DashboardShell({
   const [notifications, setNotifications] = useState([]);
   const [showReadNotifs, setShowReadNotifs] = useState(false);
   const [messagesTarget, setMessagesTarget] = useState(null);
+  const [exploreTarget, setExploreTarget] = useState(null);
   const [isHovered, setIsHovered] = useState(false);
   const isExpanded = isHovered;
   const userMenuRef = useRef(null);
@@ -918,7 +919,15 @@ export function DashboardShell({
             <OverviewView
               currentUser={currentUser}
               onOpenCreateProject={onOpenCreateProject}
-              onNavigateTab={(tab) => setActiveTab(tab)}
+              onNavigateTab={(tab, options = {}) => {
+                if (tab === 'explore') {
+                  setExploreTarget({
+                    tabMode: options?.tabMode || 'all',
+                    requestKey: Date.now(),
+                  });
+                }
+                setActiveTab(tab);
+              }}
               onOpenProfile={() => setActiveTab('profile')}
               onOpenManageProjects={() => {
                 if (onOpenManageApplicants) onOpenManageApplicants(null);
@@ -934,6 +943,8 @@ export function DashboardShell({
               onOpenCreateProject={onOpenCreateProject}
               onSelectProject={onSelectProject}
               onOpenApply={onOpenApply}
+              targetTabMode={exploreTarget?.tabMode || null}
+              targetTabKey={exploreTarget?.requestKey || null}
               refreshTrigger={galleryRefreshKey}
             />
           )}

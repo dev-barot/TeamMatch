@@ -30,11 +30,13 @@ export function ExploreView({
   onOpenCreateProject,
   onSelectProject,
   onOpenApply,
+  targetTabMode = null,
+  targetTabKey = null,
   refreshTrigger = 0,
   projectService = projectApi,
   matchingService = matchingApi,
 }) {
-  const [tabMode, setTabMode] = useState('all'); // 'all' | 'ai_matches'
+  const [tabMode, setTabMode] = useState(targetTabMode === 'ai_matches' ? 'ai_matches' : 'all'); // 'all' | 'ai_matches'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('Any');
   const [selectedWorkload, setSelectedWorkload] = useState('Any');
@@ -66,6 +68,12 @@ export function ExploreView({
       setLoading(false);
     }
   }, [projectService, matchingService]);
+
+  useEffect(() => {
+    if (targetTabKey && (targetTabMode === 'all' || targetTabMode === 'ai_matches')) {
+      setTabMode(targetTabMode);
+    }
+  }, [targetTabKey, targetTabMode]);
 
   useEffect(() => {
     loadProjects();

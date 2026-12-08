@@ -5,7 +5,14 @@ import { MatchScoreBadge } from '../matching/MatchScoreBadge.jsx';
 import { IconClose, IconUsers, IconSpark, IconMessages, IconCheck, IconEmptyDraft } from '../../components/ui/Icons.jsx';
 import { VerificationBadge } from '../../components/ui/VerificationBadge.jsx';
 
-export function ManageApplicantsModal({ project, onClose, onApplicantDecided, onMessageApplicant }) {
+export function ManageApplicantsModal({
+  project,
+  onClose,
+  onApplicantDecided,
+  onMessageApplicant,
+  applicationService = applicationApi,
+  matchingService = matchingApi,
+}) {
   const [activeTab, setActiveTab] = useState('applicants'); // 'applicants' | 'recommendations'
   const [applications, setApplications] = useState([]);
   const [candidates, setCandidates] = useState([]);
@@ -13,32 +20,38 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
   const [error, setError] = useState(null);
   const [actionLoading, setActionLoading] = useState(null);
   const [inviteSuccessMsg, setInviteSuccessMsg] = useState(null);
+  const [selectedPositions, setSelectedPositions] = useState({});
+
+  const openPositions = (project?.positions || []).filter((pos) => {
+    const remaining = pos.remaining !== undefined ? pos.remaining : (pos.headcount || 0) - (pos.filledCount || 0);
+    return remaining > 0;
+  });
 
   const fetchApplicants = useCallback(async () => {
     if (!project?.id) return;
     setLoading(true);
     try {
-      const res = await applicationApi.getProjectApplications(project.id);
+      const res = await applicationService.getProjectApplications(project.id);
       setApplications(res.applications || []);
     } catch (err) {
       setError(err.message || 'Failed to fetch applicants.');
     } finally {
       setLoading(false);
     }
-  }, [project?.id]);
+  }, [project?.id, applicationService]);
 
   const fetchRecommendations = useCallback(async () => {
     if (!project?.id) return;
     setLoading(true);
     try {
-      const res = await matchingApi.getMatchedCandidates(project.id);
+      const res = await matchingService.getMatchedCandidates(project.id);
       setCandidates(res.candidates || []);
     } catch (err) {
       setError(err.message || 'Failed to fetch candidate recommendations.');
     } finally {
       setLoading(false);
     }
-  }, [project?.id]);
+  }, [project?.id, matchingService]);
 
   useEffect(() => {
     if (activeTab === 'applicants') {
@@ -53,7 +66,7 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
     setError(null);
 
     try {
-      await applicationApi.decideApplication(applicationId, decision);
+      await applicationService.decideApplication(applicationId, decision);
       await fetchApplicants();
       if (onApplicantDecided) onApplicantDecided();
     } catch (err) {
@@ -69,8 +82,8 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
     setInviteSuccessMsg(null);
 
     try {
-      await applicationApi.inviteStudent(project.id, studentId, specialty, 'Invited based on AI matching recommendation.');
-      setInviteSuccessMsg('Invitation sent successfully!');
+      await applicationService.inviteStudent(project.id, studentId, specialty, 'Invited based on AI matching recommendation.');
+      setInviteSuccessMsg(`Invitation sent for open ${specialty} position!`);
       await fetchRecommendations();
     } catch (err) {
       setError(err.message || 'Failed to invite candidate.');
@@ -359,7 +372,14 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              {candidates.map(({ student: cand, match }) => (
+              {candidates.map(({ student: cand, match }) => {
+                const candidateSpecialty = cand.profile?.specialty || '';
+                const exactOpenMatch = openPositions.find((p) => p.specialty === candidateSpecialty);
+                const fallbackRole = openPositions[0]?.specialty || candidateSpecialty || '';
+                const inviteSpecialty = selectedPositions[cand.id] || (exactOpenMatch ? exactOpenMatch.specialty : fallbackRole);
+                const isSpecialtyMismatch = Boolean(candidateSpecialty && inviteSpecialty && candidateSpecialty !== inviteSpecialty);
+
+                return (
                 <div
                   key={cand.id}
                   style={{
@@ -407,9 +427,27 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                         ))}
                       </div>
                     )}
+
+                    {openPositions.length > 0 && isSpecialtyMismatch && (
+                      <div
+                        role="note"
+                        style={{
+                          marginTop: '0.6rem',
+                          padding: '0.4rem 0.65rem',
+                          backgroundColor: '#FFFBEB',
+                          border: '1px solid #FDE68A',
+                          color: '#B45309',
+                          fontSize: '0.78rem',
+                          fontWeight: '600',
+                          borderRadius: '4px',
+                        }}
+                      >
+                        Note: {cand.name}&apos;s profile specialty is {candidateSpecialty} (not listed on this project) — inviting for open <strong>{inviteSpecialty}</strong> position.
+                      </div>
+                    )}
                   </div>
 
-                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     {onMessageApplicant && (
                       <button
                         type="button"
@@ -436,27 +474,52 @@ export function ManageApplicantsModal({ project, onClose, onApplicantDecided, on
                         <span>Message</span>
                       </button>
                     )}
+
+                    {openPositions.length > 1 && (
+                      <select
+                        aria-label={`Invite role for ${cand.name}`}
+                        value={inviteSpecialty}
+                        onChange={(e) => setSelectedPositions((prev) => ({ ...prev, [cand.id]: e.target.value }))}
+                        style={{
+                          padding: '0.45rem 0.6rem',
+                          borderRadius: '6px',
+                          border: '1px solid #cbd5e1',
+                          fontSize: '0.82rem',
+                          fontWeight: '600',
+                          color: '#0f172a',
+                          background: '#ffffff',
+                        }}
+                      >
+                        {openPositions.map((pos) => (
+                          <option key={pos.specialty} value={pos.specialty}>
+                            {pos.specialty}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => handleInvite(cand.id, cand.profile?.specialty || project.positions[0]?.specialty)}
-                      disabled={actionLoading === cand.id}
+                      onClick={() => handleInvite(cand.id, inviteSpecialty)}
+                      disabled={actionLoading === cand.id || openPositions.length === 0}
                       style={{
                         padding: '0.45rem 1.1rem',
                         borderRadius: '6px',
-                        background: '#2563eb',
+                        background: openPositions.length === 0 ? '#94a3b8' : '#2563eb',
                         color: '#ffffff',
                         fontWeight: '700',
                         fontSize: '0.85rem',
                         border: 'none',
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 6px rgba(37, 99, 235, 0.25)',
+                        cursor: openPositions.length === 0 ? 'not-allowed' : 'pointer',
+                        boxShadow: openPositions.length === 0 ? 'none' : '0 2px 6px rgba(37, 99, 235, 0.25)',
                       }}
                     >
-                      {actionLoading === cand.id ? 'Inviting...' : 'Invite to Team →'}
+                      {openPositions.length === 0 ? 'Project Full' : actionLoading === cand.id ? 'Inviting...' : 'Invite to Team →'}
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )
         )}
