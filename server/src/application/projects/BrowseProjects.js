@@ -1,4 +1,5 @@
 import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
+import { extractEmailDomain } from '../../domain/shared/emailDomains.js';
 import { indexStudentSummaries } from '../shared/studentSummary.js';
 
 /**
@@ -24,6 +25,8 @@ export class BrowseProjects {
     sort = 'newest',
     limit = 20,
     cursor = null,
+    viewerEmail = null,
+    viewerAccountType = null,
   } = {}) {
     // Clamp limit: default 20, max 50
     let parsedLimit = Number.parseInt(limit, 10);
@@ -41,6 +44,9 @@ export class BrowseProjects {
         ? skills.split(',').map(s => s.trim())
         : [];
 
+    const viewerDomain = extractEmailDomain(viewerEmail) || null;
+    const bypassDomainFilter = viewerAccountType === 'admin';
+
     const searchResult = await this.projectRepo.search({
       query: typeof query === 'string' ? query.trim() : '',
       skills: normalizedSkills,
@@ -49,6 +55,8 @@ export class BrowseProjects {
       commitment,
       status: effectiveStatus,
       sort,
+      viewerDomain,
+      bypassDomainFilter,
       limit: clampedLimit,
       cursor,
     });

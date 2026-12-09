@@ -33,7 +33,11 @@ export class GetPlatformEvidence {
     }
 
     const students = await this.studentRepo.findAll({ limit: 2000, offset: 0 });
-    const searchResult = await this.projectRepo.search({ status: 'all', limit: 2000 });
+    const searchResult = await this.projectRepo.search({
+      status: 'all',
+      bypassDomainFilter: true,
+      limit: 2000,
+    });
     const projects = Array.isArray(searchResult?.projects) ? searchResult.projects : [];
     const feedbackList = this.feedbackRepo
       ? await this.feedbackRepo.findAll({ limit: 1000, offset: 0 })

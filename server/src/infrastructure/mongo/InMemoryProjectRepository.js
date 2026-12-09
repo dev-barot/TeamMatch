@@ -1,4 +1,5 @@
 import { ProjectRepository } from '../../ports/ProjectRepository.js';
+import { canAccessProjectDomain } from '../../domain/projects/classProjectDomain.js';
 
 export class InMemoryProjectRepository extends ProjectRepository {
   constructor() {
@@ -22,10 +23,21 @@ export class InMemoryProjectRepository extends ProjectRepository {
     commitment = null,
     status = 'open',
     _sort = 'newest',
+    viewerDomain = null,
+    bypassDomainFilter = false,
     limit = 20,
     cursor = null,
   } = {}) {
     let results = Array.from(this.projects.values());
+
+    if (!bypassDomainFilter) {
+      results = results.filter((p) =>
+        canAccessProjectDomain({
+          project: p,
+          viewerEmail: viewerDomain ? `member@${viewerDomain}` : null,
+        }),
+      );
+    }
 
     if (status && status !== 'all') {
       results = results.filter(p => p.status === status);

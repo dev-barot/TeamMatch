@@ -38,3 +38,13 @@ export class ProjectNotFoundError extends DomainError {
     super(`Project with ID "${id}" was not found.`);
   }
 }
+
+export class ClassProjectDomainMismatchError extends DomainError {
+  constructor(allowedDomain, message = null) {
+    super(
+      message ||
+        `This Class Project is restricted to @${allowedDomain} accounts.`,
+    );
+    this.allowedDomain = allowedDomain;
+  }
+}

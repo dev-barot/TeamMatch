@@ -1,4 +1,5 @@
 import { Project } from '../../domain/projects/Project.js';
+import { resolveAllowedDomain } from '../../domain/projects/classProjectDomain.js';
 import { InvalidTokenError } from '../../domain/identity/errors.js';
 
 /**
@@ -30,6 +31,12 @@ export class CreateProject {
     // Rule R5: Domain gate checking that student email is verified
     creator.assertEmailVerified();
 
+    const resolvedCategory = category || 'Class Project';
+    const allowedDomain = resolveAllowedDomain({
+      category: resolvedCategory,
+      creatorEmail: creator.account.email,
+    });
+
     const project = new Project({
       creatorId,
       title,
@@ -37,8 +44,9 @@ export class CreateProject {
       requiredSkills,
       positions,
       commitmentLevel,
-      category,
+      category: resolvedCategory,
       courseTag,
+      allowedDomain,
     });
 
     await this.projectRepo.save(project);

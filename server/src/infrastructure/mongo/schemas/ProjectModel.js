@@ -22,6 +22,7 @@ const ProjectSchema = new mongoose.Schema({
   commitmentLevel: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
   category: { type: String, default: 'Class Project' },
   courseTag: { type: CourseTagSubSchema, default: null },
+  allowedDomain: { type: String, default: null, index: true },
   status: { type: String, enum: ['open', 'filled', 'closed'], default: 'open', index: true },
 }, {
   timestamps: true,

@@ -27,6 +27,7 @@ export class Project {
     commitmentLevel = CommitmentLevel.MEDIUM,
     category = 'Class Project',
     courseTag = null,
+    allowedDomain = null,
     status = ProjectStatus.OPEN,
     createdAt = new Date(),
     updatedAt = new Date(),
@@ -45,6 +46,7 @@ export class Project {
     this.setRequiredSkills(requiredSkills);
     this.setPositions(positions);
     this.setCourseTag(courseTag);
+    this.setAllowedDomain(allowedDomain);
 
     if (!ProjectStatus.isValid(status)) {
       throw new InvalidProjectDataError(`Invalid ProjectStatus: "${status}". Must be one of ${ProjectStatus.VALUES.join(', ')}.`);
@@ -123,6 +125,14 @@ export class Project {
     this.courseTag = new CourseTag(courseTag);
   }
 
+  setAllowedDomain(domain) {
+    if (typeof domain === 'string' && domain.trim()) {
+      this.allowedDomain = domain.trim().toLowerCase().replace(/^@/, '');
+    } else {
+      this.allowedDomain = null;
+    }
+  }
+
   /**
    * Domain check enforcing Rule R2 (Only the owner acts).
    * Throws UnauthorizedProjectActionError if studentId does not match creatorId.
@@ -186,7 +196,7 @@ export class Project {
   /**
    * Updates project details (Creator-only check inside aggregate).
    */
-  update({ title, description, requiredSkills, positions, commitmentLevel, category, courseTag }, updaterId) {
+  update({ title, description, requiredSkills, positions, commitmentLevel, category, courseTag, allowedDomain }, updaterId) {
     this.assertCreator(updaterId);
 
     if (this.status === ProjectStatus.CLOSED) {
@@ -197,6 +207,7 @@ export class Project {
     if (description !== undefined) this.setDescription(description);
     if (commitmentLevel !== undefined) this.setCommitmentLevel(commitmentLevel);
     if (category !== undefined) this.setCategory(category);
+    if (allowedDomain !== undefined) this.setAllowedDomain(allowedDomain);
     if (requiredSkills !== undefined) this.setRequiredSkills(requiredSkills);
     if (positions !== undefined) this.setPositions(positions);
     if (courseTag !== undefined) this.setCourseTag(courseTag);
@@ -232,6 +243,7 @@ export class Project {
       commitmentLevel: this.commitmentLevel,
       category: this.category,
       courseTag: this.courseTag ? this.courseTag.toJSON() : null,
+      allowedDomain: this.allowedDomain,
       status: this.status,
       createdAt: this.createdAt.toISOString(),
       updatedAt: this.updatedAt.toISOString(),

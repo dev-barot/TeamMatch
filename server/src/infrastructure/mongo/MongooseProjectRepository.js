@@ -27,6 +27,7 @@ export class MongooseProjectRepository extends ProjectRepository {
       commitmentLevel: doc.commitmentLevel,
       category: doc.category,
       courseTag,
+      allowedDomain: doc.allowedDomain || null,
       status: doc.status,
       createdAt: doc.createdAt,
       updatedAt: doc.updatedAt,
@@ -49,6 +50,7 @@ export class MongooseProjectRepository extends ProjectRepository {
       commitmentLevel: project.commitmentLevel,
       category: project.category,
       courseTag: project.courseTag ? project.courseTag.toJSON() : null,
+      allowedDomain: project.allowedDomain || null,
       status: project.status,
     };
 
@@ -72,10 +74,18 @@ export class MongooseProjectRepository extends ProjectRepository {
     commitment = null,
     status = 'open',
     _sort = 'newest',
+    viewerDomain = null,
+    bypassDomainFilter = false,
     limit = 20,
     cursor = null,
   } = {}) {
     const mongoQuery = {};
+
+    if (!bypassDomainFilter) {
+      mongoQuery.$or = viewerDomain
+        ? [{ allowedDomain: null }, { allowedDomain: { $exists: false } }, { allowedDomain: viewerDomain }]
+        : [{ allowedDomain: null }, { allowedDomain: { $exists: false } }];
+    }
 
     if (status && status !== 'all') {
       mongoQuery.status = status;
