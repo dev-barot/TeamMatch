@@ -3,7 +3,7 @@ import cors from 'cors';
 import path from 'node:path';
 import fs from 'node:fs';
 import { healthRouter } from './routes/health.js';
-import { createRequireAuth } from './middleware/requireAuth.js';
+import { createRequireAuth, createOptionalAuth } from './middleware/requireAuth.js';
 import { requireVerified } from './middleware/requireVerified.js';
 import { requireAdmin } from './middleware/requireAdmin.js';
 import { createContainer } from './composition/createContainer.js';
@@ -21,6 +21,7 @@ export function createApp(customDeps = {}) {
   const deps = createContainer(customDeps);
   const middlewares = {
     requireAuth: createRequireAuth(deps.tokenSigner),
+    optionalAuth: createOptionalAuth(deps.tokenSigner),
     requireVerified,
     requireAdmin,
   };

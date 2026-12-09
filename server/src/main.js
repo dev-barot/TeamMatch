@@ -47,6 +47,7 @@ import { SocketGateway } from './infrastructure/socket/SocketGateway.js';
 import { Student } from './domain/identity/Student.js';
 import { Account, ACCOUNT_TYPES } from './domain/identity/Account.js';
 import { Profile } from './domain/identity/Profile.js';
+import { CLASS_PROJECT_CATEGORY, resolveAllowedDomain } from './domain/projects/classProjectDomain.js';
 
 dotenv.config();
 
@@ -138,6 +139,27 @@ for (let i = 0; i < adminEmails.length; i++) {
     console.log(`[Seed] Admin account ready: ${email} (password: AdminPass123!)`);
   } else {
     console.log(`[Seed] Admin account already present: ${email}`);
+  }
+}
+
+// Backfill allowedDomain on existing Class Projects missing campus domain scoping
+const { projects: classProjectsToCheck } = await projectRepository.search({
+  category: CLASS_PROJECT_CATEGORY,
+  status: 'all',
+  bypassDomainFilter: true,
+  limit: 2000,
+});
+for (const proj of classProjectsToCheck) {
+  if (!proj.allowedDomain) {
+    const creator = await studentRepository.findById(proj.creatorId);
+    const domain = resolveAllowedDomain({
+      category: proj.category,
+      creatorEmail: creator?.account?.email,
+    });
+    if (domain) {
+      proj.setAllowedDomain(domain);
+      await projectRepository.save(proj);
+    }
   }
 }
 

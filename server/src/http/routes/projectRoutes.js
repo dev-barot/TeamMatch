@@ -11,6 +11,7 @@ import {
   InvalidProjectStatusTransitionError,
   ProjectNotFoundError,
   PositionOverfilledError,
+  ClassProjectDomainMismatchError,
 } from '../../domain/projects/errors.js';
 import { EmailNotVerifiedError, InvalidTokenError } from '../../domain/identity/errors.js';
 
@@ -22,6 +23,7 @@ export function createProjectRouter({
   browseProjectsUseCase,
   projectRepository,
   requireAuth,
+  optionalAuth = (_req, _res, next) => next(),
   requireVerified,
 }) {
   const router = Router();
@@ -67,14 +69,18 @@ export function createProjectRouter({
   });
 
   // GET /projects - Browse & filter projects
-  router.get('/', async (req, res) => {
+  router.get('/', optionalAuth, async (req, res) => {
     const parse = BrowseProjectsQueryDto.safeParse(req.query);
     if (!parse.success) {
       return res.status(400).json({ error: parse.error.errors[0].message });
     }
 
     try {
-      const result = await browseProjectsUseCase.execute(parse.data);
+      const result = await browseProjectsUseCase.execute({
+        ...parse.data,
+        viewerEmail: req.user?.email || null,
+        viewerAccountType: req.user?.accountType || null,
+      });
       res.status(200).json(result);
     } catch (err) {
       res.status(500).json({ error: 'Failed to browse projects: ' + err.message });
@@ -82,11 +88,18 @@ export function createProjectRouter({
   });
 
   // GET /projects/:id - Project details
-  router.get('/:id', async (req, res) => {
+  router.get('/:id', optionalAuth, async (req, res) => {
     try {
-      const project = await getProjectUseCase.execute({ projectId: req.params.id });
+      const project = await getProjectUseCase.execute({
+        projectId: req.params.id,
+        viewerEmail: req.user?.email || null,
+        viewerAccountType: req.user?.accountType || null,
+      });
       res.status(200).json(project);
     } catch (err) {
+      if (err instanceof ClassProjectDomainMismatchError) {
+        return res.status(403).json({ error: err.message });
+      }
       if (err instanceof ProjectNotFoundError) {
         return res.status(404).json({ error: err.message });
       }

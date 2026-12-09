@@ -223,5 +223,47 @@ describe('Integration: AI Matching Engine Use Cases (M4)', () => {
 
       expect(results.map(r => r.student.id)).not.toContain('admin-99');
     });
+
+    it('restricts domain-scoped Class Projects in both project and candidate recommendations', async () => {
+      const dauClassProj = new Project({
+        id: 'proj-dau-class',
+        title: 'DAU Systems Course',
+        description: 'Campus class project restricted to @dau.ac.in.',
+        creatorId: creator.id,
+        category: 'Class Project',
+        allowedDomain: 'dau.ac.in',
+        requiredSkills: ['React', 'Node.js'],
+        commitmentLevel: 'medium',
+        positions: [new Position({ specialty: 'Backend', headcount: 1, filledCount: 0 })],
+      });
+      await projectRepo.save(dauClassProj);
+
+      const dauStudent = new Student({
+        id: 'stu-dau',
+        name: 'DAU Classmate',
+        account: new Account({ email: 'dev@dau.ac.in', passwordHash: 'hash', isEmailVerified: true }),
+        profile: new Profile({ skills: ['React', 'Node.js'], specialty: 'Backend', weeklyAvailability: 12 }),
+      });
+      const nfsuStudent = new Student({
+        id: 'stu-nfsu',
+        name: 'NFSU Student',
+        account: new Account({ email: 'maya@nfsu.ac.in', passwordHash: 'hash', isEmailVerified: true }),
+        profile: new Profile({ skills: ['React', 'Node.js'], specialty: 'Backend', weeklyAvailability: 12 }),
+      });
+      await studentRepo.save(dauStudent);
+      await studentRepo.save(nfsuStudent);
+
+      const nfsuMatches = await findMatchedProjects.execute({ studentId: 'stu-nfsu', limit: 20 });
+      expect(nfsuMatches.map((m) => m.project.id)).not.toContain('proj-dau-class');
+
+      const dauMatches = await findMatchedProjects.execute({ studentId: 'stu-dau', limit: 20 });
+      expect(dauMatches.map((m) => m.project.id)).toContain('proj-dau-class');
+
+      const inviteCandidates = await findMatchedStudents.execute({
+        projectId: 'proj-dau-class',
+        requesterId: creator.id,
+      });
+      expect(inviteCandidates.map((c) => c.student.id)).toEqual(['stu-dau']);
+    });
   });
 });

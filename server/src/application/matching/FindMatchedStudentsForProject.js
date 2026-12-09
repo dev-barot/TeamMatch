@@ -1,4 +1,5 @@
 import { ProjectNotFoundError } from '../../domain/projects/errors.js';
+import { canAccessProjectDomain } from '../../domain/projects/classProjectDomain.js';
 import { ACCOUNT_TYPES } from '../../domain/identity/Account.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 import { MatchingEngine } from '../../domain/matching/MatchingEngine.js';
@@ -49,7 +50,15 @@ export class FindMatchedStudentsForProject {
       excludeIds: Array.from(excludedStudentIds),
       limit: 100,
     });
-    const candidates = rawCandidates.filter(s => s?.account?.accountType !== ACCOUNT_TYPES.ADMIN);
+    const candidates = rawCandidates.filter(
+      (s) =>
+        s?.account?.accountType !== ACCOUNT_TYPES.ADMIN &&
+        canAccessProjectDomain({
+          project,
+          viewerEmail: s?.account?.email,
+          viewerAccountType: s?.account?.accountType,
+        }),
+    );
 
     return rankStudentsForProject(project, teamMembers, candidates, limit, this.matchingEngine).map(
       ({ student, match }) => ({

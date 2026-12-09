@@ -8,6 +8,8 @@ import {
   PositionAlreadyFilledError,
 } from '../../domain/applications/errors.js';
 import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
+import { ClassProjectDomainMismatchError } from '../../domain/projects/errors.js';
+import { canAccessProjectDomain } from '../../domain/projects/classProjectDomain.js';
 
 export class InviteStudent {
   constructor({ applicationRepository, projectRepository, studentRepository, notificationPublisher }) {
@@ -38,6 +40,18 @@ export class InviteStudent {
     const student = await this.studentRepo.findById(studentId);
     if (!student) {
       throw new Error('Target student not found.');
+    }
+
+    // 3b. Enforce Class Project campus domain restriction
+    if (!canAccessProjectDomain({
+      project,
+      viewerEmail: student.account?.email,
+      viewerAccountType: student.account?.accountType,
+    })) {
+      throw new ClassProjectDomainMismatchError(
+        project.allowedDomain,
+        `Only students with a @${project.allowedDomain} email can be invited to this Class Project.`,
+      );
     }
 
     // 4. Validate Position exists and has capacity (R3)

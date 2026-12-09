@@ -14,7 +14,10 @@ import {
   InvalidApplicationStatusTransitionError,
 } from '../../domain/applications/errors.js';
 import { EmailNotVerifiedError } from '../../domain/identity/errors.js';
-import { UnauthorizedProjectActionError } from '../../domain/projects/errors.js';
+import {
+  UnauthorizedProjectActionError,
+  ClassProjectDomainMismatchError,
+} from '../../domain/projects/errors.js';
 
 export function createApplicationRouter({
   applyToProjectUseCase,
@@ -61,6 +64,9 @@ export function createApplicationRouter({
       if (err instanceof PositionAlreadyFilledError) {
         return res.status(409).json({ error: err.message, rule: 'R3' });
       }
+      if (err instanceof ClassProjectDomainMismatchError) {
+        return res.status(403).json({ error: err.message });
+      }
       if (err instanceof EmailNotVerifiedError) {
         return res.status(403).json({ error: err.message, rule: 'R5' });
       }
@@ -89,6 +95,9 @@ export function createApplicationRouter({
         invitation,
       });
     } catch (err) {
+      if (err instanceof ClassProjectDomainMismatchError) {
+        return res.status(403).json({ error: err.message });
+      }
       if (err instanceof UnauthorizedProjectActionError) {
         return res.status(403).json({ error: 'Only the Project Creator can invite students.', rule: 'R2' });
       }
@@ -204,6 +213,9 @@ export function createApplicationRouter({
 
       res.status(200).json({ applications });
     } catch (err) {
+      if (err instanceof ClassProjectDomainMismatchError) {
+        return res.status(403).json({ error: err.message });
+      }
       if (err instanceof UnauthorizedProjectActionError) {
         return res.status(403).json({ error: 'Only the Project Creator can view incoming applications.', rule: 'R2' });
       }

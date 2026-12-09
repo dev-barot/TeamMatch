@@ -1,5 +1,7 @@
 import { StudentNotFoundError } from '../../domain/identity/errors.js';
 import { ProjectStatus } from '../../domain/projects/ProjectStatus.js';
+import { canAccessProjectDomain } from '../../domain/projects/classProjectDomain.js';
+import { extractEmailDomain } from '../../domain/shared/emailDomains.js';
 import { ApplicationStatus } from '../../domain/applications/ApplicationStatus.js';
 import { MatchingEngine } from '../../domain/matching/MatchingEngine.js';
 import { rankProjectsForStudent } from '../../domain/matching/ranker.js';
@@ -24,9 +26,14 @@ export class FindMatchedProjectsForStudent {
       throw new StudentNotFoundError(studentId);
     }
 
-    // Fetch open projects
+    const viewerDomain = extractEmailDomain(student.account?.email) || null;
+    const bypassDomainFilter = student.account?.accountType === 'admin';
+
+    // Fetch open projects scoped to viewer domain
     const { projects } = await this.projectRepo.search({
       status: ProjectStatus.OPEN,
+      viewerDomain,
+      bypassDomainFilter,
       limit: 100,
     });
 
@@ -46,6 +53,12 @@ export class FindMatchedProjectsForStudent {
       if (p.status !== ProjectStatus.OPEN) return false;
       // Exclude projects where student already has active application (Rule R1)
       if (activeProjectIds.has(p.id)) return false;
+      // Enforce Class Project campus domain access
+      if (!canAccessProjectDomain({
+        project: p,
+        viewerEmail: student.account?.email,
+        viewerAccountType: student.account?.accountType,
+      })) return false;
       return true;
     });
 

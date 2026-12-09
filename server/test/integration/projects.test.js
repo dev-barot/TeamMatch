@@ -199,9 +199,10 @@ describe('Integration: Projects API (M2)', () => {
         });
     }
 
-    // Request limit 100
+    // Request limit 100 as verified campus student
     const res = await request(app)
-      .get('/projects?limit=100');
+      .get('/projects?limit=100')
+      .set('Authorization', `Bearer ${verifiedToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body.limit).toBe(50);
@@ -232,16 +233,25 @@ describe('Integration: Projects API (M2)', () => {
       });
 
     // Filter by skill
-    const skillRes = await request(app).get('/projects?skills=react');
+    const skillRes = await request(app)
+      .get('/projects?skills=react')
+      .set('Authorization', `Bearer ${verifiedToken}`);
     expect(skillRes.status).toBe(200);
     expect(skillRes.body.projects.length).toBe(1);
     expect(skillRes.body.projects[0].title).toBe('React Web App');
 
     // Filter by specialty
-    const specRes = await request(app).get('/projects?specialty=DevOps');
+    const specRes = await request(app)
+      .get('/projects?specialty=DevOps')
+      .set('Authorization', `Bearer ${verifiedToken}`);
     expect(specRes.status).toBe(200);
     expect(specRes.body.projects.length).toBe(1);
     expect(specRes.body.projects[0].title).toBe('Kubernetes Cluster Infra');
+
+    // Cross-domain or unauthenticated GET cannot view restricted Class Project
+    const guestRes = await request(app).get('/projects?skills=react');
+    expect(guestRes.status).toBe(200);
+    expect(guestRes.body.projects.length).toBe(0);
   });
 
   it('R3: Creator closing a Project rejects all Pending Applications with project_closed', async () => {

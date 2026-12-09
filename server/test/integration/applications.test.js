@@ -10,6 +10,7 @@ import { WithdrawApplication } from '../../src/application/applications/Withdraw
 
 import { Student } from '../../src/domain/identity/Student.js';
 import { Account } from '../../src/domain/identity/Account.js';
+import { Profile } from '../../src/domain/identity/Profile.js';
 import { Project } from '../../src/domain/projects/Project.js';
 import { Position } from '../../src/domain/projects/Position.js';
 import { ProjectStatus } from '../../src/domain/projects/ProjectStatus.js';
@@ -20,6 +21,7 @@ import {
   PositionAlreadyFilledError,
   CreatorCannotApplyError,
 } from '../../src/domain/applications/errors.js';
+import { ClassProjectDomainMismatchError } from '../../src/domain/projects/errors.js';
 import { EmailNotVerifiedError } from '../../src/domain/identity/errors.js';
 
 describe('Integration: Team Formation & Applications Lifecycle (M3)', () => {
@@ -320,5 +322,74 @@ describe('Integration: Team Formation & Applications Lifecycle (M3)', () => {
     const proj = await projectRepo.findById(testProject.id);
     expect(proj.positions[0].filledCount).toBe(1);
     expect(proj.status).toBe(ProjectStatus.FILLED);
+  });
+
+  it('blocks cross-domain students from applying or being invited to a campus Class Project while allowing gmail open Class Projects', async () => {
+    const dauCreator = new Student({
+      id: 'dau-creator',
+      name: 'DAU Creator',
+      account: new Account({ email: 'lead@dau.ac.in', passwordHash: 'h', isEmailVerified: true }),
+      profile: new Profile({ specialty: 'Frontend' }),
+    });
+    const dauPeer = new Student({
+      id: 'dau-peer',
+      name: 'DAU Peer',
+      account: new Account({ email: 'peer@dau.ac.in', passwordHash: 'h', isEmailVerified: true }),
+      profile: new Profile({ specialty: 'Backend' }),
+    });
+    const nfsuOutsider = new Student({
+      id: 'nfsu-outsider',
+      name: 'NFSU Outsider',
+      account: new Account({ email: 'ext@nfsu.ac.in', passwordHash: 'h', isEmailVerified: true }),
+      profile: new Profile({ specialty: 'Backend' }),
+    });
+    await studentRepo.save(dauCreator);
+    await studentRepo.save(dauPeer);
+    await studentRepo.save(nfsuOutsider);
+
+    const scopedProject = new Project({
+      id: 'proj-dau-scoped',
+      title: 'DAU Class Project',
+      description: 'Campus restricted class team.',
+      creatorId: dauCreator.id,
+      category: 'Class Project',
+      allowedDomain: 'dau.ac.in',
+      requiredSkills: ['Node.js'],
+      positions: [new Position({ specialty: 'Backend', headcount: 2 })],
+    });
+    const gmailOpenProject = new Project({
+      id: 'proj-gmail-open',
+      title: 'Gmail Open Class Project',
+      description: 'Open class team.',
+      creatorId: dauCreator.id,
+      category: 'Class Project',
+      allowedDomain: null,
+      requiredSkills: ['Node.js'],
+      positions: [new Position({ specialty: 'Backend', headcount: 2 })],
+    });
+    await projectRepo.save(scopedProject);
+    await projectRepo.save(gmailOpenProject);
+
+    await expect(
+      applyToProject.execute({ projectId: scopedProject.id, studentId: nfsuOutsider.id, specialty: 'Backend' }),
+    ).rejects.toThrow(ClassProjectDomainMismatchError);
+
+    await expect(
+      inviteStudent.execute({ projectId: scopedProject.id, creatorId: dauCreator.id, studentId: nfsuOutsider.id, specialty: 'Backend' }),
+    ).rejects.toThrow(ClassProjectDomainMismatchError);
+
+    const sameDomainApp = await applyToProject.execute({
+      projectId: scopedProject.id,
+      studentId: dauPeer.id,
+      specialty: 'Backend',
+    });
+    expect(sameDomainApp.status).toBe(ApplicationStatus.PENDING);
+
+    const openClassApp = await applyToProject.execute({
+      projectId: gmailOpenProject.id,
+      studentId: nfsuOutsider.id,
+      specialty: 'Backend',
+    });
+    expect(openClassApp.status).toBe(ApplicationStatus.PENDING);
   });
 });
