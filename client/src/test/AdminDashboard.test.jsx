@@ -213,7 +213,7 @@ describe('AdminDashboard — Governance Workflows', () => {
     expect(screen.getByText('IITB Student')).toBeInTheDocument();
     expect(screen.getByText('Campus Peer')).toBeInTheDocument();
     expect(screen.getByText('Gmail Outsider')).toBeInTheDocument();
-    expect(screen.getByText(/dau\.ac\.in · Backend · 1 project · 1 apps/i)).toBeInTheDocument();
+    expect(screen.getByText(/dau\.ac\.in · Backend · 1 project · 1 application/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText(/Exclude @dau\.ac\.in/i));
     expect(screen.queryByText('Campus Peer')).not.toBeInTheDocument();
