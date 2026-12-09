@@ -4,6 +4,24 @@ import { IconClose } from '../../components/ui/Icons.jsx';
 import { SkillSelector } from '../../components/ui/SkillSelector.jsx';
 import { SPECIALTIES, COMMITMENT_LEVELS } from '../../constants/projectOptions.js';
 
+const PUBLIC_EMAIL_DOMAINS = new Set([
+  'gmail.com',
+  'outlook.com',
+  'hotmail.com',
+  'yahoo.com',
+  'icloud.com',
+  'proton.me',
+  'protonmail.com',
+]);
+
+function getCreatorCampusDomain(email) {
+  if (typeof email !== 'string') return null;
+  const idx = email.trim().toLowerCase().lastIndexOf('@');
+  if (idx < 0) return null;
+  const domain = email.trim().toLowerCase().slice(idx + 1);
+  return domain && !PUBLIC_EMAIL_DOMAINS.has(domain) ? domain : null;
+}
+
 export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -238,6 +256,25 @@ export function CreateProjectModal({ currentUser, onClose, onProjectCreated }) {
               </select>
             </div>
           </div>
+
+          {category === 'Class Project' && (
+            <div
+              role="note"
+              style={{
+                padding: '0.6rem 0.85rem',
+                background: '#EFF6FF',
+                border: '1px solid #BFDBFE',
+                color: '#1E40AF',
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                borderRadius: 'var(--radius-sm)',
+              }}
+            >
+              {getCreatorCampusDomain(currentUser?.email)
+                ? `Campus-scoped Class Project: only students with a @${getCreatorCampusDomain(currentUser?.email)} account can view, apply, or be invited.`
+                : 'Posted from a public email domain — this Class Project remains open to all verified students.'}
+            </div>
+          )}
 
           {/* Description */}
           <div>

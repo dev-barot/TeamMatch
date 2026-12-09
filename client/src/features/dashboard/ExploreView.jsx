@@ -597,22 +597,38 @@ export function ExploreView({
             <CardCornerBrackets corners={['bottomRight']} color="#1F4FE0" size={12} thickness={2.5} />
 
             {/* Row 1: Badge & Code */}
-            <div data-card-row="badge" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', alignSelf: 'start' }}>
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  padding: '2px 8px',
-                  border: '1px solid #0F1B33',
-                  fontSize: '0.72rem',
-                  fontWeight: '800',
-                  backgroundColor: '#FFFFFF',
-                  color: '#0F1B33',
-                }}
-              >
-                <span style={{ color: '#F59E0B' }}>◆</span> {p.badge || p.category || 'General'}
-              </span>
+            <div data-card-row="badge" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', alignSelf: 'start', gap: '0.4rem', flexWrap: 'wrap' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    padding: '2px 8px',
+                    border: '1px solid #0F1B33',
+                    fontSize: '0.72rem',
+                    fontWeight: '800',
+                    backgroundColor: '#FFFFFF',
+                    color: '#0F1B33',
+                  }}
+                >
+                  <span style={{ color: '#F59E0B' }}>◆</span> {p.badge || p.category || 'General'}
+                </span>
+                {p.allowedDomain && (
+                  <span
+                    style={{
+                      padding: '2px 7px',
+                      border: '1px solid #BFDBFE',
+                      backgroundColor: '#EFF6FF',
+                      color: '#1E40AF',
+                      fontSize: '0.68rem',
+                      fontWeight: '800',
+                    }}
+                  >
+                    @{p.allowedDomain} only
+                  </span>
+                )}
+              </div>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.74rem', color: '#475569', fontWeight: '700' }}>
                 {p.id ? String(p.id).slice(-6).toUpperCase() : 'PROJECT'}
               </span>

@@ -168,6 +168,15 @@ export function ProjectDetailsModal({
               <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: '600' }}>
                 {project.category}
               </span>
+              {project.allowedDomain && (
+                <span className="geo-tag" style={{
+                  background: '#eff6ff',
+                  borderColor: '#bfdbfe',
+                  color: '#1e40af',
+                }}>
+                  @{project.allowedDomain} only
+                </span>
+              )}
               {project.courseTag && project.courseTag.courseCode && (
                 <span className="geo-tag" style={{
                   background: '#eff6ff',

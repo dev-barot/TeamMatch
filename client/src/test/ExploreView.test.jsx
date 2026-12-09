@@ -462,4 +462,27 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     await waitFor(() => expect(screen.getByText('Page 1 of 1')).toBeInTheDocument());
     expect(screen.getByText('Filterable Project 1')).toBeInTheDocument();
   });
+
+  it('displays campus domain restriction badge when project has allowedDomain', async () => {
+    const restrictedProject = {
+      ...sampleProject,
+      id: 'proj-dau-1',
+      title: 'DAU Class Systems',
+      category: 'Class Project',
+      allowedDomain: 'dau.ac.in',
+    };
+
+    render(
+      <ExploreView
+        currentUser={{ id: 'student-1', email: 'me@dau.ac.in' }}
+        onOpenCreateProject={vi.fn()}
+        onSelectProject={vi.fn()}
+        projectService={{ browseProjects: async () => ({ projects: [restrictedProject] }) }}
+        matchingService={{ getMatchedProjects: async () => ({ matches: [] }) }}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByText('DAU Class Systems')).toBeInTheDocument());
+    expect(screen.getByText('@dau.ac.in only')).toBeInTheDocument();
+  });
 });

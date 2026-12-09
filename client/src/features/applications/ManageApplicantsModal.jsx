@@ -645,7 +645,11 @@ export function ManageApplicantsModal({
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>
                 <IconEmptyDraft size={44} color="#94a3b8" />
               </div>
-              <p style={{ color: 'var(--ink-muted)', fontSize: '0.95rem', margin: 0 }}>No matching candidates found right now.</p>
+              <p style={{ color: 'var(--ink-muted)', fontSize: '0.95rem', margin: 0 }}>
+                {project?.allowedDomain
+                  ? `No matching @${project.allowedDomain} candidates found right now.`
+                  : 'No matching candidates found right now.'}
+              </p>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
