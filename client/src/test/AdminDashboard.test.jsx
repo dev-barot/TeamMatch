@@ -184,9 +184,9 @@ describe('AdminDashboard — Governance Workflows', () => {
           teamExcludedCount: 4,
         },
         users: [
-          { id: 'u1', name: 'Campus Peer', emailDomain: 'dau.ac.in', originBucket: 'same_campus', isEmailVerified: true, specialty: 'Backend', applicationCount: 1 },
-          { id: 'u2', name: 'Gmail Outsider', emailDomain: 'gmail.com', originBucket: 'public_email', isEmailVerified: true, specialty: 'Frontend', applicationCount: 2 },
-          { id: 'u3', name: 'IITB Student', emailDomain: 'iitb.ac.in', originBucket: 'external_institutional', isEmailVerified: true, specialty: 'ML', applicationCount: 1 },
+          { id: 'u1', name: 'Campus Peer', emailDomain: 'dau.ac.in', originBucket: 'same_campus', isEmailVerified: true, specialty: 'Backend', projectCount: 1, applicationCount: 1 },
+          { id: 'u2', name: 'Gmail Outsider', emailDomain: 'gmail.com', originBucket: 'public_email', isEmailVerified: true, specialty: 'Frontend', projectCount: 0, applicationCount: 2 },
+          { id: 'u3', name: 'IITB Student', emailDomain: 'iitb.ac.in', originBucket: 'external_institutional', isEmailVerified: true, specialty: 'ML', projectCount: 1, applicationCount: 1 },
         ],
         projects: [
           { id: 'p1', title: 'Campus App', creatorBucket: 'same_campus' },
@@ -213,6 +213,7 @@ describe('AdminDashboard — Governance Workflows', () => {
     expect(screen.getByText('IITB Student')).toBeInTheDocument();
     expect(screen.getByText('Campus Peer')).toBeInTheDocument();
     expect(screen.getByText('Gmail Outsider')).toBeInTheDocument();
+    expect(screen.getByText(/dau\.ac\.in · Backend · 1 project · 1 apps/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText(/Exclude @dau\.ac\.in/i));
     expect(screen.queryByText('Campus Peer')).not.toBeInTheDocument();

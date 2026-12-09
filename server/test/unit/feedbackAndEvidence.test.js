@@ -184,7 +184,9 @@ describe('Feedback & Platform Evidence (M9 Support)', () => {
       expect(report.users.find((u) => u.id === 'dau-peer').originBucket).toBe('same_campus');
       expect(report.users.find((u) => u.id === 'pub-user').originBucket).toBe('public_email');
       expect(report.users.find((u) => u.id === 'pub-user').applicationCount).toBe(1);
+      expect(report.users.find((u) => u.id === 'pub-user').projectCount).toBe(0);
       expect(report.users.find((u) => u.id === 'ext-user').originBucket).toBe('external_institutional');
+      expect(report.users.find((u) => u.id === 'ext-user').projectCount).toBe(1);
 
       expect(report.projects).toHaveLength(1);
       expect(report.projects[0].creatorBucket).toBe('external_institutional');

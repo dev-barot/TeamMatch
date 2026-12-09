@@ -294,7 +294,7 @@ export function AdminEvidenceTab({
                   <div>
                     <div style={{ fontWeight: '800', color: '#0F1B33' }}>{u.name}</div>
                     <div style={{ fontSize: '0.74rem', color: '#64748B' }}>
-                      {u.emailDomain} · {u.specialty} · {u.applicationCount || 0} apps
+                      {u.emailDomain} · {u.specialty} · {u.projectCount ?? 0} {u.projectCount === 1 ? 'project' : 'projects'} · {u.applicationCount || 0} apps
                     </div>
                   </div>
                   <span style={{ fontSize: '0.72rem', fontWeight: '800', color: u.isEmailVerified ? '#059669' : '#B45309' }}>

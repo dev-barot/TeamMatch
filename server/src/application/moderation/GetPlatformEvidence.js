@@ -84,6 +84,7 @@ export class GetPlatformEvidence {
         isEmailVerified: student.account.isEmailVerified,
         isCampusVerified: student.account.isCampusVerified,
         specialty: student.profile?.specialty || 'Other',
+        projectCount: 0,
         applicationCount: 0,
         createdAt: student.account.createdAt.toISOString(),
       });
@@ -98,6 +99,7 @@ export class GetPlatformEvidence {
       });
     }
 
+    const realUserById = new Map(realUsers.map((u) => [u.id, u]));
     const realProjects = [];
     let excludedProjectsCount = 0;
     for (const project of projects) {
@@ -106,8 +108,13 @@ export class GetPlatformEvidence {
         excludedProjectsCount++;
         continue;
       }
+      const creatorUser = realUserById.get(project.creatorId);
+      if (creatorUser) {
+        creatorUser.projectCount += 1;
+      }
       realProjects.push({
         id: project.id,
+        creatorId: project.creatorId,
         title: project.title,
         status: project.status,
         category: project.category,

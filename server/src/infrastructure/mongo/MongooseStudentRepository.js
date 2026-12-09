@@ -97,7 +97,7 @@ export class MongooseStudentRepository extends StudentRepository {
    */
   async findAll(filters = {}) {
     const offset = filters.offset || 0;
-    const limit = Math.min(filters.limit || 50, 100);
+    const limit = Math.min(filters.limit || 50, 2000);
     const docs = await StudentModel.find({})
       .sort({ createdAt: -1 })
       .skip(offset)
