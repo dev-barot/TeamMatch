@@ -74,7 +74,7 @@ describe('ExploreView — Direct AI Matches Navigation', () => {
       />,
     );
 
-    await waitFor(() => expect(screen.getByText('No strong AI matches yet')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('No strong smart matches yet')).toBeInTheDocument());
   });
 });
 
@@ -142,7 +142,7 @@ describe('ManageApplicantsModal — Flexible Cross-Specialty Invites', () => {
     await waitFor(() => expect(screen.getByText('Jay Barot')).toBeInTheDocument());
     expect(screen.getByText('MSc IT backend developer focusing on Node.js and FastAPI.')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /AI Recommendations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Top Matches/i }));
 
     await waitFor(() => expect(screen.getByText('Kunal Prajapat')).toBeInTheDocument());
     expect(screen.getByText('ML student experienced with Node and Python APIs.')).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe('ManageApplicantsModal — Flexible Cross-Specialty Invites', () => {
     expect(applicationService.decideApplication).not.toHaveBeenCalledWith('app-invited-3', 'reject', 'position_filled');
 
     // Switching to AI Recommendations sees live filled state -> Invite disabled as Project Full
-    fireEvent.click(screen.getByRole('button', { name: /AI Recommendations/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Top Matches/i }));
     await waitFor(() => expect(screen.getByText('Dana Candidate')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Project Full' })).toBeDisabled();
   });

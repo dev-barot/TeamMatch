@@ -379,7 +379,7 @@ export function ExploreView({
               alignItems: 'center',
             }}
           >
-            AI matches
+            Smart matches
           </button>
         </div>
 
@@ -512,7 +512,7 @@ export function ExploreView({
       >
         {loading ? (
           <div style={{ gridColumn: '1 / -1', padding: '4rem 2rem', textAlign: 'center', color: '#64748B', fontWeight: '700' }}>
-            Computing explainable AI recommendations...
+            Computing smart match recommendations...
           </div>
         ) : filteredProjects.length === 0 ? (
           <div
@@ -526,7 +526,7 @@ export function ExploreView({
             }}
           >
           <h3 style={{ fontSize: '1.2rem', fontWeight: '900', color: '#0F1B33', marginBottom: '8px' }}>
-            {tabMode === 'ai_matches' ? 'No strong AI matches yet' : 'No projects found'}
+            {tabMode === 'ai_matches' ? 'No strong smart matches yet' : 'No projects found'}
           </h3>
           <p style={{ fontSize: '0.88rem', margin: '0 auto 1.25rem', maxWidth: '420px', lineHeight: 1.5 }}>
             {tabMode === 'ai_matches'
@@ -752,7 +752,7 @@ export function ExploreView({
               </span>
               {p.score > 0 ? (
                 <div
-                  title={`AI Match: ${p.score}/100`}
+                  title={`Smart Match: ${p.score}/100`}
                   style={{
                     minWidth: '34px',
                     height: '28px',

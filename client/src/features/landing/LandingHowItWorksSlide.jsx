@@ -177,7 +177,7 @@ export function LandingHowItWorksSlide({ isActive, isUnder900, prefersReducedMot
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 800, color: '#D97706', background: '#FFFBEB', border: '1.5px solid #F59E0B', borderRadius: '4px', padding: '1px 5px' }}>02</span>
                     <span style={{ fontWeight: 800, fontSize: '0.84rem', color: '#0F172A' }}>Discover Matches</span>
                   </div>
-                  <p style={{ fontSize: '0.72rem', color: '#64748B', lineHeight: 1.35, margin: 0 }}>Explore AI-ranked students based on requirements.</p>
+                  <p style={{ fontSize: '0.72rem', color: '#64748B', lineHeight: 1.35, margin: 0 }}>Explore top-matched students based on requirements.</p>
                 </div>
                 <span style={{ color: '#94A3B8', fontSize: '1rem', fontWeight: 600 }}>→</span>
                 <div>

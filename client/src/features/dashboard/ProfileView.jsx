@@ -513,7 +513,7 @@ export function ProfileView({
             ) : (
               <form onSubmit={handleSubmitFeedback} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                 <p style={{ margin: 0, fontSize: '0.83rem', color: '#5A6B87', lineHeight: 1.45 }}>
-                  Tried creating a project or checking AI matches? Share quick feedback on what worked or felt confusing.
+                  Tried creating a project or checking Smart matches? Share quick feedback on what worked or felt confusing.
                 </p>
 
                 <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>

@@ -131,7 +131,7 @@ export function ManageApplicantsModal({
     setInviteSuccessMsg(null);
 
     try {
-      await applicationService.inviteStudent(project.id, studentId, specialty, 'Invited based on AI matching recommendation.');
+      await applicationService.inviteStudent(project.id, studentId, specialty, 'Invited based on Smart Match recommendation.');
       setInviteSuccessMsg(`Invitation sent for open ${specialty} position!`);
       await fetchRecommendations();
     } catch (err) {
@@ -240,7 +240,7 @@ export function ManageApplicantsModal({
             }}
           >
             <IconSpark size={15} />
-            <span>AI Recommendations</span>
+            <span>Top Matches</span>
           </button>
         </div>
 
@@ -639,7 +639,7 @@ export function ManageApplicantsModal({
         {/* Tab 3: AI Candidate Recommendations */}
         {activeTab === 'recommendations' && (
           loading ? (
-            <p style={{ color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem' }}>Computing explainable AI recommendations...</p>
+            <p style={{ color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem' }}>Computing top match scores...</p>
           ) : candidates.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#f8fafc', borderRadius: 'var(--radius-sm)', border: '1.5px dashed var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.5rem' }}>

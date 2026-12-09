@@ -167,7 +167,7 @@ export function ProfileEditor({ currentUser, onClose, onProfileUpdated }) {
             <SkillSelector
               skills={profile.skills}
               onChange={(newSkills) => setProfile({ ...profile, skills: newSkills })}
-              label="Skills (Used by Explainable AI Matcher)"
+              label="Skills (Used by Smart Matcher)"
               helpText="Select skills from the dropdown"
             />
 

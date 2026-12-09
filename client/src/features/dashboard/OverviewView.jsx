@@ -443,7 +443,7 @@ export function OverviewView({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', flex: 1 }}>
             {bestMatchesDisplay.length === 0 ? (
               <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.88rem' }}>
-                No strong AI matches (25+ pts) yet. Complete your profile skills or browse campus projects!
+                No strong smart matches (25+ pts) yet. Complete your profile skills or browse campus projects!
               </div>
             ) : (
               bestMatchesDisplay.map((item) => (
@@ -907,7 +907,7 @@ export function OverviewView({
 
             {allActivities.length === 0 ? (
               <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#64748B', fontSize: '0.9rem' }}>
-                No activity recorded yet. Apply to projects or complete your profile to get AI match alerts.
+                No activity recorded yet. Apply to projects or complete your profile to get match alerts.
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '380px', overflowY: 'auto' }}>

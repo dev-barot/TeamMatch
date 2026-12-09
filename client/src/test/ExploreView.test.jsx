@@ -59,7 +59,7 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
       expect(screen.getAllByText('Shuttle Tracker').length).toBeGreaterThan(0);
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /AI matches/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Smart matches/i }));
 
     expect(screen.getByText('50')).toBeInTheDocument();
     expect(screen.getAllByText('Fills skill gap: react').length).toBeGreaterThan(0);
@@ -194,9 +194,9 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
       }),
     );
 
-    // Switching to AI matches hides the 10-pt match behind MIN_AI_MATCH_SCORE (25)
-    screen.getByRole('button', { name: 'AI matches' }).click();
-    await waitFor(() => expect(screen.getByText('No strong AI matches yet')).toBeInTheDocument());
+    // Switching to Smart matches hides the 10-pt match behind MIN_AI_MATCH_SCORE (25)
+    screen.getByRole('button', { name: 'Smart matches' }).click();
+    await waitFor(() => expect(screen.getByText('No strong smart matches yet')).toBeInTheDocument());
     expect(screen.queryByText('Task Board')).not.toBeInTheDocument();
 
     // Re-render with both a 65-pt strong match and 10-pt match; Best Match banner shows Playtube and opens full details on click
@@ -311,8 +311,8 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     expect(getCardRows(card2)).toEqual(allTabRows);
     expect(card1.querySelector('[data-card-row="reasons"]')).toBeNull();
 
-    // Switching to AI matches displays ALL contributing reasons adding up to 65 (25 + 15 + 15 + 10)
-    fireEvent.click(screen.getByRole('button', { name: 'AI matches' }));
+    // Switching to Smart matches displays ALL contributing reasons adding up to 65 (25 + 15 + 15 + 10)
+    fireEvent.click(screen.getByRole('button', { name: 'Smart matches' }));
 
     await waitFor(() => expect(screen.getByTestId('project-card-proj-align-1').querySelector('[data-card-row="reasons"]')).toBeInTheDocument());
     const aiCard1 = screen.getByTestId('project-card-proj-align-1');
@@ -383,7 +383,7 @@ describe('ExploreView — Project Discovery and AI Matches', () => {
     );
 
     await waitFor(() => {
-      expect(screen.queryByText('Computing explainable AI recommendations...')).not.toBeInTheDocument();
+      expect(screen.queryByText('Computing smart match recommendations...')).not.toBeInTheDocument();
     });
     expect(getMatchedProjects).toHaveBeenCalledTimes(1);
   });

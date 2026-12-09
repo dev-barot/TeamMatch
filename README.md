@@ -10,7 +10,7 @@ TeamMatch connects **Students** looking to form project teams across campuses. *
 
 - **Verified Accounts & Campus Trust:** Quick 4-digit email verification for every student, **Campus Verified** badges for recognized university domains, and structured profiles highlighting skills, specialty, weekly availability, working style, and personal bio.
 - **Project Discovery & Smart Team Formation:** Post projects with open seats, filter campus opportunities, invite recommended collaborators or review incoming applicants, and keep team capacity balanced automatically as members join or leave.
-- **Explainable AI Matching:** Ranks project matches and teammate recommendations on a `0–100` score with clear, plain-English reasons (up to 5 top insights) explaining skill overlap, missing team skill gaps, availability, and working style fit.
+- **Explainable Smart Matching:** Ranks project matches and teammate recommendations on a `0–100` score with clear, plain-English reasons (up to 5 top insights) explaining skill overlap, missing team skill gaps, availability, and working style fit.
 - **Real-Time Messaging & Alerts:** Direct 1-on-1 conversations with teammates and project leads, paired with instant in-app notifications and click-to-open routing for messages, invitations, and application updates.
 - **Moderation & Platform Governance:** Built-in safety reporting on student accounts, projects, and conversations, backed by an admin workspace to verify or suspend accounts, close policy-violating projects, review reports, and export persisted audit logs.
 

@@ -88,7 +88,7 @@ export function MyProjectsView({
             My Projects & <span style={{ color: '#1F4FE0' }}>Teams</span>
           </h1>
           <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: '#5A6B87', fontWeight: '500' }}>
-            Manage the projects you lead, review incoming applicants with explainable AI scores, and view teams you have joined.
+            Manage the projects you lead, review incoming applicants with explainable match scores, and view teams you have joined.
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export function MyProjectsView({
                 No projects posted yet
               </h3>
               <p style={{ fontSize: '0.88rem', margin: '0 auto 1.25rem', maxWidth: '440px', lineHeight: 1.5 }}>
-                Post a semester project, capstone idea, or hackathon roster to begin recruiting students with explainable AI match scores!
+                Post a semester project, capstone idea, or hackathon roster to begin recruiting students with explainable match scores!
               </p>
               <button
                 onClick={onOpenCreateProject}

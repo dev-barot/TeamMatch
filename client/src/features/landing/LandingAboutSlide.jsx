@@ -2,7 +2,7 @@ import React from 'react';
 
 const COMPARISON_ROWS = [
   { trad: 'Relying on existing friend groups', tm: 'Discovering compatible students' },
-  { trad: 'Manually searching for teammates', tm: 'AI-ranked recommendations' },
+  { trad: 'Manually searching for teammates', tm: 'Smart rule-ranked recommendations' },
   { trad: 'Guessing compatibility', tm: 'Explainable matching reasons' },
   { trad: 'Unclear team requirements', tm: 'Defined roles and skill requirements' },
   { trad: 'Informal coordination', tm: 'Structured applications, invitations and messaging' },
